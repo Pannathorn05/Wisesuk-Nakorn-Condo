@@ -8,13 +8,12 @@ import "./AdminShell.css";
 // โครงหน้าโซนผู้ดูแลแบบมี sidebar (prototype หน้า 39 ภาพ 52) — layout ที่ 3 ของโปรเจกต์
 // ต่อจาก GuestLayout (header เมนู + footer) และ AdminAuthLayout (header โลโก้อย่างเดียว)
 //
-// เมนูที่ยังไม่มีหน้าจริงชี้ไป placeholder ไว้ก่อน (ยังไม่อนุมัติให้ทำ ดู docs/c.md ข้อ 5)
-// แต่ต้องกดได้จริงทุกปุ่ม ไม่ปล่อยเป็นปุ่มตาย
+// ทั้ง 4 เมนูมีหน้าจริงแล้ว · ป้าย "Activity Log" ตามภาพ 58 (ภาพ 52 เขียนตัวเล็ก — ใช้ตามหัวข้อหน้า)
 const MENU = [
   { to: "/superadmin", label: "แดชบอร์ด", Icon: IconGrid, end: true },
   { to: "/superadmin/staff", label: "จัดการผู้ดูแลระบบ", Icon: IconUsers },
   { to: "/superadmin/branches", label: "จัดการสาขา", Icon: IconPin },
-  { to: "/superadmin/activity-logs", label: "activity log", Icon: IconLogs },
+  { to: "/superadmin/activity-logs", label: "Activity Log", Icon: IconLogs },
 ];
 
 export function AdminShell() {

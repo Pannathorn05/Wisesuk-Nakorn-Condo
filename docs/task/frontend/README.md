@@ -20,6 +20,8 @@
 | 7 | หน้า Login ของ Admin / Super Admin | หน้า 39, รูปภาพที่ 51 | [06-admin-login.md](06-admin-login.md) | **implement แล้ว** (FE-26…FE-29) — ขอบเขตถูกขยายแล้วเมื่อ 2026-09-22 (เฉพาะหน้า login + guard, หน้าแดชบอร์ดยังไม่ทำ) |
 | 8 | หน้าแดชบอร์ดของหัวหน้าผู้ดูแลระบบ | หน้า 39, รูปภาพที่ 52 | [07-superadmin-dashboard.md](07-superadmin-dashboard.md) | **implement แล้ว** (FE-30…FE-34) — ขอบเขตถูกขยายแล้วเมื่อ 2026-09-22 (เฉพาะแดชบอร์ด superadmin, อีก 3 เมนูยัง placeholder) |
 | 9 | หน้าจัดการผู้ดูแลระบบ (Super Admin) | หน้า 40–42, รูปภาพที่ 53–55 | [08-superadmin-staff.md](08-superadmin-staff.md) | **implement แล้ว** (FE-35…FE-39) — ขอบเขตขยายแล้ว 2026-09-22 · ทีมเคาะ: superadmin = ทุกสาขา, admin = สาขาเดียวตาม backend |
+| 10 | หน้าจัดการสาขา + แก้ไขรายละเอียดสาขา (Super Admin) | หน้า 43–44, รูปภาพที่ 56–57 | [09-superadmin-branches.md](09-superadmin-branches.md) | **implement แล้ว** (FE-40…FE-46) — ขอบเขตขยายแล้ว 2026-10-01 · Gap ใช้ค่าที่แนะนำในไฟล์ task |
+| 11 | หน้าประวัติการใช้งาน (Activity Log) ของ Super Admin | หน้า 45, รูปภาพที่ 58 | [10-superadmin-activity-logs.md](10-superadmin-activity-logs.md) | **implement แล้ว** (FE-47…FE-51) — ขอบเขตขยายแล้ว 2026-10-01 · Gap ใช้ค่าที่แนะนำ (กรอง `actor_role=admin`) |
 
 อัปเดตตารางนี้ทุกครั้งที่เปิดดู prototype หน้าใหม่แล้วแตก task เพิ่ม
 
@@ -136,3 +138,54 @@
   seed จึง insert กลับได้ ไม่ติด `ON CONFLICT`)
 - `npm test` ผ่าน (2/2), `npm run build` ไม่มี warning, `eslint` สะอาด, responsive 390/820/1440px ไม่มี
   horizontal scroll (ตารางเลื่อนแนวนอนในกรอบตัวเองบนจอแคบ, modal พอดีจอ), ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้าจัดการสาขา (2026-10-01)
+
+ครบทั้ง FE-40–FE-46 ตามที่ระบุใน [09-superadmin-branches.md](09-superadmin-branches.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว **ยังห้ามทำ**: activity log เต็มหน้า / แดชบอร์ดและหน้าจัดการของ role admin
+
+- `api/client.jsx` รองรับ body เป็น `FormData` (multipart อัปโหลดรูป) · `api/superadminApi.jsx` เพิ่ม 5 ฟังก์ชันเขียนสาขา (ส่ง `branch_id` ทาง query ทุกเส้น)
+- `utils/branchEdit.js` (+ `branchEdit.test.js` 7 เทส) — `buildUpdateBranchPayload` merge จาก `Branch` เดิมกันข้อมูลที่ไม่มีในฟอร์มถูกล้าง,
+  `parseDetailsForm` (กฎเดียวกับ backend), จัดกลุ่ม/รวม nearby ทุกหมวด, ตรวจไฟล์รูป
+- `hooks/useAllBranches.js` (`useAllBranches`, `useBranchForEdit` — หาสาขาจาก `GET /superadmin/branches` เพราะไม่มี GET เดี่ยว)
+- `pages/superadmin/Branches/` (ภาพ 56) · `pages/superadmin/BranchEdit/` (ภาพ 57: การ์ด 4 ใบ + ปุ่มบันทึกท้ายหน้า)
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: การ์ดเป็นโหมดอ่านจนกด "แก้ไขข้อมูล" (ปุ่มกลายเป็น "ยกเลิกแก้ไข") · "บันทึก" ท้ายหน้ายิงเฉพาะการ์ดที่แก้
+  ทีละเส้น (รายละเอียด → สิ่งอำนวยฯ → สถานที่ → รูป) หยุดที่เส้นแรกที่ error แล้วสรุปว่าอะไรบันทึกแล้ว/ไม่สำเร็จ/ยังไม่ได้บันทึก ·
+  "ยกเลิก" confirm ถ้ามีการแก้ค้างแล้วกลับหน้ารายการ · ตัดช่อง "ที่จอดรถ" · เงินประกันเป็นตัวเลข · amenities แสดงครบ 24 ·
+  nearby มีปุ่มเพิ่ม/ลบแถว · รูปแสดง grid + ลบได้ · ข้อความ dropzone เป็น "รูปสาขา" รองรับ JPG/PNG/WEBP · ไม่ทำรูปปก
+- 🔴 **เจอจริงตอน E2E: ลำดับสาขาสลับหลังแก้ไข** — ทุกสาขามี `created_at` เท่ากัน (seed ใน transaction เดียว) และ backend
+  `ORDER BY created_at` ไม่มีตัวตัดสินเสมอ → สาขาที่เพิ่งแก้กระโดดไปท้าย · หน้า superadmin เรียงซ้ำด้วย `created_at, id` แล้ว
+  แต่ **หน้า Guest (`GET /branches`) ยังสลับลำดับได้** — ควรแจ้ง backend เติม `, id` ใน ORDER BY (หรือให้ frontend Guest เรียงเองด้วย)
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง 47 จุด: list/หน้าแก้ไขครบ loading/empty/error+ลองใหม่/success/not-found ·
+  422 จริงจาก backend (ดัดแปลง body ข้าม client check): `floor_count=0` ขึ้นใต้ช่อง, nearby ขึ้น "รายการที่ N ยังไม่ได้กรอกชื่อสถานที่" ·
+  409 amenities ขึ้นข้อความ + ให้กดบันทึกซ้ำแล้วกู้คืนได้จริง · 400 ไฟล์ปลอม .png · อัปโหลด 201 / ลบ 204 ·
+  payload รายละเอียดมี name/tagline/description/email/map_url/advance_payment/contract_fee ครบ ไม่มี `cover_image_url` ·
+  nearby แก้หมวดเดียวส่งครบทุกหมวด · บันทึกหลายการ์ดแล้วการ์ดกลาง 500 → การ์ดแรกบันทึก การ์ดถัดไปไม่ถูกยิง ·
+  responsive 390/820/1440px ไม่มี horizontal scroll
+- **ข้อมูลจริงถูกคืนค่าหลังทดสอบ** (backup ก่อนเทส แล้ว PUT กลับ + ลบรูปทดสอบ ตรวจ diff ทั้ง 3 สาขาตรงกับ backup) —
+  `docker compose run --rm seed` ใช้คืนค่าสาขาไม่ได้เพราะ seed เป็น `ON CONFLICT DO NOTHING`
+- ข้อจำกัด: `BrowserRouter` ไม่ใช่ data router จึงกันการกดเมนู sidebar ตอนมีการแก้ค้างไม่ได้ (กันได้แค่ปุ่ม "ยกเลิก" + ปิด/รีโหลดแท็บ)
+- `npm test` ผ่าน (9/9), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้า Activity Log (2026-10-01)
+
+ครบทั้ง FE-47–FE-51 ตามที่ระบุใน [10-superadmin-activity-logs.md](10-superadmin-activity-logs.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว · เมนู superadmin ครบทั้ง 4 หน้า **ยังห้ามทำ**: แดชบอร์ด/หน้าจัดการของ role admin
+
+- `api/adminApi.jsx` → `listActivityLogs` · `hooks/useActivityLogs.js` (ค่าคงที่ `ACTIVITY_ACTOR_ROLE = "admin"` — เปลี่ยนจุดเดียวถ้าทีมอยากเห็นทุกบทบาท)
+- `pages/superadmin/ActivityLogs/` — แถบค้นหา + dropdown สาขา (ใช้ `FilterDropdown` เดิม panel ชิดขวา) + ตาราง 4 คอลัมน์ + `Pagination` (ซ่อนเมื่อหน้าเดียว)
+- `utils/activityLog.js` เติม `room.add_image` / `room.delete_image` ครบ 29 action แล้ว (กล่องกิจกรรมล่าสุดในแดชบอร์ดได้ผลไปด้วย)
+- เมนู sidebar เปลี่ยนเป็น "Activity Log" ตามภาพ 58 · เพิ่ม `IconSearch`
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: กรอง `actor_role=admin` ตายตัว · IP ใช้ `ip_address` จริง · รหัสแสดงตัวใหญ่ (`LOG-008`) ·
+  placeholder บอกตามจริงว่าค้นได้แค่ชื่อ/สาขา/รหัสรายการ · debounce 400ms · ตัวกรองอยู่ใน URL (`?branch_id=&search=&page=`) ·
+  `page` ผิดรูปแบบใน URL ถูกแก้เป็น 1 ก่อนยิง · ไม่แสดง `detail`
+- เพิ่มจากที่ task ระบุ: เปิด `?page=` เกินจำนวนหน้า → "ไม่มีรายการในหน้านี้" + ปุ่มกลับหน้าแรก · error ตอนมีตัวกรอง (เช่น 400 จาก `?branch_id=abc`)
+  มีปุ่ม "ล้างตัวกรอง" ข้างปุ่มลองใหม่ เพราะลองใหม่กี่ครั้งก็ได้ 400 เหมือนเดิม
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง 33 จุด ผ่านครบ 2 รอบติดกัน: success ตรงกับ curl (4 แถว admin เรียงใหม่สุดก่อน) ·
+  loading / error + ลองใหม่ / empty / 401 ขึ้นข้อความจาก backend · pagination หน้า 2 ได้แถวต่างจริง + ปุ่ม back ของ browser ย้อนได้ ·
+  ค้นด้วยชื่อสาขาและ `entity_id` ได้ผลตรง, พิมพ์รัวยิง request ครั้งเดียว, ค้นไม่เจอแยก empty กับไม่มีข้อมูล, รีโหลดแล้วคำค้นยังอยู่ ·
+  กรองสาขาได้แถวเดียวตรงสาขา, ใช้ร่วมกับคำค้นได้, คลิกข้างนอกปิด dropdown · `?branch_id=abc` ขึ้น 400 เป็นภาษาคน + ล้างตัวกรองแล้วกลับมา ·
+  โหลดรายชื่อสาขาไม่ได้หน้ายังใช้งานได้ · responsive 390/820/1440px ไม่มี horizontal scroll และ dropdown ไม่ล้นจอ · ไม่มี page error
+- ข้อมูลทดสอบ: ล็อกอินบัญชี admin ทั้ง 3 สาขาคนละครั้งเพื่อให้มี log ครบทุกสาขา (เพิ่มแถว `auth.login` เท่านั้น ไม่แก้ข้อมูลอื่น) ·
+  pagination เทสด้วยการเขียน `page_size=2` ทับใน request (ไม่ได้สร้าง log 20+ แถว)
+- `npm test` ผ่าน (9/9), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้

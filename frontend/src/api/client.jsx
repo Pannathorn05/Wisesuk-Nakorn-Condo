@@ -58,7 +58,9 @@ function buildUrl(path, params) {
 
 async function request(path, { method = "GET", params, body, signal } = {}) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData (อัปโหลดรูป multipart) ต้องปล่อยให้ browser ตั้ง Content-Type เองพร้อม boundary
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
 
   const token = getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -68,7 +70,7 @@ async function request(path, { method = "GET", params, body, signal } = {}) {
     res = await fetch(buildUrl(path, params), {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
       signal,
     });
   } catch (cause) {

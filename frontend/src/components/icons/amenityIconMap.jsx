@@ -12,6 +12,10 @@ import {
   IconWashingMachine,
   IconStore,
   IconAmenityFallback,
+  IconBathroom,
+  IconBed,
+  IconGuard,
+  IconPhone,
 } from "./index.jsx";
 
 // map ตรงกับ field `icon` ที่ GET /api/v1/amenities ส่งจริง (ตรวจครบ 12 ตัวแล้ว — ดู docs/task/frontend/02-branches.md FE-08)
@@ -29,6 +33,11 @@ const ICON_BY_KEY = {
   car: IconCar,
   "washing-machine": IconWashingMachine,
   store: IconStore,
+  // เพิ่ม 2026-10-01: master มี 24 รายการแล้ว (หน้าแก้ไขสาขาแสดงครบทุกตัว) — ใช้ไอคอนที่มีอยู่แล้วในเซ็ต
+  bath: IconBathroom,
+  bed: IconBed,
+  "user-shield": IconGuard,
+  phone: IconPhone,
 };
 
 export function getAmenityIcon(iconKey) {

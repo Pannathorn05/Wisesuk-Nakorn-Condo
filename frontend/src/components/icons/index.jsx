@@ -477,3 +477,22 @@ export function IconTrash(props) {
     </svg>
   );
 }
+
+export function IconUpload(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
+      <polyline points="8 8 12 4 16 8" />
+      <line x1="12" y1="4" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+export function IconSearch(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16" y2="16" />
+    </svg>
+  );
+}

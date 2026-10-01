@@ -28,3 +28,34 @@ export function updateStaff(userId, body) {
 export function deleteStaff(userId) {
   return apiClient.delete(`/superadmin/staff/${userId}`);
 }
+
+// ---------------------------------------------------------------- จัดการสาขา (docs/task/frontend/09-superadmin-branches.md)
+// ทุกเส้นเขียนอยู่ใต้ /admin/branch* ใช้ร่วมกับ role admin — superadmin ต้องส่ง branch_id ทาง query เสมอ
+// ไม่งั้นได้ 400 "กรุณาระบุสาขา (branch_id)"
+
+// PUT /api/v1/admin/branch -> 200 Branch · แทนที่ทั้งชุด สร้าง body ด้วย buildUpdateBranchPayload เท่านั้น
+export function updateBranch(branchId, body) {
+  return apiClient.put("/admin/branch", body, { params: { branch_id: branchId } });
+}
+
+// PUT /api/v1/admin/branch/amenities -> 200 { data: Amenity[] } · แทนที่ทั้งชุด ([] = ล้างหมด)
+export function setBranchAmenities(branchId, amenityIds) {
+  return apiClient.put("/admin/branch/amenities", { amenity_ids: amenityIds }, { params: { branch_id: branchId } });
+}
+
+// PUT /api/v1/admin/branch/nearby -> 200 { data: NearbyPlace[] } · แทนที่ทั้งชุด "ทุกหมวด"
+export function replaceBranchNearby(branchId, items) {
+  return apiClient.put("/admin/branch/nearby", { items }, { params: { branch_id: branchId } });
+}
+
+// POST /api/v1/admin/branch/images/upload (multipart image) -> 201 { data: BranchImage }
+export function uploadBranchImage(branchId, file) {
+  const form = new FormData();
+  form.append("image", file);
+  return apiClient.post("/admin/branch/images/upload", form, { params: { branch_id: branchId } });
+}
+
+// DELETE /api/v1/admin/branch/images/{imageID} -> 204 · 404 ถ้ารูปไม่มีแล้ว/เป็นของสาขาอื่น
+export function deleteBranchImage(branchId, imageId) {
+  return apiClient.delete(`/admin/branch/images/${imageId}`, { params: { branch_id: branchId } });
+}

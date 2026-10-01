@@ -1,4 +1,5 @@
-// แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทยสำหรับกล่อง "กิจกรรมล่าสุด"
+// แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทย — ใช้ทั้งกล่อง "กิจกรรมล่าสุด" และหน้า Activity Log
+// ครบ 29 ค่าตาม enum (เติม room.add_image / room.delete_image เมื่อ 2026-10-01)
 // ต้องครบทุกค่าใน enum ของ docs/openapi.yaml — ถ้า backend เพิ่มค่าใหม่ทีหลังจะตกไปที่ fallback
 // (คืนค่า enum ดิบ) ดีกว่าโชว์ช่องว่าง แต่ควรกลับมาเติมตารางนี้ให้ครบเมื่อรู้ว่ามีค่าใหม่
 const ACTION_LABELS = {
@@ -19,6 +20,8 @@ const ACTION_LABELS = {
   "room.update": "แก้ไขข้อมูลห้องพัก",
   "room.update_status": "เปลี่ยนสถานะห้องพัก",
   "room.update_image": "เปลี่ยนรูปห้องพัก",
+  "room.add_image": "เพิ่มรูปห้องพัก",
+  "room.delete_image": "ลบรูปห้องพัก",
   "room.delete": "ลบห้องพัก",
   "branch.update": "แก้ไขข้อมูลสาขา",
   "branch.set_amenities": "ตั้งค่าสิ่งอำนวยความสะดวกของสาขา",

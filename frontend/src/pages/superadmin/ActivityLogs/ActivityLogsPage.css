@@ -1,0 +1,130 @@
+/* หน้า Activity Log (ภาพ 58) — กรอบเดียวครอบทั้งแถบค้นหาและตาราง · ตารางใช้สไตล์เดียวกับ StaffPage.css */
+.alog-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+}
+
+.alog-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.alog-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: #f5f1e8;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.alog-search:focus-within {
+  border-color: var(--color-primary);
+}
+
+.alog-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: var(--space-2) 0;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+}
+
+.alog-search input:focus {
+  outline: none;
+}
+
+/* ซ่อนปุ่ม x ในตัวของ input[type=search] — ใช้ปุ่มของเราเองให้หน้าตาเหมือนกันทุก browser */
+.alog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.alog-search__clear {
+  display: inline-flex;
+  background: none;
+  border: none;
+  padding: var(--space-1);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.alog-branch {
+  flex: 0 0 220px;
+  display: flex;
+}
+
+.alog-branch .filter-dropdown__trigger {
+  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+/* ภาพ 58: panel ชิดขวาใต้ปุ่ม (ปุ่มอยู่ขอบขวาของกรอบ ถ้าชิดซ้ายจะล้นจอแคบ) */
+.alog-branch .filter-dropdown__panel {
+  left: auto;
+  right: 0;
+}
+
+.alog-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+/* ตารางกว้างกว่าจอเมื่อจอแคบ — เลื่อนแนวนอนในกรอบตัวเอง แบบเดียวกับ StaffPage
+   (prototype ไม่มีภาพ mobile — ข้อมูลเป็นตาราง 4 คอลัมน์ที่อ่านคู่กัน ยุบเป็นการ์ดแล้วเทียบกันยาก) */
+.alog-table__scroll {
+  overflow-x: auto;
+}
+
+.alog-table {
+  min-width: 680px;
+}
+
+.alog-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.alog-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .alog-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .alog-branch {
+    flex-basis: auto;
+  }
+
+  .alog-branch .filter-dropdown__panel {
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+}

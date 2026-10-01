@@ -14,6 +14,9 @@ import { RegisterPage } from "../pages/guest/Register/RegisterPage";
 import { AdminLoginPage } from "../pages/admin/AdminLogin/AdminLoginPage";
 import { SuperAdminDashboardPage } from "../pages/superadmin/Dashboard/SuperAdminDashboardPage";
 import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
+import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
+import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
+import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
 import { ComingSoonPage } from "../pages/guest/ComingSoonPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
@@ -50,13 +53,14 @@ export function AppRoutes() {
       </Route>
 
       {/* โซนหัวหน้าผู้ดูแล — layout sidebar (ภาพ 52) แดชบอร์ดทำจริงแล้ว
-          ส่วนอีก 3 เมนูยังเป็น placeholder เพราะยังไม่อนุมัติให้ทำ (docs/c.md ข้อ 5) */}
+          ครบทั้ง 4 เมนูแล้ว (docs/c.md ข้อ 5) */}
       <Route element={<RequireRole roles={["superadmin"]} />}>
         <Route element={<AdminShell />}>
           <Route path="/superadmin" element={<SuperAdminDashboardPage />} />
           <Route path="/superadmin/staff" element={<StaffPage />} />
-          <Route path="/superadmin/branches" element={<ComingSoonPage title="จัดการสาขา" />} />
-          <Route path="/superadmin/activity-logs" element={<ComingSoonPage title="Activity log" />} />
+          <Route path="/superadmin/branches" element={<SuperAdminBranchesPage />} />
+          <Route path="/superadmin/branches/:branchId" element={<BranchEditPage />} />
+          <Route path="/superadmin/activity-logs" element={<ActivityLogsPage />} />
         </Route>
       </Route>
     </Routes>
