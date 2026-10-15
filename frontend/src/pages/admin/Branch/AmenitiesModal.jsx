@@ -8,7 +8,7 @@ const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 // modal "แก้ไขสิ่งอำนวยความสะดวก" (ภาพ 67) — FE-73 · แสดงครบทุกรายการจาก master (ภาพวาดไว้ 8 จาก 24)
 // ⚠️ PUT /branch/amenities ไม่อยู่ใน transaction: 409/500 เกิด "หลังลบรายการเดิมไปแล้ว" (Gap 5)
 //    → ไม่ปิด modal คง draft ไว้ให้กดบันทึกซ้ำ และให้หน้าแม่โหลดค่าจริงตอนนี้มาแสดงในการ์ด
-export function AmenitiesModal({ branch, amenities, onClose, onSaved, onPartialFailure }) {
+export function AmenitiesModal({ branch, branchId, amenities, onClose, onSaved, onPartialFailure }) {
   const initial = useRef(new Set((branch.amenities || []).map((a) => a.id)));
   const busyRef = useRef(false);
   const [selected, setSelected] = useState(() => new Set(initial.current));
@@ -33,7 +33,7 @@ export function AmenitiesModal({ branch, amenities, onClose, onSaved, onPartialF
     const master = new Set(amenities.map((a) => a.id));
     const ids = [...selected].filter((id) => master.has(id));
     try {
-      const res = await setBranchAmenities(undefined, ids);
+      const res = await setBranchAmenities(branchId, ids);
       busyRef.current = false;
       onSaved({ ...branch, amenities: res.data ?? [] }, "บันทึกสิ่งอำนวยความสะดวกแล้ว");
     } catch (err) {

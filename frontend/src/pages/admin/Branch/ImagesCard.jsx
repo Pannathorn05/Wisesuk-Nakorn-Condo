@@ -6,10 +6,10 @@ import { validateImageFile } from "../../../utils/branchEdit";
 import { EditCard } from "../../superadmin/BranchEdit/EditCard";
 import { branchErrorText } from "./BranchModal";
 
-// การ์ด "รูปภาพ" ของ admin (ภาพ 65) — FE-75 · ภาพไม่มี modal ของการ์ดนี้ (Gap 7):
+// การ์ด "รูปภาพ" (ภาพ 65 — ใช้ร่วมกับหน้า superadmin) — FE-75 · ภาพไม่มี modal ของการ์ดนี้ (Gap 7):
 //   - เลือกไฟล์แล้วอัปโหลดทันทีทีละรูป (แต่ละรูปเป็น request อิสระ ไม่ต้องรอปุ่มบันทึก)
 //   - "แก้ไขข้อมูล" = เข้าโหมดลบรูป (ถังขยะบนรูป + confirm ทุกครั้ง)
-export function ImagesCard({ branch, onChange, onNotice, onStale }) {
+export function ImagesCard({ branch, branchId, onChange, onNotice, onStale }) {
   const inputRef = useRef(null);
   const busyRef = useRef(false);
   const [deleting, setDeleting] = useState(false); // โหมดลบ
@@ -34,7 +34,7 @@ export function ImagesCard({ branch, onChange, onNotice, onStale }) {
     for (const [i, file] of good.entries()) {
       setBusy(`กำลังอัปโหลด ${i + 1}/${good.length}...`);
       try {
-        const res = await uploadBranchImage(undefined, file);
+        const res = await uploadBranchImage(branchId, file);
         current = { ...current, images: [...(current.images || []), res.data] };
         onChange(current);
         done += 1;
@@ -55,7 +55,7 @@ export function ImagesCard({ branch, onChange, onNotice, onStale }) {
     setBusy("กำลังลบรูป...");
     setError("");
     try {
-      await deleteBranchImage(undefined, img.id);
+      await deleteBranchImage(branchId, img.id);
       onChange({ ...branch, images: images.filter((x) => x.id !== img.id) });
       onNotice("ลบรูปแล้ว");
     } catch (err) {

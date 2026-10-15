@@ -7,7 +7,7 @@ import { BranchModal, branchErrorText } from "./BranchModal";
 // modal "แก้ไขสถานที่ใกล้เคียง" รายหมวด (ภาพ 68) — FE-74
 // PUT /branch/nearby แทนที่ "ทุกหมวด" → แก้หมวดเดียวแต่ส่งทุกหมวด (หมวดอื่นส่งค่าเดิม) ไม่งั้นหมวดอื่นหายหมด (Gap 6)
 // ภาพมีถังขยะทั้งช่องชื่อและช่องระยะทาง แต่ backend เก็บคู่กัน → ลบได้ทั้งแถว ใช้ถังขยะอันเดียวต่อแถว
-export function NearbyModal({ branch, category, onClose, onSaved }) {
+export function NearbyModal({ branch, branchId, category, onClose, onSaved }) {
   const groups = useRef(groupNearbyForEdit(branch.nearby_places));
   const initial = useRef(JSON.stringify(groups.current[category.key] || []));
   const busyRef = useRef(false);
@@ -34,7 +34,7 @@ export function NearbyModal({ branch, category, onClose, onSaved }) {
     setError("");
     try {
       const items = flattenNearbyGroups({ ...groups.current, [category.key]: cleaned });
-      const res = await replaceBranchNearby(undefined, items);
+      const res = await replaceBranchNearby(branchId, items);
       busyRef.current = false;
       onSaved({ ...branch, nearby_places: res.data ?? [] }, `บันทึกสถานที่ใกล้เคียง (${category.label}) แล้ว`);
     } catch (err) {

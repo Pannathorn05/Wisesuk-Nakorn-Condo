@@ -6,8 +6,8 @@ import { BranchModal, branchErrorText } from "./BranchModal";
 // modal "แก้ไขรายละเอียดสาขา" (ภาพ 66) — FE-72
 // ช่องชุดเดียวกับหน้าแก้ไขสาขาของ superadmin (DETAIL_FIELDS) และ PUT แทนที่ทั้งชุด
 // → body สร้างด้วย buildUpdateBranchPayload (merge จาก Branch ล่าสุด) ช่องที่ไม่อยู่ในฟอร์ม (ชื่อ/พิกัด/contract_fee …) ไม่หาย
-// branch_id = undefined → apiClient ตัด query ทิ้ง (admin ไม่ส่ง = สาขาตัวเอง)
-export function DetailsModal({ branch, onClose, onSaved }) {
+// branchId: admin = undefined → apiClient ตัด query ทิ้ง (ไม่ส่ง = สาขาตัวเอง) · superadmin = id ของสาขาที่แก้
+export function DetailsModal({ branch, branchId, onClose, onSaved }) {
   const initial = useRef(branchToDetailsForm(branch));
   const busyRef = useRef(false);
   const [form, setForm] = useState(initial.current);
@@ -28,7 +28,7 @@ export function DetailsModal({ branch, onClose, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      const res = await updateBranch(undefined, buildUpdateBranchPayload(branch, values));
+      const res = await updateBranch(branchId, buildUpdateBranchPayload(branch, values));
       busyRef.current = false;
       onSaved(res.data, "บันทึกรายละเอียดสาขาแล้ว");
     } catch (err) {
