@@ -89,9 +89,18 @@
   padding: var(--space-2);
 }
 
+.site-header__bell-mobile {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .site-header__auth-desktop {
     display: none;
+  }
+
+  .site-header__bell-mobile {
+    display: flex;
+    margin-left: auto;
   }
 
   .site-header__toggle {
@@ -130,4 +139,37 @@
   .site-header__nav-auth .btn {
     flex: 1;
   }
+}
+
+/* เมนูสมาชิกในเมนูมือถือ (ภาพ 23 แบบกางเป็นรายการ) */
+.site-header__member {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.site-header__member-name {
+  font-weight: 700;
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+}
+
+.site-header__member-link {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.site-header__member-link:hover {
+  background: var(--color-surface-alt);
 }

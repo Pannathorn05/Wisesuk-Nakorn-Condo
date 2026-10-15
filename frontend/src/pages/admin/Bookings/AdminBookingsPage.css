@@ -1,0 +1,122 @@
+/* หน้าจัดการการจอง (ภาพ 61) — ตารางใช้ .staff-table เดิม · badge ใช้ .booking-status จาก BookingModals.css */
+.abk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* segmented filter ตามภาพ: พื้นเทาอ่อน ปุ่มที่เลือกเป็นพื้นขาว */
+.segmented {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.segmented__btn {
+  border: none;
+  background: transparent;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segmented__btn:hover {
+  color: var(--color-text);
+}
+
+.segmented__btn.is-active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.abk-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 320px;
+  margin-bottom: var(--space-4);
+}
+
+.abk-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.abk-state-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.abk-notice {
+  background: #dcf5e8;
+  color: #1f6f4a;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-4);
+}
+
+/* ตารางกว้างกว่าจอเมื่อจอแคบ — เลื่อนแนวนอนในกรอบตัวเอง ไม่ตัดบรรทัดกลางค่า (เหมือนแดชบอร์ด admin) */
+.abk-table__scroll {
+  overflow-x: auto;
+}
+
+.abk-table {
+  min-width: 900px;
+}
+
+.abk-table th,
+.abk-table td {
+  white-space: nowrap;
+}
+
+.abk-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.abk-none {
+  color: var(--color-text-muted);
+}
+
+/* ปุ่ม "จัดการ" ขอบเทาตามภาพ */
+.abk-manage-btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.abk-manage-btn:hover {
+  border-color: var(--color-primary);
+}
+
+@media (max-width: 560px) {
+  .abk-filters {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .segmented {
+    display: flex;
+  }
+}

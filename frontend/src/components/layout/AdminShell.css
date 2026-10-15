@@ -33,6 +33,12 @@
   color: var(--color-text-muted);
 }
 
+/* ภาพ 60: ชื่อสาขาของ admin ตัวเล็กกว่าป้าย role และอยู่บรรทัดเดียวในความกว้าง sidebar */
+.admin-shell__user .admin-shell__branch {
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+}
+
 .admin-shell__nav {
   display: flex;
   flex-direction: column;

@@ -22,6 +22,11 @@
 | 9 | หน้าจัดการผู้ดูแลระบบ (Super Admin) | หน้า 40–42, รูปภาพที่ 53–55 | [08-superadmin-staff.md](08-superadmin-staff.md) | **implement แล้ว** (FE-35…FE-39) — ขอบเขตขยายแล้ว 2026-09-22 · ทีมเคาะ: superadmin = ทุกสาขา, admin = สาขาเดียวตาม backend |
 | 10 | หน้าจัดการสาขา + แก้ไขรายละเอียดสาขา (Super Admin) | หน้า 43–44, รูปภาพที่ 56–57 | [09-superadmin-branches.md](09-superadmin-branches.md) | **implement แล้ว** (FE-40…FE-46) — ขอบเขตขยายแล้ว 2026-10-01 · Gap ใช้ค่าที่แนะนำในไฟล์ task |
 | 11 | หน้าประวัติการใช้งาน (Activity Log) ของ Super Admin | หน้า 45, รูปภาพที่ 58 | [10-superadmin-activity-logs.md](10-superadmin-activity-logs.md) | **implement แล้ว** (FE-47…FE-51) — ขอบเขตขยายแล้ว 2026-10-01 · Gap ใช้ค่าที่แนะนำ (กรอง `actor_role=admin`) |
+| 12 | หน้าแดชบอร์ดของผู้ดูแลระบบ (Admin เห็นเฉพาะสาขาตัวเอง) | หน้า 46, รูปภาพที่ 60 | [11-admin-dashboard.md](11-admin-dashboard.md) | **implement แล้ว** (FE-52…FE-56) — ขอบเขตขยายแล้ว 2026-10-14 (เฉพาะแดชบอร์ด admin อีก 4 เมนูยัง placeholder) · Gap ใช้ค่าที่แนะนำ |
+| 13 | หน้าจัดการการจองของผู้ดูแลระบบ (Admin) | หน้า 47, รูปภาพที่ 61 | [12-admin-bookings.md](12-admin-bookings.md) | **implement แล้ว** (FE-57…FE-63) — ขอบเขตขยายแล้ว 2026-10-14 · Gap ใช้ค่าที่แนะนำ (5 แท็บตาม enum จริง ไม่มีแท็บ "ปฏิเสธ") |
+| 14 | หน้าจัดการรายละเอียดห้องพัก + เพิ่ม/แก้ไขห้อง (Admin) | หน้า 47–48, รูปภาพที่ 62–64 | [13-admin-rooms.md](13-admin-rooms.md) | **implement แล้ว** (FE-64…FE-70) — ขอบเขตขยายแล้ว 2026-10-15 · Gap ใช้ค่าที่แนะนำ (เพิ่มช่องประเภทการเข้าพัก + ประเภทห้องที่ไม่บังคับ) |
+| 15 | หน้าจัดการรายละเอียดสาขาของผู้ดูแลระบบ (Admin เฉพาะสาขาตัวเอง) | หน้า 49–52, รูปภาพที่ 65–68 | [14-admin-branch.md](14-admin-branch.md) | **implement แล้ว** (FE-71…FE-76) — ขอบเขตขยายแล้ว 2026-10-15 · ใช้ util/API ของหน้า 09 ซ้ำ · Gap ใช้ค่าที่แนะนำ |
+| 16 | หน้าดูรายละเอียดสมาชิก + ประวัติการจองรายคน (Admin) | หน้า 53–54, รูปภาพที่ 69–70 | [15-admin-members.md](15-admin-members.md) | **implement แล้ว** (FE-77…FE-80) — ขอบเขตขยายแล้ว 2026-10-15 · Gap ใช้ค่าที่แนะนำ · **เมนู admin ครบ 5 เมนู** |
 
 อัปเดตตารางนี้ทุกครั้งที่เปิดดู prototype หน้าใหม่แล้วแตก task เพิ่ม
 
@@ -189,3 +194,153 @@
 - ข้อมูลทดสอบ: ล็อกอินบัญชี admin ทั้ง 3 สาขาคนละครั้งเพื่อให้มี log ครบทุกสาขา (เพิ่มแถว `auth.login` เท่านั้น ไม่แก้ข้อมูลอื่น) ·
   pagination เทสด้วยการเขียน `page_size=2` ทับใน request (ไม่ได้สร้าง log 20+ แถว)
 - `npm test` ผ่าน (9/9), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement แดชบอร์ดผู้ดูแลระบบ (role admin) (2026-10-14)
+
+ครบทั้ง FE-52–FE-56 ตามที่ระบุใน [11-admin-dashboard.md](11-admin-dashboard.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว **ยังห้ามทำ**: หน้าจัดการของ role admin (จัดการการจอง / ห้องพัก / รายละเอียดสาขา / สมาชิก)
+
+- `components/layout/AdminShell.jsx` — เมนูตาม role (`MENU_BY_ROLE`: superadmin 4 เมนูเดิม, admin 5 เมนูตามภาพ 60) ·
+  sidebar admin โชว์ "ผู้ดูแล" (label แยก ไม่แก้ `ROLE_LABELS` กลาง) + `branch_name` จาก `authStorage`
+- `components/admin/StatTile.jsx` + CSS — ดึงออกจากแดชบอร์ด superadmin ให้ทั้ง 2 หน้าใช้ตัวเดียวกัน · `utils/todayThai.js` ใช้ร่วมเช่นกัน
+- `api/adminApi.jsx` → `listAdminBookings` · `hooks/useLatestBookings.js` (`LATEST_BOOKINGS_LIMIT = 5`, ไม่ส่ง `branch_id`)
+- `utils/bookingFormat.js` (+ `bookingFormat.test.js` 5 เทส) — สถานะ 4 ค่า + ประเภท + วันที่ `DD-MM-YYYY` ตามเวลาไทย + ราคา `฿`
+- `pages/admin/Dashboard/AdminDashboardPage.jsx` + CSS — การ์ด 3 ใบ (`branches[0]` จาก `GET /admin/dashboard` ผ่าน hook เดิม) +
+  ตาราง "รายการจองล่าสุด" · **state การ์ดกับตารางแยกกัน** (พังส่วนหนึ่งอีกส่วนยังแสดง, ลองใหม่ยิงเฉพาะเส้นที่พัง)
+- route `/admin` ย้ายมาใต้ `AdminShell` + placeholder 4 เส้น (`/admin/bookings|rooms|branch|members`) · `ComingSoonPage` รับ `backTo/backLabel`
+  (ในโซน admin ปุ่มเป็น "กลับแดชบอร์ด")
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: ไม่มี badge "ปฏิเสธ" (backend ไม่มีสถานะนี้) — `pending_payment` = "รอชำระเงิน" (เทา),
+  `awaiting_review` = "รอตรวจสอบ" (เหลือง), `approved` = "อนุมัติ" (เขียว), `cancelled` = "ยกเลิก" (แดง) · 5 แถว · วันที่จอง = `created_at`
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง **50 จุดผ่านครบ**: สร้างใบจองทดสอบครบ 4 สถานะในสาขาประชาอุทิศ + 1 ใบสาขาบางแค
+  → การ์ด `1/1`, `2/3`, `1/4` ตรงกับ curl · ตาราง 4 แถวเรียงใหม่สุดก่อน ข้อมูลทุกช่องตรง และใบสาขาอื่นไม่โผล่ ·
+  request ไม่มี `branch_id` · loading (skeleton) / error แยกส่วน + ลองใหม่ / empty / เลข 0 / 401 ข้อความจาก backend ·
+  guard (ยังไม่ login, admin ↔ superadmin เด้งกลับหน้าตัวเอง, login แล้วกลับหน้าที่ตั้งใจเข้า) · ทุกเมนู + "ดูทั้งหมด" active ถูก ·
+  logout ล้าง token+user · **regression superadmin**: เมนู 4 รายการ, ป้าย "Superadmin" ไม่มีบรรทัดสาขา, การ์ด 3×3 เหมือนเดิม ·
+  responsive 390/820/1440px ไม่มี horizontal scroll (ตารางเลื่อนในกรอบ ไม่ตัดบรรทัดกลางค่า) · ไม่มี console/page error
+- **ข้อมูลทดสอบถูกคืนค่าแล้ว**: ลบใบจอง/การชำระเงิน/แจ้งเตือน/activity log ที่เทสสร้าง (เทียบ baseline ที่จดก่อนเทส), คืน `rm-002` เป็น `available`
+  (การอนุมัติทำให้เป็น `occupied`), reset sequence ของ id (⚠️ รอบนั้น**ลืม `booking_code_seq`** ใบถัดไปจึงเริ่มที่ `PT-006` — แก้แล้วตอนคืนค่าหลังเทส FE-57…FE-63), ลบไฟล์สลิปทดสอบ — ยืนยันด้วย curl ว่ากลับเป็น `1/1`, `3/3`, `0/0` และไม่มีใบจอง
+- `npm test` ผ่าน (14/14), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้าจัดการการจอง (role admin) (2026-10-14)
+
+ครบทั้ง FE-57–FE-63 ตามที่ระบุใน [12-admin-bookings.md](12-admin-bookings.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว **ยังห้ามทำ**: หน้าจัดการห้องพัก / รายละเอียดสาขา / สมาชิก ของ role admin
+
+- `api/adminApi.jsx` → `approveBooking`, `rejectBooking`, `setBookingAppointment` · `api/bookingApi.jsx` ใหม่ → `getBooking`
+- `hooks/useAdminBookings.js` (`page_size` 20, ไม่ส่ง `branch_id`) · `hooks/useBookingDetail.js`
+- `utils/bookingFormat.js` เพิ่มวันเวลาไทย, แปลงช่อง `datetime-local` ไป-กลับ (ส่ง RFC3339 `+07:00`), แปล `PaymentStatus` (+3 เทส รวม 17/17)
+- `pages/admin/Bookings/` — `AdminBookingsPage` (segmented filter 2 กลุ่ม + ตาราง 9 คอลัมน์ + `Pagination` ซ่อนเมื่อหน้าเดียว + ข้อความสำเร็จ),
+  `SlipModal`, `ManageBookingModal` (รายละเอียด + อนุมัติ/ปฏิเสธ/นัดทำสัญญา), `BookingModals.css`
+- `components/admin/BookingStatus.css` — ย้าย badge สถานะออกจาก CSS แดชบอร์ดให้ 2 หน้าใช้ร่วม · route `/admin/bookings` แทน placeholder
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: แท็บสถานะ 5 แท็บตาม enum จริง (ทั้งหมด / รอชำระเงิน / รอตรวจสอบ / อนุมัติแล้ว / ยกเลิก) — **ไม่มีแท็บ "ปฏิเสธ"** ·
+  ตัวกรองอยู่ใน URL ค่าผิดรูปแบบถูกแก้เป็นค่าเริ่มต้นก่อนยิง · "ดูสลิป" เป็น modal ใช้ `latest_payment` จากแถว (แถวไม่มีสลิปแสดง `-`) ·
+  "จัดการ" เป็น modal ยิง `GET /bookings/{id}` ปุ่มขึ้นตามสถานะ/ประเภท · ไม่มีปุ่มยกเลิก (ไม่มี endpoint ของ admin) · ใบ `cancelled` ไม่มีฟอร์มนัด ·
+  409 โหลดสถานะใหม่ทั้ง modal และตาราง · ไม่ทำช่องค้นหา (ไม่มีในภาพ)
+- ต่างจากไฟล์ task เล็กน้อย: รูปสลิปเสียแสดง**ข้อความ**แทน `ImageWithFallback` เพราะไอคอนอาคารของ component นั้นสื่อผิดความหมายสำหรับสลิป
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง **72 จุด ผ่านครบ 2 รอบติดกัน** (คืนข้อมูลทดสอบเป็นสภาพเดียวกันก่อนแต่ละรอบ):
+  ใบจองทดสอบ 7 ใบครอบทุกสถานะ (+1 ใบสาขาบางแค) · ตารางตรง curl, ใบสาขาอื่นไม่โผล่, ไม่มี `branch_id` ใน request ·
+  แท็บสถานะ/ประเภทส่งค่าถูกและใช้ร่วมกันได้, รีโหลด/back ได้ผลเดิม, `?status=rejected&stay_type=x&page=abc` ไม่พัง ·
+  pagination (เขียน `page_size=2` ทับ) + เปลี่ยนตัวกรองกลับหน้า 1 + `?page=99` · loading / error + ลองใหม่ / 400 + ล้างตัวกรอง / empty ทั้ง 2 แบบ ·
+  สลิปโหลดจาก `slip_url` จริง, รูปเสียมีข้อความแทน, ปิดได้ 3 ทาง · modal: loading / 404 / 403 / 500 + ลองใหม่, ปุ่มตรงตามสถานะทุกกรณี ·
+  **ปฏิเสธ**: กันค่าว่างฝั่ง client, 422 จริงจาก backend (ดัดแปลง body ข้าม client) ขึ้นใต้ช่อง, สำเร็จแล้วใบกลับเป็น "รอชำระเงิน" + เปิดใหม่เห็น "ถูกปฏิเสธ: เหตุผล" ·
+  **อนุมัติ**: กดรัวยิงครั้งเดียว, แดชบอร์ดรอตรวจสอบ −1 และห้องรายเดือนว่าง −1 ตรง curl, 409 จริง (อนุมัติผ่าน API ตัดหน้า) ขึ้นข้อความ backend + modal/ตารางโหลดสถานะใหม่, 404 เป็นภาษาคน ·
+  **นัดทำสัญญา**: กันวันในอดีตฝั่ง client, 422 จริง ("วันนัดหมายต้องเป็นวันในอนาคต"), 400 จริงเมื่อชี้ไปใบรายวัน, 403, สำเร็จแล้ว backend เก็บ 10:30 เวลาไทยตรงวัน และเปิดใหม่เติมค่าเดิม ·
+  responsive 390/820/1440px ไม่มี horizontal scroll และ modal พอดีจอ · admin บางแคเห็นแค่ใบของสาขาตัวเอง · ไม่มี console/page error
+- **ข้อมูลทดสอบถูกคืนค่าแล้ว** (เทียบ baseline ที่จดก่อนเทส): ใบจอง/payment/notification = 0, activity log = 4, ห้องทุกห้อง `available`, ไฟล์สลิป = 0,
+  sequence ของ bookings/payments/notifications **และ `booking_code_seq`** กลับเป็นยังไม่ถูกใช้ (ใบถัดไปเป็น `PT-001` จริง)
+- `npm test` ผ่าน (17/17), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้าจัดการห้องพัก (role admin) (2026-10-15)
+
+ครบทั้ง FE-64–FE-70 ตามที่ระบุใน [13-admin-rooms.md](13-admin-rooms.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว **ยังห้ามทำ**: หน้ารายละเอียดสาขา / สมาชิก ของ role admin
+
+- `api/adminApi.jsx` → `listAdminRooms`, `createRoom`, `updateRoom`, `updateRoomStatus`, `deleteRoom`, `uploadRoomImage` · `api/roomApi.jsx` → `listRoomTypes`
+- `hooks/useAdminRooms.js` (`useAdminRooms`, `useBranchRoomTypes` — ประเภทห้องเฉพาะสาขาตัวเอง)
+- `utils/roomAdmin.js` (+ `roomAdmin.test.js` 7 เทส รวม 24/24) — ราคา `฿x/ว|ด`, ตัวเลือกอาคาร, ค่าเริ่มฟอร์ม, ตรวจฟอร์มกติกาเดียวกับ backend,
+  `buildCreateRoomPayload` และ **`buildSaveRoomPayload` (merge จาก Room เดิม: ส่ง `status`/`size_sqm`/`room_type_id` เสมอ ไม่ส่ง `image_url`/`amenity_ids`/`branch_id`)**
+- `pages/admin/Rooms/` — `AdminRoomsPage` (dropdown กรองใช้ `FilterDropdown` เดิม + ตาราง 7 คอลัมน์ + `<select>` สถานะในแถว + `Pagination`),
+  `RoomFormModal` (เพิ่ม/แก้ไข + dropzone รูปปก), `ConfirmDeleteRoomModal` · route `/admin/rooms` แทน placeholder
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: เพิ่มช่อง "ประเภทการเข้าพัก" (backend บังคับ) และ "ประเภทห้อง (ไม่บังคับ)" · ค่าน้ำ/ไฟเติมจาก Branch จริง (17/7 ไม่ใช่ 7/17 ในภาพ) ·
+  อาคาร 1…`building_count` · dropzone รับ JPG/PNG/WEBP · เพิ่มห้องแล้วอัปโหลดรูปพัง → บอก "เพิ่มห้องแล้ว แต่อัปโหลดรูปไม่สำเร็จ" และปิด modal ·
+  confirm ลบบอกตามจริงว่าเลขห้องใช้ซ้ำไม่ได้และไม่ตรวจใบจอง · สถานะในแถวยิง PATCH ทันที พังแล้วคืนค่าเดิม
+- 🔴 **เจอบั๊กจริงตอน E2E และแก้แล้ว**: เปลี่ยนสถานะห้องจาก dropdown ในแถว แล้วกด "แก้ไข" ห้องเดียวกัน → modal ได้ object ห้องชุดเก่า
+  → PUT ส่ง `status` เก่ากลับไป **เขียนทับสถานะที่เพิ่งเปลี่ยน** (มีผู้เช่า → ว่าง) · แก้ให้ส่งสถานะล่าสุดในหน้าเข้า modal ด้วย และมีเทส E2E กันไว้แล้ว
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง **67 จุด ผ่านครบ 2 รอบติดกัน** (คืนข้อมูลเป็น baseline ก่อนแต่ละรอบ):
+  ตาราง 4 ห้องตรง curl ทุกช่อง, ไม่มี `branch_id`, ห้องสาขาอื่นไม่โผล่ (เทียบ admin บางแค) · กรองรายวัน/รีโหลด/back/`?stay_type=x` ·
+  loading / error + ลองใหม่ / 400 + ล้างตัวกรอง / empty ทั้ง 2 แบบ / pagination (เขียน `page_size=2` ทับ) ·
+  **สถานะ**: PATCH ครั้งเดียว, dropdown disabled ระหว่างยิง, curl ยืนยัน, แดชบอร์ดห้องว่างรายวัน −1, 404/403/422 คืนค่าเดิม + ภาษาคน ·
+  **เพิ่ม**: ค่าตั้งต้นจากสาขา, client กันฟอร์มว่าง, 422 เลขซ้ำ/ชั้น/ราคาขึ้นใต้ช่อง, 403 จาก `branch_id` สาขาอื่น, กดรัวสร้างห้องเดียว, ทุก field ตรง curl ·
+  **แก้ไข**: ห้องที่ "มีผู้เช่า" ยังเป็นมีผู้เช่าหลังบันทึก, `room_type_id`/`size_sqm`/`image_url` ไม่หาย, 422 เลขซ้ำ, 404, คำเตือนเปลี่ยนประเภท ·
+  **รูป**: PNG/JPEG/WEBP อัปโหลดจริงได้ `/files/ast-…` เปิดได้ content-type ถูก, ไฟล์ปลอมได้ 400 จริง, >5MB ถูกกัน, ไม่เลือกรูปแล้วรูปเดิมไม่หาย ·
+  **ลบ**: ยกเลิกไม่ยิง, 404/403, กดรัวลบครั้งเดียว, เพิ่มเลขเดิมซ้ำได้ 422 ตามที่ confirm เตือน · responsive 390/820/1440px รวม modal · ไม่มี console/page error
+- **ข้อมูลทดสอบถูกคืนค่าแล้ว**: dump `rooms`/`room_images`/`room_amenities` หลังคืนค่า **ตรงกับ baseline ทุกแถว** (ลบห้องทดสอบจริง ไม่ใช่ soft delete),
+  assets = 0, activity log = 4, `rooms_id_seq` = 10 และ sequence อื่นยังไม่ถูกใช้
+- `npm test` ผ่าน (24/24), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้ารายละเอียดสาขา (role admin) (2026-10-15)
+
+ครบทั้ง FE-71–FE-76 ตามที่ระบุใน [14-admin-branch.md](14-admin-branch.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว **ยังห้ามทำ**: หน้าสมาชิกของ role admin (เมนูสุดท้ายที่ยังเป็น placeholder)
+
+- **ใช้ของหน้า 09 ซ้ำ**: `buildUpdateBranchPayload` / `DETAIL_FIELDS` / `parseDetailsForm` / `groupNearbyForEdit` / `flattenNearbyGroups` / `validateImageFile`,
+  ฟังก์ชันเขียนสาขา 5 ตัวใน `api/superadminApi.jsx` (ส่ง `branchId = undefined` → ไม่มี `branch_id` ใน query), `EditCard`/`EditToggle`, `BranchEdit.css`
+- ย้ายข้อความโหมดอ่านของการ์ดรายละเอียดไปเป็น `branchDetailItems` ใน `utils/branchEdit.js` (ใช้ร่วม 2 หน้า) + เพิ่ม `cleanNearbyRows` (+2 เทส รวม 26/26)
+- `hooks/useAdminBranch.js` — `GET /branches/{user.branch_id}` + `GET /amenities` (ไม่ยิงถ้าบัญชีไม่มี `branch_id`)
+- `pages/admin/Branch/` — `AdminBranchPage` (การ์ด 4 ใบโหมดอ่าน), `BranchModal` (กรอบ modal + confirm ทิ้งการแก้), `DetailsModal` (ภาพ 66),
+  `AmenitiesModal` (ภาพ 67), `NearbyModal` (ภาพ 68), `ImagesCard` · route `/admin/branch` แทน placeholder
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: modal แยกต่อการ์ดบันทึกเส้นของตัวเอง · 404 สาขา = ข้อความ "สาขาอาจถูกปิดใช้งาน" ไม่มีปุ่มลองใหม่ ·
+  amenities 409/500 → ไม่ปิด modal คง draft ให้บันทึกซ้ำ + โหลดค่าจริงให้การ์ด · nearby แก้รายหมวดแต่ส่งทุกหมวด, ถังขยะอันเดียวต่อแถว, ตัดแถวว่าง ·
+  รูปอัปโหลดทันทีที่เลือก, "แก้ไขข้อมูล" = โหมดลบรูป (confirm ทุกครั้ง) · ไม่มีช่อง "ที่จอดรถ"
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง **52 จุด ผ่านครบ 2 รอบติดกัน** (คืนข้อมูลเป็น baseline ก่อนแต่ละรอบ):
+  การ์ดทุกใบตรง curl (24 amenities ติ๊ก 14, nearby 12 แถว, รูป 15) · loading / 500 + ลองใหม่ / 404 / บัญชีไม่มีสาขา (ไม่ยิง request) ·
+  **รายละเอียด**: confirm ทิ้งการแก้ (กดไม่ = ยังอยู่), client กัน min>max และตึก<1, 422 จริงขึ้นใต้ช่อง, 403 จริงจาก `?branch_id=brn-002`,
+  กดรัว PUT ครั้งเดียว, payload คงชื่อ/พิกัด/contract_fee/map_url/email เดิม ไม่มี `cover_image_url`, curl และหน้า Guest แสดงค่าใหม่ ·
+  **amenities**: 409 → ข้อความ + draft อยู่ + โหลดสาขาใหม่, 403, บันทึกซ้ำสำเร็จ ids ไม่ซ้ำ ·
+  **nearby**: client กันแถวไม่มีชื่อพร้อมเลขแถว, 422 จริง (และตรวจว่าข้อมูลไม่หายเพราะ backend ตรวจก่อนเขียน), แก้โรงพยาบาลแล้วสถานศึกษา/ห้างฯ ยังครบเรียงเดิม ·
+  **รูป**: >5MB ถูกกัน, ไฟล์ปลอมได้ 400 จริง, อัปโหลด PNG จริง, ยกเลิก confirm ไม่ลบ, 404 ลบรูป → โหลดใหม่, ลบรูปที่อัปโหลดจริง ·
+  ทุก request เขียนไม่มี `branch_id` · responsive 390/820/1440px ทั้งหน้าและ modal 3 แบบ · **regression หน้าแก้ไขสาขาของ superadmin ยังใช้ได้** · ไม่มี console/page error
+- ⚠️ **รอบทดสอบแรก script เทสลบรูปเดิมของสาขาไป 1 รูปโดยไม่ตั้งใจ** (เล็ง "รูปสุดท้าย" แต่หลังโหลดใหม่รูปที่อัปโหลดเรียงขึ้นก่อน) —
+  คืนค่าจาก dump แล้ว และแก้ script ให้เล็งรูปจาก `src` ของรูปที่อัปโหลดเอง
+- **ข้อมูลทดสอบถูกคืนค่าแล้ว**: dump `branches`/`branch_amenities`/`nearby_places`/`branch_images`/`assets` หลังคืนค่า **ตรงกับ baseline ทุกแถว**,
+  activity log = 4, sequence กลับค่าเดิม · พบห้อง "2" (id 11) + asset `ast-001` ที่ถูกสร้างผ่านแอปหลังเทสรอบห้องพัก (ไม่ใช่ข้อมูลของการเทส) **ไม่ได้แตะ**
+- `npm test` ผ่าน (26/26), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## สถานะการ implement หน้าสมาชิก (role admin) (2026-10-15)
+
+ครบทั้ง FE-77–FE-80 ตามที่ระบุใน [15-admin-members.md](15-admin-members.md) — ขยายขอบเขตใน
+`docs/c.md` ข้อ 5 และ `.claude/CLAUDE.md` แล้ว · **โซน admin ไม่มีหน้า placeholder เหลือ** (เอา `ADMIN_PLACEHOLDERS` ออกจาก `AppRoutes` แล้ว)
+**ยังห้ามทำ**: หน้า Member (สมาชิกฝั่งผู้ใช้) และ booking flow เต็มรูปแบบหลัง login
+
+- `api/adminApi.jsx` → `listMembers`, `listMemberBookings` · `hooks/useAdminMembers.js` (`useAdminMembers`, `useMemberBookings` สะสมหน้าสำหรับ "โหลดเพิ่ม",
+  `useRoomLookup` map `room_id` → อาคาร/ชั้น จาก `/admin/rooms` ครั้งเดียว พังแล้วคืน `{}` ไม่ทำให้ modal พัง)
+- `pages/admin/Members/` — `AdminMembersPage` (ช่องค้นหา + ตาราง 5 คอลัมน์ + `Pagination` ใช้สไตล์ของหน้า Activity Log), `MemberBookingsModal` (การ์ดตามภาพ 70 + `SlipModal` เดิมซ้อนบน)
+- **การตัดสินใจตาม Gap (ใช้ค่าที่แนะนำ)**: "วันเกิด" → **"วันที่สมัคร"** (`created_at`) · เบอร์ฉุกเฉิน/ความสัมพันธ์ **ย้ายจากตารางไปอยู่ในการ์ดใบจอง** ·
+  อาคาร/ชั้นจาก `/admin/rooms` · วันที่ `DD-MM-YYYY` ทั้งระบบ · badge ใช้ `getBookingStatus` เดิม · มีช่องค้นหา + pagination + "โหลดเพิ่ม" ใน modal ·
+  empty ใน modal บอกชื่อสาขาจริง · ระหว่างเปิดสลิปซ้อน คลิกพื้นหลัง/Esc ปิดแค่สลิป (modal ประวัติไม่ปิดตาม)
+- ตรวจด้วย browser จริง (Playwright) กับ backend จริง **48 จุด ผ่านครบ 2 รอบติดกัน** และยืนยันด้วย dump ว่าการเทส**ไม่เขียนข้อมูลเลย** (หน้าอ่านอย่างเดียว):
+  ทุกเมนู admin เป็นหน้าจริง · ตาราง 3 คนตรง curl (เบอร์ว่าง = `-`) · ค้นหา (พิมพ์รัวยิงครั้งเดียว, รีโหลด/back, ค้นไม่เจอ + ล้างคำค้น) ·
+  pagination (เขียน `page_size=2` ทับ), `?page=abc` · loading / 500 + ลองใหม่ / 400 + ล้างคำค้น / 401 / empty ·
+  **modal**: การ์ด 4 ใบตรง curl ไม่มีใบสาขาอื่น, อาคาร/ชั้นตรง `/admin/rooms`, นัด `20-10-2026 10:30`, "ยังไม่ได้นัด", วันเข้า–ออก + จำนวนคืน, ยอด + รวม,
+  ผู้เข้าพัก + ฉุกเฉิน (มารดา), badge ครบ 4 สถานะ, ดูสลิปเฉพาะใบที่มีสลิปและรูปตรง `slip_url`, `/admin/rooms` พังแล้วการ์ดยังครบ (อาคาร/ชั้น `-`),
+  loading / 500 + ลองใหม่ / 400, empty 2 แบบ (จองแต่สาขาอื่น / ไม่เคยจอง), โหลดเพิ่ม (`page_size=1`) ครบ 4 ใบไม่ซ้ำ, ปิดได้ 3 ทาง ·
+  admin บางแคเห็นสมาชิก 3 คนเหมือนกัน แต่ประวัติเห็นแค่ใบสาขาบางแค · responsive 390/820/1440px ทั้งหน้า modal และสลิปซ้อน · ไม่มี console/page error
+- **ข้อมูลทดสอบถูกคืนค่าแล้ว**: ใบจอง/payment/notification = 0, activity log = 4, ไฟล์สลิป = 0, sequence ทั้งหมดรวม `booking_code_seq` กลับเป็นยังไม่ถูกใช้,
+  ตาราง `rooms` ตรงกับ baseline ทุกแถว**รวม `updated_at`** (รอบก่อน ๆ คืนแค่ `status` จึงอาจเหลือ `updated_at` ของห้องที่การอนุมัติแตะไว้ — รอบนี้คืนตรงตัวแล้ว)
+- `npm test` ผ่าน (26/26), `npm run build` (CI) ไม่มี warning, `eslint` สะอาด, ไม่มีไฟล์ backend ถูกแก้
+
+## Header ของสมาชิกที่ login แล้ว (2026-10-15) — ทำตามคำสั่งตรง ไม่ได้แตก task
+
+แทนปุ่ม "ออกจากระบบ" เดิม (FE-24) ด้วยหน้าตาตาม prototype หน้า 16–17 ภาพ 23–24:
+- `components/layout/UserMenu.jsx` — ปุ่ม ไอคอนคน + ชื่อจริงจาก `authStorage` + ลูกศร (ชี้ขึ้นตอนเปิด) → dropdown: ประวัติการจอง / ข้อมูลส่วนตัว / ── / **ออกจากระบบ (แดง)**
+  · admin/superadmin ที่เปิดหน้า Guest เห็นเมนู "ระบบผู้ดูแล" แทนลิงก์หน้าสมาชิก
+- `components/layout/LogoutConfirmModal.jsx` — modal "กดยืนยัน / เพื่อออกจากระบบ" + ยกเลิก / ยืนยัน ตามภาพ 24 (logic ออกจากระบบเดิม)
+- `components/layout/NotificationBell.jsx` + `api/meApi.jsx` — กระดิ่ง (`IconBell` ใหม่) แสดงตัวเลข `unread_count` จริง ·
+  prototype ไม่มีภาพกล่องแจ้งเตือน จึงทำกล่องรายการแบบเรียบ + เปิดแล้วเรียก `POST /me/notifications/read {}` (อ่านทั้งหมด —
+  ไม่ใช้แบบรายการเดียวเพราะ `Notification.id` จาก backend มี prefix `usr-` ผิด ส่งไปได้ 400) · โหลดไม่ได้ header ไม่พัง
+- จอแคบ: กระดิ่งอยู่บน header ข้างปุ่มเมนู · เมนูชื่อผู้ใช้กางเป็นรายการในเมนูมือถือ
+- route `/bookings`, `/profile` เป็น `ComingSoonPage` ครอบ `RequireRole roles={["member"]} redirectTo="/login"` (หน้า Member ยังไม่อยู่ในขอบเขต)
+- ตรวจด้วย browser จริง **30 จุด ผ่านครบ 2 รอบ** (login สมาชิก seed จริง): ยังไม่ login ปุ่มเดิม · ชื่อจริง/ลำดับเมนู/เส้นคั่น/สีแดง/ลูกศรหมุน ·
+  ปิดด้วยคลิกข้างนอก/Esc · ลิงก์ไป placeholder · กระดิ่ง: ข้อมูลจริง (ว่าง) + POST read `{}` จริง, ตัวเลข/รายการ (เขียนทับ response), 500 + ลองใหม่ ·
+  modal ออกจากระบบ: ยกเลิก/✕ ไม่ออก, ยืนยันแล้วยิง logout + ล้าง token/user · admin เห็น "ระบบผู้ดูแล" · 390/820/1440px ไม่มี horizontal scroll
+  (เจอและแก้: กล่องแจ้งเตือนบนจอ 390px ล้นซ้าย 2px → ยึดขอบจอแทน) · ไม่มี console error · ไม่สร้างข้อมูลในฐานข้อมูล (activity log การ login ลบคืนแล้ว)

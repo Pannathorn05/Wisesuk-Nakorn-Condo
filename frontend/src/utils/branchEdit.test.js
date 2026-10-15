@@ -4,6 +4,8 @@ import {
   branchToDetailsForm,
   groupNearbyForEdit,
   flattenNearbyGroups,
+  branchDetailItems,
+  cleanNearbyRows,
 } from "./branchEdit";
 
 // ตัวอย่างรูปร่างเดียวกับ GET /superadmin/branches จริง (brn-001)
@@ -101,4 +103,21 @@ describe("nearby", () => {
     expect(items.map((i) => i.category).sort()).toEqual(["education", "hospital", "hospital", "park"]);
     expect(items.find((i) => i.name === "รพ. B").sort_order).toBe(2);
   });
+});
+
+test("branchDetailItems: ข้อความโหมดอ่านตามภาพ + สาขาไม่มีห้องรายวัน", () => {
+  const items = Object.fromEntries(branchDetailItems({ ...BRANCH, daily_price_from: undefined, monthly_price_min: 2200, monthly_price_max: 3400 }));
+  expect(items["รายวัน"]).toBe("ไม่มีห้องรายวัน");
+  expect(items["รายเดือน"]).toBe("เริ่มต้น 2,200 - 3,400 บาท/เดือน");
+  expect(items).not.toHaveProperty("ที่จอดรถ");
+});
+
+test("cleanNearbyRows: ตัดแถวว่างทั้งแถว + แถวไม่มีชื่อเป็น error พร้อมเลขแถว", () => {
+  const { rows, errors } = cleanNearbyRows([
+    { name: " มจธ. ", distance: "680 เมตร" },
+    { name: "", distance: "" },
+    { name: "", distance: "2 กม." },
+  ]);
+  expect(rows).toEqual([{ name: "มจธ.", distance: "680 เมตร" }, { name: "", distance: "2 กม." }]);
+  expect(errors).toEqual({ 2: "รายการที่ 3 ยังไม่ได้กรอกชื่อสถานที่" });
 });

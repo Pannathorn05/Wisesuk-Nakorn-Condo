@@ -1,3 +1,5 @@
+import { formatPrice } from "./formatPrice";
+
 // logic ล้วนของหน้าแก้ไขสาขา (docs/task/frontend/09-superadmin-branches.md FE-42/FE-44)
 // แยกออกจาก component เพื่อเขียน unit test ได้ — โดยเฉพาะ buildUpdateBranchPayload ที่ผิดนิดเดียวข้อมูลจริงหาย
 
@@ -27,6 +29,29 @@ export const DETAIL_FIELDS = [
 ];
 
 const isMissing = (v) => v === undefined || v === null;
+
+// โหมดอ่าน: รวมช่องเป็นข้อความแบบในภาพ 57/65 ("เริ่มต้น 2,200 - 3,400 บาท/เดือน", "2 ตึก 5 ชั้น/ตึก")
+// ใช้ร่วมกันทั้งหน้าแก้ไขสาขาของ superadmin และหน้ารายละเอียดสาขาของ admin
+// "ที่จอดรถ" ไม่มี field ใน Branch จึงไม่แสดง (ห้าม hardcode "ฟรี" — ดู Gap ของ 09-superadmin-branches.md)
+export function branchDetailItems(b) {
+  const has = (v) => v !== undefined && v !== null;
+  let monthly = "ไม่มีห้องรายเดือน";
+  if (has(b.monthly_price_min) && has(b.monthly_price_max) && b.monthly_price_max !== b.monthly_price_min) {
+    monthly = `เริ่มต้น ${formatPrice(b.monthly_price_min)} - ${formatPrice(b.monthly_price_max)} บาท/เดือน`;
+  } else if (has(b.monthly_price_min)) {
+    monthly = `เริ่มต้น ${formatPrice(b.monthly_price_min)} บาท/เดือน`;
+  }
+  return [
+    ["รายวัน", has(b.daily_price_from) ? `เริ่มต้น ${formatPrice(b.daily_price_from)} บาท/วัน` : "ไม่มีห้องรายวัน"],
+    ["รายเดือน", monthly],
+    ["เงินประกัน", `${formatPrice(b.deposit)} บาท`],
+    ["ค่าน้ำ", `${b.water_rate} บาท/ยูนิต`],
+    ["ค่าไฟ", `${b.electric_rate} บาท/ยูนิต`],
+    ["จำนวนตึก", `${b.building_count} ตึก ${b.floor_count} ชั้น/ตึก`],
+    ["Line", b.line_id || "-"],
+    ["เบอร์โทรศัพท์", (b.phones || []).join(", ") || "-"],
+  ];
+}
 
 // Branch -> ค่าเริ่มต้นของฟอร์ม (string ทุกช่อง เพราะผูกกับ <input>)
 export function branchToDetailsForm(branch) {
@@ -140,6 +165,21 @@ export function flattenNearbyGroups(groups) {
     });
   }
   return items;
+}
+
+// แถวของหมวดเดียวก่อนบันทึก (หน้า admin ภาพ 68): แถวที่ว่างทั้งสองช่องตัดทิ้ง · มีระยะทางแต่ไม่มีชื่อ = error รายแถว
+// คืน { rows: แถวที่จะส่ง, errors: { [index ในแถวเดิม]: ข้อความ } }
+export function cleanNearbyRows(rows) {
+  const errors = {};
+  const kept = [];
+  (rows || []).forEach((r, i) => {
+    const name = String(r.name || "").trim();
+    const distance = String(r.distance || "").trim();
+    if (!name && !distance) return;
+    if (!name) errors[i] = `รายการที่ ${i + 1} ยังไม่ได้กรอกชื่อสถานที่`;
+    kept.push({ name, distance });
+  });
+  return { rows: kept, errors };
 }
 
 // ---------------------------------------------------------------- รูปภาพ

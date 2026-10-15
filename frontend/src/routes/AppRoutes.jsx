@@ -12,6 +12,11 @@ import { ContactPage } from "../pages/guest/Contact/ContactPage";
 import { LoginPage } from "../pages/guest/Login/LoginPage";
 import { RegisterPage } from "../pages/guest/Register/RegisterPage";
 import { AdminLoginPage } from "../pages/admin/AdminLogin/AdminLoginPage";
+import { AdminDashboardPage } from "../pages/admin/Dashboard/AdminDashboardPage";
+import { AdminBookingsPage } from "../pages/admin/Bookings/AdminBookingsPage";
+import { AdminRoomsPage } from "../pages/admin/Rooms/AdminRoomsPage";
+import { AdminBranchPage } from "../pages/admin/Branch/AdminBranchPage";
+import { AdminMembersPage } from "../pages/admin/Members/AdminMembersPage";
 import { SuperAdminDashboardPage } from "../pages/superadmin/Dashboard/SuperAdminDashboardPage";
 import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
 import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
@@ -21,7 +26,7 @@ import { ComingSoonPage } from "../pages/guest/ComingSoonPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
 // เส้นทางฝั่ง Guest ตาม docs/c.md ข้อ 9 + โซนผู้ดูแล (docs/task/frontend/06-admin-login.md)
-// หน้าที่ยังไม่ implement ใช้ ComingSoonPage กันพัง (แตก task ทีละหน้าใน docs/task/frontend/)
+// หน้าที่ยังไม่ implement ใช้ ComingSoonPage กันพัง (แตก task ทีละหน้าใน docs/task/frontend/) — โซน admin ไม่มี placeholder เหลือแล้ว
 export function AppRoutes() {
   return (
     <Routes>
@@ -36,6 +41,12 @@ export function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — หน้าสมาชิกยังไม่อยู่ในขอบเขต (docs/c.md ข้อ 5) เป็น placeholder กันพัง
+            ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login */}
+        <Route element={<RequireRole roles={["member"]} redirectTo="/login" />}>
+          <Route path="/bookings" element={<ComingSoonPage title="ประวัติการจอง" />} />
+          <Route path="/profile" element={<ComingSoonPage title="ข้อมูลส่วนตัว" />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -44,11 +55,15 @@ export function AppRoutes() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
       </Route>
 
-      {/* ปลายทางหลัง login — ยังเป็น placeholder เพราะหน้าแดชบอร์ด/หน้าจัดการยังไม่อยู่ในขอบเขต
-          (docs/c.md ข้อ 5 ยกเว้นเฉพาะหน้า login เท่านั้น) แต่ guard ทำงานจริงแล้ว */}
+      {/* โซนผู้ดูแล (admin รายสาขา) — layout sidebar เดียวกับ superadmin (ภาพ 60)
+          ทำจริงแล้ว: แดชบอร์ด (11-admin-dashboard.md) + จัดการการจอง (12-admin-bookings.md) + จัดการห้องพัก (13-admin-rooms.md) + รายละเอียดสาขา (14-admin-branch.md) + สมาชิก (15-admin-members.md) — ครบทั้ง 5 เมนูแล้ว */}
       <Route element={<RequireRole roles={["admin"]} />}>
-        <Route element={<AdminAuthLayout />}>
-          <Route path="/admin" element={<ComingSoonPage title="ระบบผู้ดูแลระบบ" />} />
+        <Route element={<AdminShell />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+          <Route path="/admin/rooms" element={<AdminRoomsPage />} />
+          <Route path="/admin/branch" element={<AdminBranchPage />} />
+          <Route path="/admin/members" element={<AdminMembersPage />} />
         </Route>
       </Route>
 

@@ -496,3 +496,13 @@ export function IconSearch(props) {
     </svg>
   );
 }
+
+// กระดิ่งแจ้งเตือน (ภาพ 21/23) — ภาพวาดเป็นกระดิ่งทึบ จึงเติมสีด้วย currentColor
+export function IconBell(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 3a6 6 0 00-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 00-6-6z" fill="currentColor" />
+      <path d="M10 19a2 2 0 004 0" />
+    </svg>
+  );
+}

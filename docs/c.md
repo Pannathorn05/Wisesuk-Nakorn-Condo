@@ -173,7 +173,24 @@ IMPORTANT:
   และ `/api/v1/admin/branch*?branch_id=` · ดู `docs/task/frontend/09-superadmin-branches.md`
 * **หน้าประวัติการใช้งาน (Activity Log) ของหัวหน้าผู้ดูแลระบบ** (Prototype หน้า 45 ภาพ 58) อนุมัติเพิ่มเมื่อ 2026-10-01 —
   ตาราง log + ค้นหา + กรองสาขา ผ่าน `GET /api/v1/admin/activity-logs` · ดู `docs/task/frontend/10-superadmin-activity-logs.md`
-  **ยังห้ามทำ**: แดชบอร์ด/หน้าจัดการของ role admin
+* **หน้าแดชบอร์ดของผู้ดูแลระบบ (role admin)** (Prototype หน้า 46 ภาพ 60) อนุมัติเพิ่มเมื่อ 2026-10-14 —
+  การ์ดตัวเลข 3 ใบของสาขาตัวเอง + ตารางรายการจองล่าสุด ผ่าน `GET /api/v1/admin/dashboard` และ `GET /api/v1/admin/bookings`
+  (ไม่ส่ง `branch_id` — backend จำกัดสาขาให้เอง) · ดู `docs/task/frontend/11-admin-dashboard.md`
+* **หน้าจัดการการจองของผู้ดูแลระบบ (role admin)** (Prototype หน้า 47 ภาพ 61) อนุมัติเพิ่มเมื่อ 2026-10-14 —
+  ตารางใบจอง + กรองสถานะ/ประเภท + ดูสลิป + อนุมัติ/ปฏิเสธ/นัดทำสัญญา ผ่าน `/api/v1/admin/bookings*` และ `GET /api/v1/bookings/{id}`
+  · ดู `docs/task/frontend/12-admin-bookings.md`
+* **หน้าจัดการรายละเอียดห้องพักของผู้ดูแลระบบ (role admin)** (Prototype หน้า 47–48 ภาพ 62–64) อนุมัติเพิ่มเมื่อ 2026-10-15 —
+  ตารางห้อง + กรองประเภท + เปลี่ยนสถานะ + เพิ่ม/แก้ไข/ลบห้อง + อัปโหลดรูปปก ผ่าน `/api/v1/admin/rooms*`
+  · ดู `docs/task/frontend/13-admin-rooms.md`
+* **หน้ารายละเอียดสาขาของผู้ดูแลระบบ (role admin)** (Prototype หน้า 49–52 ภาพ 65–68) อนุมัติเพิ่มเมื่อ 2026-10-15 —
+  การ์ด 4 ใบแบบอ่าน + modal แก้รายละเอียด/สิ่งอำนวยความสะดวก/สถานที่ใกล้เคียง + อัปโหลด/ลบรูป ผ่าน `/api/v1/admin/branch*`
+  (ไม่ส่ง `branch_id` — สาขาตัวเองเท่านั้น) · ดู `docs/task/frontend/14-admin-branch.md`
+* **หน้าสมาชิกของผู้ดูแลระบบ (role admin)** (Prototype หน้า 53–54 ภาพ 69–70) อนุมัติเพิ่มเมื่อ 2026-10-15 —
+  ตารางสมาชิก + ค้นหา + modal ประวัติการจองรายคน (เฉพาะใบในสาขาตัวเอง) ผ่าน `GET /api/v1/admin/members*` · ดู `docs/task/frontend/15-admin-members.md`
+  **เมนูของ role admin ครบทั้ง 5 เมนูแล้ว** · ยังห้ามทำ: หน้า Member (สมาชิกฝั่งผู้ใช้) และ booking flow เต็มรูปแบบหลัง login
+* **Header ของสมาชิกที่ login แล้ว** (Prototype หน้า 16–17 ภาพ 23–24) อนุมัติเพิ่มเมื่อ 2026-10-15 (ผู้ใช้สั่งตรง) —
+  แทนปุ่ม "ออกจากระบบ" ด้วยกระดิ่งแจ้งเตือน (`GET /me/notifications`, `POST /me/notifications/read`) + ปุ่มชื่อผู้ใช้ที่มี dropdown
+  (ประวัติการจอง / ข้อมูลส่วนตัว / ออกจากระบบ + modal ยืนยัน) · **ปลายทาง `/bookings` และ `/profile` ยังเป็น placeholder** (หน้า Member ยังห้ามทำ)
   (เมนูพวกนี้ให้ลิงก์ไปหน้า placeholder ไปก่อน จนกว่าจะเปิดดู prototype แล้วแตก task)
 
 ==================================================
