@@ -15,3 +15,9 @@ export function login(body) {
 export function logout(refreshToken) {
   return apiClient.post("/auth/logout", { refresh_token: refreshToken });
 }
+
+// ปฏิเสธผลการ login ที่มาผิดประตู: ไม่เก็บ token ไว้ในเบราว์เซอร์ และยกเลิก refresh token ที่เพิ่งออกให้ฝั่ง server ด้วย
+// (ไม่งั้น refresh token ยังใช้ได้อีก 30 วัน — ช่องว่าง SPEC AC-37) · best-effort: เน็ตหลุดก็ไม่ค้างผู้ใช้
+export function discardLoginResult(result) {
+  if (result?.refresh_token) logout(result.refresh_token).catch(() => {});
+}

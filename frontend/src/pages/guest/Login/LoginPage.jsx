@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { login } from "../../../api/authApi";
+import { login, discardLoginResult } from "../../../api/authApi";
 import { setTokens, isLoggedIn } from "../../../utils/authStorage";
 import { validateLogin } from "../../../utils/authValidation";
-import { getHomePathForRole } from "../../../utils/roleRoutes";
+import { getHomePathForRole, MEMBER_LOGIN_ROLES } from "../../../utils/roleRoutes";
 import { AuthCard } from "../../../components/auth/AuthCard";
 import { AuthInput } from "../../../components/auth/AuthInput";
 import { IconMail, IconLockClosed } from "../../../components/icons";
@@ -35,10 +35,18 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const res = await login({ email: form.email.trim(), password: form.password });
-      setTokens(res.data);
-      // ถ้าเป็นบัญชีผู้ดูแลที่บังเอิญมา login ที่ประตูนี้ ให้ไปโซนของตัวเองตามที่ spec กำกับไว้
-      // (docs/openapi.yaml UserRole) ไม่ค้างอยู่หน้า Guest — member ก็ยังได้ "/" เหมือนเดิม
-      navigate(getHomePathForRole(res.data?.user?.role), { replace: true });
+      const result = res.data;
+
+      // ประตูนี้สำหรับสมาชิกเท่านั้น (ผู้ใช้กำหนด 2026-10-15) — บัญชีผู้ดูแลต้องเข้าที่ /admin/login
+      // backend ตอบ 200 ให้ทุกบทบาท จึงต้องปฏิเสธเองและไม่เก็บ token ไว้ (แบบเดียวกับที่หน้า /admin/login ปฏิเสธสมาชิก)
+      if (!MEMBER_LOGIN_ROLES.includes(result?.user?.role)) {
+        discardLoginResult(result);
+        setFormError("บัญชีผู้ดูแลระบบไม่สามารถเข้าสู่ระบบที่หน้านี้ได้ กรุณาเข้าสู่ระบบที่หน้าสำหรับผู้ดูแลระบบ");
+        return;
+      }
+
+      setTokens(result);
+      navigate(getHomePathForRole(result.user.role), { replace: true });
     } catch (err) {
       setFormError(err.message);
     } finally {

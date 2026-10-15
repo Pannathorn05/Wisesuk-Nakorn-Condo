@@ -19,3 +19,8 @@ export function getHomePathForRole(role) {
 export function isAdminRole(role) {
   return ADMIN_ROLES.includes(role);
 }
+
+// แยกประตู login (ผู้ใช้กำหนด 2026-10-15): /login = สมาชิกเท่านั้น · /admin/login = admin/superadmin เท่านั้น
+// backend มี POST /auth/login เส้นเดียวทุกบทบาท (SPEC AC-2) และตอบ 200 ให้ทุกคนที่รหัสถูก → การกันเป็นหน้าที่ frontend
+export const MEMBER_LOGIN_ROLES = ["member"];
+export const ADMIN_LOGIN_ROLES = ADMIN_ROLES;

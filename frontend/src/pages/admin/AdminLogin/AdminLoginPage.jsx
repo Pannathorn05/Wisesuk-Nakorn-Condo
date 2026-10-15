@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { login } from "../../../api/authApi";
+import { login, discardLoginResult } from "../../../api/authApi";
 import { setTokens, clearTokens, isLoggedIn, getCurrentRole } from "../../../utils/authStorage";
 import { validateLogin } from "../../../utils/authValidation";
-import { getHomePathForRole, isAdminRole } from "../../../utils/roleRoutes";
+import { getHomePathForRole, ADMIN_LOGIN_ROLES } from "../../../utils/roleRoutes";
 import { AuthCard } from "../../../components/auth/AuthCard";
 import { AuthInput } from "../../../components/auth/AuthInput";
 import { IconMail, IconLockClosed } from "../../../components/icons";
@@ -45,8 +45,10 @@ export function AdminLoginPage() {
 
       // backend ตอบ 200 ให้ทุก role ที่รหัสผ่านถูก รวมถึง member ที่ไม่มีสิทธิ์ในโซนนี้ —
       // ต้องปฏิเสธเองที่ frontend และล้าง token ที่เพิ่งได้มาทิ้ง ไม่ปล่อยให้ค้างสถานะ login ไว้
-      if (!isAdminRole(result?.user?.role)) {
+      // ไม่เคย setTokens ก่อนถึงตรงนี้ — แค่ยกเลิก refresh token ฝั่ง server ทิ้ง (เดิมค้างใช้ได้ 30 วัน SPEC AC-37)
+      if (!ADMIN_LOGIN_ROLES.includes(result?.user?.role)) {
         clearTokens();
+        discardLoginResult(result);
         setFormError("บัญชีนี้ไม่มีสิทธิ์เข้าใช้ระบบผู้ดูแล กรุณาเข้าสู่ระบบที่หน้าสำหรับสมาชิก");
         return;
       }
