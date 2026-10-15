@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { IconEye, IconEyeOff } from "../icons";
+import { IconEye, IconEyeOff } from "../icons/index";
 import "./AuthInput.css";
 
 // ช่อง input ใช้ร่วมกันทั้งหน้า Login/Register (docs/task/frontend/05-login-register.md, FE-21)

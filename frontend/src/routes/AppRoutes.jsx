@@ -1,16 +1,16 @@
 import { Routes, Route } from "react-router-dom";
-import { GuestLayout } from "../components/layout/GuestLayout";
+import { GuestLayout } from "../front-office/layout/GuestLayout";
 import { AdminAuthLayout } from "../components/layout/AdminAuthLayout";
 import { AdminShell } from "../components/layout/AdminShell";
 import { RequireRole } from "../components/auth/RequireRole";
-import { HomePage } from "../pages/guest/Home/HomePage";
-import { BranchesPage } from "../pages/guest/Branches/BranchesPage";
-import { BranchDetailPage } from "../pages/guest/BranchDetail/BranchDetailPage";
-import { RoomsPage } from "../pages/guest/Rooms/RoomsPage";
-import { RoomDetailPage } from "../pages/guest/RoomDetail/RoomDetailPage";
-import { ContactPage } from "../pages/guest/Contact/ContactPage";
-import { LoginPage } from "../pages/guest/Login/LoginPage";
-import { RegisterPage } from "../pages/guest/Register/RegisterPage";
+import { HomePage } from "../front-office/home/HomePage";
+import { BranchesPage } from "../front-office/branches/BranchesPage";
+import { BranchDetailPage } from "../front-office/branches/BranchDetailPage";
+import { RoomsPage } from "../front-office/rooms/RoomsPage";
+import { RoomDetailPage } from "../front-office/rooms/RoomDetailPage";
+import { ContactPage } from "../front-office/contact/ContactPage";
+import { LoginPage } from "../front-office/auth/LoginPage";
+import { RegisterPage } from "../front-office/auth/RegisterPage";
 import { AdminLoginPage } from "../pages/admin/AdminLogin/AdminLoginPage";
 import { AdminDashboardPage } from "../pages/admin/Dashboard/AdminDashboardPage";
 import { AdminBookingsPage } from "../pages/admin/Bookings/AdminBookingsPage";
@@ -22,7 +22,7 @@ import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
 import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
 import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
 import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
-import { ComingSoonPage } from "../pages/guest/ComingSoonPage";
+import { ComingSoonPage } from "../front-office/shared/components/ComingSoonPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
 // เส้นทางฝั่ง Guest ตาม docs/c.md ข้อ 9 + โซนผู้ดูแล (docs/task/frontend/06-admin-login.md)

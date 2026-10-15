@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import "../../superadmin/Staff/StaffModal.css";
 
 // กรอบ modal ของภาพ 66–68 — ปุ่ม ✕/ยกเลิก/คลิกข้างนอก/Esc ใช้ทางเดียวกัน:

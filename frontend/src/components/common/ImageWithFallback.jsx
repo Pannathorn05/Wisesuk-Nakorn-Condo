@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconBuilding } from "../icons";
+import { IconBuilding } from "../icons/index";
 import "./ImageWithFallback.css";
 
 // backend มี field รูปอยู่แล้ว (เช่น Branch.cover_image_url) แต่ยังไม่มีการอัปโหลดรูปจริง (ค่าว่าง)

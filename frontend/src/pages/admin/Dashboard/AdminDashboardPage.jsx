@@ -5,7 +5,7 @@ import { Skeleton } from "../../../components/common/Skeleton";
 import { ErrorState } from "../../../components/common/ErrorState";
 import { EmptyState } from "../../../components/common/EmptyState";
 import { StatTile } from "../../../components/admin/StatTile";
-import { IconDoor, IconClipboardClock } from "../../../components/icons";
+import { IconDoor, IconClipboardClock } from "../../../components/icons/index";
 import { todayThai } from "../../../utils/todayThai";
 import {
   getBookingStatus,

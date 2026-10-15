@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { getCurrentUser, clearTokens, getRefreshToken } from "../../utils/authStorage";
 import { getRoleLabel } from "../../utils/activityLog";
 import { logout as logoutRequest } from "../../api/authApi";
-import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed } from "../icons";
+import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed } from "../icons/index";
 import "./AdminShell.css";
 
 // โครงหน้าโซนผู้ดูแลแบบมี sidebar (prototype หน้า 39 ภาพ 52 / หน้า 46 ภาพ 60) — layout ที่ 3 ของโปรเจกต์

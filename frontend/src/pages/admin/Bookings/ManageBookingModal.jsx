@@ -3,7 +3,7 @@ import { useClickOutside } from "../../../hooks/useClickOutside";
 import { useBookingDetail } from "../../../hooks/useBookingDetail";
 import { approveBooking, rejectBooking, setBookingAppointment } from "../../../api/adminApi";
 import { Skeleton } from "../../../components/common/Skeleton";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import {
   getBookingStatus,
   getStayTypeLabel,

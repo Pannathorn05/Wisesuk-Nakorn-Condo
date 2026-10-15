@@ -3,10 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import { useActivityLogs } from "../../../hooks/useActivityLogs";
 import { useAllBranches } from "../../../hooks/useAllBranches";
 import { getActionLabel, getRoleLabel, formatActivityTime } from "../../../utils/activityLog";
-import { FilterDropdown } from "../../../components/room-search/FilterDropdown";
+import { FilterDropdown } from "../../../components/common/FilterDropdown";
 import { Pagination } from "../../../components/common/Pagination";
 import { Skeleton } from "../../../components/common/Skeleton";
-import { IconCheck, IconClose, IconSearch } from "../../../components/icons";
+import { IconCheck, IconClose, IconSearch } from "../../../components/icons/index";
 import "../Staff/StaffPage.css";
 import "./ActivityLogsPage.css";
 

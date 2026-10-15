@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { replaceBranchNearby } from "../../../api/superadminApi";
-import { IconTrash } from "../../../components/icons";
+import { IconTrash } from "../../../components/icons/index";
 import { groupNearbyForEdit, flattenNearbyGroups, cleanNearbyRows } from "../../../utils/branchEdit";
 import { BranchModal, branchErrorText } from "./BranchModal";
 

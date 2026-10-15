@@ -6,7 +6,7 @@ import { validateLogin } from "../../../utils/authValidation";
 import { getHomePathForRole, ADMIN_LOGIN_ROLES } from "../../../utils/roleRoutes";
 import { AuthCard } from "../../../components/auth/AuthCard";
 import { AuthInput } from "../../../components/auth/AuthInput";
-import { IconMail, IconLockClosed } from "../../../components/icons";
+import { IconMail, IconLockClosed } from "../../../components/icons/index";
 import "../../../components/auth/AuthForm.css";
 
 // หน้าเข้าสู่ระบบของผู้ดูแล/หัวหน้าผู้ดูแล (docs/task/frontend/06-admin-login.md, FE-27)

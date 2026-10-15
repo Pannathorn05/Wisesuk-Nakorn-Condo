@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { useMemberBookings, useRoomLookup } from "../../../hooks/useAdminMembers";
 import { Skeleton } from "../../../components/common/Skeleton";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import {
   getBookingStatus,
   getStayTypeLabel,

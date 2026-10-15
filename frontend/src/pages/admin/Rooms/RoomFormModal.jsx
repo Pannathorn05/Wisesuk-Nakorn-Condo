@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { createRoom, updateRoom, uploadRoomImage } from "../../../api/adminApi";
-import { IconClose, IconUpload } from "../../../components/icons";
+import { IconClose, IconUpload } from "../../../components/icons/index";
 import { validateImageFile } from "../../../utils/branchEdit";
 import {
   STAY_TYPE_OPTIONS,

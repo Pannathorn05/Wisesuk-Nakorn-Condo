@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { deleteStaff } from "../../../api/superadminApi";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import "./StaffModal.css";
 
 // ยืนยันก่อนลบผู้ดูแล (docs/task/frontend/08-superadmin-staff.md, FE-38)

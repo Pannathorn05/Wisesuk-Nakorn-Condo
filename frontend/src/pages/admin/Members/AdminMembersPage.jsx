@@ -5,7 +5,7 @@ import { getCurrentUser } from "../../../utils/authStorage";
 import { formatBookingDate } from "../../../utils/bookingFormat";
 import { Pagination } from "../../../components/common/Pagination";
 import { Skeleton } from "../../../components/common/Skeleton";
-import { IconClose, IconSearch } from "../../../components/icons";
+import { IconClose, IconSearch } from "../../../components/icons/index";
 import { MemberBookingsModal } from "./MemberBookingsModal";
 import "../../superadmin/Staff/StaffPage.css";
 import "../../superadmin/ActivityLogs/ActivityLogsPage.css";

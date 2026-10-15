@@ -1,4 +1,4 @@
-import { IconChevronLeft, IconChevronRight } from "../icons";
+import { IconChevronLeft, IconChevronRight } from "../icons/index";
 import "./Pagination.css";
 
 // ใช้กับทุก endpoint ที่คืน meta.page/total_pages แบบเดียวกัน (docs/openapi.yaml PageMeta)

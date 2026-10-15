@@ -370,3 +370,11 @@
 - ค่าคงที่ `MEMBER_LOGIN_ROLES` / `ADMIN_LOGIN_ROLES` ใน `utils/roleRoutes.js` (แก้จุดเดียวถ้าทีมเปลี่ยนกติกา)
 - ตรวจด้วย browser จริง 6/6: admin และ superadmin ที่ `/login` ถูกปฏิเสธ · member ที่ `/admin/login` ถูกปฏิเสธ · ทั้ง 3 กรณีไม่มี token ค้าง และ refresh token เดิมใช้ต่อได้ **401** ·
   member ที่ `/login` และ admin/superadmin ที่ `/admin/login` เข้าได้ตามปกติ · backend มี `POST /auth/login` เส้นเดียวทุกบทบาท (ไม่ได้แก้ backend)
+
+## จัดโฟลเดอร์หน้าบ้านเป็นโมดูล (2026-10-16) — ผู้ใช้สั่งตรง
+
+ย้ายไฟล์หน้าบ้าน 76 ไฟล์ไปที่ `frontend/src/front-office/` แยกเป็น `home/ branches/ rooms/ contact/ auth/ layout/ shared/` (รายละเอียดและกติกาอยู่ใน
+`frontend/src/front-office/README.md`) · ของที่หลังบ้านใช้ร่วมคงอยู่ส่วนกลาง (`components/common`, `components/auth`, `hooks/`, `utils/`, `api/`)
+· `FilterDropdown` ย้ายจาก `components/room-search/` ไป `components/common/` เพราะหน้าจัดการห้อง (admin) และ Activity Log (superadmin) ใช้ด้วย
+· ไม่ได้แก้ logic ใด ๆ แค่ย้ายไฟล์และแก้ path การ import (สคริปต์ตรวจแล้วไม่มี import เสีย) · build/lint/test 26/26 ผ่าน ·
+smoke test ด้วย browser จริง 20/20 (หน้าบ้านทุกหน้า + หน้าหลังบ้านที่ใช้ของที่ย้าย)

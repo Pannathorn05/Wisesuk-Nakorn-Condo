@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { deleteRoom } from "../../../api/adminApi";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import "../../superadmin/Staff/StaffModal.css";
 
 // ยืนยันก่อนลบห้อง (FE-69, Gap 7) — prototype ไม่มีภาพ confirm แต่ผู้ดูแลกู้คืนเองไม่ได้

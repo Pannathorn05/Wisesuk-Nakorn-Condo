@@ -4,7 +4,7 @@ import { getCurrentUser } from "../../../utils/authStorage";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { ErrorState } from "../../../components/common/ErrorState";
 import { EmptyState } from "../../../components/common/EmptyState";
-import { IconTrash } from "../../../components/icons";
+import { IconTrash } from "../../../components/icons/index";
 import { StaffFormModal } from "./StaffFormModal";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 import "./StaffPage.css";

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { uploadBranchImage, deleteBranchImage } from "../../../api/superadminApi";
-import { IconTrash, IconUpload } from "../../../components/icons";
+import { IconTrash, IconUpload } from "../../../components/icons/index";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { validateImageFile } from "../../../utils/branchEdit";
 import { EditCard } from "../../superadmin/BranchEdit/EditCard";

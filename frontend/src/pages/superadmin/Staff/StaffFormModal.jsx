@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { createStaff, updateStaff } from "../../../api/superadminApi";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import "./StaffModal.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

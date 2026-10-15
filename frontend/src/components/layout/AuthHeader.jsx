@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { IconBuilding } from "../icons";
+import { IconBuilding } from "../icons/index";
 import { useAuthState } from "../../hooks/useAuthState";
 import { logout as logoutRequest } from "../../api/authApi";
 import { clearTokens, getRefreshToken } from "../../utils/authStorage";

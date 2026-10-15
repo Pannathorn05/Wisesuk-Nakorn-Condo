@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
-import { IconClose } from "../../../components/icons";
+import { IconClose } from "../../../components/icons/index";
 import { formatBookingAmount, formatBookingDateTime, getPaymentStatusLabel } from "../../../utils/bookingFormat";
 import "../../superadmin/Staff/StaffModal.css";
 import "./BookingModals.css";

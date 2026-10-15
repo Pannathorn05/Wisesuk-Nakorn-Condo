@@ -5,7 +5,7 @@ import { EmptyState } from "../../../components/common/EmptyState";
 import { formatActivityText, formatActivityTime } from "../../../utils/activityLog";
 import { StatTile } from "../../../components/admin/StatTile";
 import { todayThai } from "../../../utils/todayThai";
-import { IconDoor, IconClipboardClock } from "../../../components/icons";
+import { IconDoor, IconClipboardClock } from "../../../components/icons/index";
 import "./SuperAdminDashboardPage.css";
 
 // แดชบอร์ดหัวหน้าผู้ดูแลระบบ (docs/task/frontend/07-superadmin-dashboard.md, FE-31/FE-32)
