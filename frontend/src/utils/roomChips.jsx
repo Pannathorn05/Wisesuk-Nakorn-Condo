@@ -7,10 +7,14 @@ export function getRoomChips(room, branchesById) {
   if (room.room_type_name) chips.push(room.room_type_name);
   if (room.size_sqm) chips.push(`${room.size_sqm} ตร.ม.`);
 
-  const branch = branchesById.get(room.branch_id);
-  for (const amenity of branch?.amenities || []) {
-    chips.push(amenity.name);
+  // const branch = branchesById.get(room.branch_id);
+  // for (const amenity of branch?.amenities || []) {
+  //   chips.push(amenity.name);
+  // }
+  for (const amenity of room.amenities || []) {
+  chips.push(amenity.name);
   }
+
 
   return chips;
 }
