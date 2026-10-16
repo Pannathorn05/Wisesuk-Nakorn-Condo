@@ -8,18 +8,14 @@
 - `docs/openapi.yaml` **ยังไม่มีในโปรเจกต์** ต้องสร้างเป็นงานแรก เพราะเป็นทั้งแหล่งความจริงของ contract และต้นทางของ typed client ฝั่ง frontend
 - SPEC ระบุ Frontend เป็น out of scope (v1) — แผนนี้ขยายขอบเขตออกไป ต้องแก้บรรทัดนั้นใน SPEC ก่อนเริ่ม M8
 
-**ฐานข้อมูล**: ตาม requirement — runtime ใช้ **SQLite** ส่วน test ใช้ **PostgreSQL** (1 database ต่อ 1 test)
-ผลที่ตามมาซึ่งต้องยอมรับ: พฤติกรรมที่ต่างกันระหว่างสอง engine จะไม่ถูกทดสอบ โดยเฉพาะ 4 จุดที่ SPEC พึ่งพาโดยตรง
+**ฐานข้อมูล**: ใช้ **PostgreSQL 16** engine เดียวทั้ง runtime และ test (1 database ต่อ 1 test) จุดที่ SPEC พึ่งพาความสามารถของ PostgreSQL โดยตรง:
 
-| เรื่อง | SQLite | PostgreSQL |
-|---|---|---|
-| ล็อกแถวห้อง (AC-8) | ไม่มี `SELECT FOR UPDATE` ต้องใช้ `BEGIN IMMEDIATE` | `SELECT FOR UPDATE` |
-| รหัสจองรันเลข (AC-8) | ไม่มี sequence ต้องใช้ตาราง counter ใน transaction เดียวกัน | `SEQUENCE` |
-| ยอดเงิน (AC-6) | ไม่มี `numeric` — เก็บเป็นจำนวนเต็มหน่วยสตางค์ | `numeric` |
-| partial unique index (AC-19) | รองรับ | รองรับ |
-
-→ SQL ในชั้น repo ต้องเขียนแบบพอร์ตได้ทั้งสอง engine และแยกเฉพาะ 3 จุดข้างบนออกเป็นจุดต่อที่สลับตาม engine ได้
-**ข้อเสนอ**: เลือก engine เดียวทั้ง runtime และ test จะได้ไม่ต้องแบกภาระนี้ — รอการตัดสินใจ
+| เรื่อง | วิธีที่ใช้ |
+|---|---|
+| ล็อกแถวห้อง (AC-8) | `SELECT ... FOR UPDATE` ใน transaction |
+| รหัสจองรันเลข (AC-8) | `SEQUENCE` (`booking_code_seq`) |
+| ยอดเงิน (AC-6) | `NUMERIC` |
+| ห้ามเลขห้องซ้ำในสาขา (AC-19) | partial unique index |
 
 ## 2. สถาปัตยกรรม Backend
 

@@ -1,5 +1,5 @@
 // Command seed ใส่ข้อมูลตั้งต้นตาม prototype (3 สาขา, สิ่งอำนวยความสะดวก,
-// ประเภทห้อง, ห้องตัวอย่าง, บัญชี superadmin/admin)
+// ประเภทห้อง, ห้องพัก (บางแคเต็มตึก 170 ห้อง ดู rooms.go), บัญชี superadmin/admin)
 //
 // รันซ้ำได้ปลอดภัย — ใช้ ON CONFLICT DO NOTHING/UPDATE ทุกจุด
 //
@@ -350,18 +350,7 @@ func seed(ctx context.Context, pool *pgxpool.Pool, passwordHash string, imgs *de
 	}
 
 	// ห้องพักรายสาขา (ตามลำดับใน branches) — ราคาอยู่ในช่วง monthly_price_min..max ของสาขานั้น
-	// typeName ว่าง = ไม่ระบุประเภทห้อง (room_type_id เป็น NULL)
-	// cover คือรูปปกห้อง เป็น path ใต้ uploads/<slug>/ ของสาขานั้น (ดู images.go)
-	type roomSeed struct {
-		number, building string
-		floor            int
-		stayType         string
-		price            float64
-		sizeSqm          float64
-		typeName         string
-		amenities        []string
-		cover            string
-	}
+	// โครงของแต่ละห้องดู roomSeed ใน rooms.go
 	roomsByBranch := map[int][]roomSeed{
 		// ประชาอุทิศ 45 — รายวัน 1 ห้อง รายเดือน 3 ห้อง
 		0: {
@@ -374,15 +363,8 @@ func seed(ctx context.Context, pool *pgxpool.Pool, passwordHash string, imgs *de
 			{"511", "2", 5, "monthly", 2200, 21, "ห้องเปล่า",
 				[]string{"private-bathroom", "keycard"}, "month/m-45-6 (1).jpg"},
 		},
-		// บางแค — รายเดือนทั้งหมด สาขานี้ไม่รับรายวัน (daily_price_from เป็น NULL)
-		1: {
-			{"301", "1", 3, "monthly", 3500, 30, "",
-				[]string{"furniture", "keycard", "lift"}, "bk-2.jpg"},
-			{"302", "1", 3, "monthly", 4000, 30, "",
-				[]string{"furniture", "keycard", "lift"}, "bk-2.jpg"},
-			{"303", "1", 3, "monthly", 4500, 46, "",
-				[]string{"furniture", "keycard", "lift"}, "bk-2.jpg"},
-		},
+		// บางแค — 170 ห้อง ชั้น 2–8 รายเดือนทั้งหมด สาขานี้ไม่รับรายวัน (daily_price_from เป็น NULL)
+		1: bangkhaeRooms(),
 		// เจริญกรุงเพลส — รายวัน 1 ห้อง รายเดือน 1 ห้อง ยังไม่ระบุขนาดห้อง
 		2: {
 			{"201", "1", 2, "daily", 950, 0, "ห้องแอร์",

@@ -308,7 +308,3 @@
 - บัญชี: super@wisetsuk.com · adminpracha@wisetsuk.com, adminbangkae@wisetsuk.com, admincharoenkrung@wisetsuk.com · member.1–3@wisetsuk.com · รหัสจาก SEED_DEFAULT_PASSWORD
 - รันซ้ำแล้วสิ่งอำนวยความสะดวกและสถานที่ใกล้เคียงถูกใส่ใหม่ทั้งชุด ที่แอดมินแก้ไว้หาย · บัญชีที่มีอยู่แล้วไม่ถูกทับ
 - [ช่องว่าง] [ยังไม่ยืนยัน] ฐานข้อมูลที่มีผู้ดูแลอีเมลชุดเก่าอยู่แล้ว → seed น่าจะล้มทั้งหมด
-
-## เอกสารที่ไม่ตรงกับโค้ด
-- [ช่องว่าง] backend/README.md ยังเขียนอีเมล admin ชุดเก่า ลืมรหัสผ่าน สถานะการจองที่ตัดไปแล้ว และการเลือกสาขาของ super admin ที่ใช้ไม่ได้
-- docs/TASKS.md และ docs/PLAN.md ล้าสมัย (ใช้ docs/Task-BE แทน · PLAN ยังพูดถึง SQLite)

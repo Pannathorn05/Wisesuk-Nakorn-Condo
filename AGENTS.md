@@ -28,6 +28,9 @@
 - backend/internal/database/  pool, TxManager, Binder + migrations/*.sql
 - backend/internal/           auth, middleware, config, httpx, storage, validate
 - backend/README.md           สถาปัตยกรรม + ตาราง endpoint ทั้งหมด ← อ่านก่อนเริ่มงานทุกครั้ง
+- backend/docs/README.md      spec · plan · task ของระบบหลังบ้าน แยกตาม feature + กติกาของเอกสาร ← อ่านก่อนเริ่มงานทุกครั้ง
+- frontend/docs/README.md     spec · plan · task ของหน้าเว็บ แยกตาม feature (โครงเดียวกับ backend/docs)
+- docs/                       openapi.yaml (API contract) · ไฟล์อื่นเป็นต้นฉบับเดิม เก็บไว้อ้างอิง ไม่อัปเดตแล้ว
 
 ## Rules (must follow)
 1. Plan ก่อน code ห้ามเขียนโค้ดก่อนเสนอแผนสั้น ๆ ให้ human เห็น
