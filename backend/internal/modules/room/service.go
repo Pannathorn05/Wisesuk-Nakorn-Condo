@@ -246,16 +246,19 @@ func (s *Service) Create(ctx context.Context, identity middleware.Identity, in S
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.create", rm.ID.String(),
-		map[string]any{"room_number": rm.RoomNumber}, ip)
+	s.record(ctx, identity, branchID, "room.create", rm.ID.String(), map[string]any{
+		"room_number": rm.RoomNumber, "stay_type": string(rm.StayType),
+		"price": rm.Price, "status": string(rm.Status),
+	}, ip)
 	return rm, nil
 }
 
 func (s *Service) Update(ctx context.Context, identity middleware.Identity, roomID types.RoomID, in SaveInput, ip string) (*Room, error) {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	before, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return nil, err
 	}
+	branchID := before.BranchID
 	params, err := in.validated()
 	if err != nil {
 		return nil, err
@@ -278,17 +281,20 @@ func (s *Service) Update(ctx context.Context, identity middleware.Identity, room
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.update", rm.ID.String(),
-		map[string]any{"room_number": rm.RoomNumber}, ip)
+	s.record(ctx, identity, branchID, "room.update", rm.ID.String(), map[string]any{
+		"room_number": rm.RoomNumber,
+		"changes":     audit.Changes(roomFields(before), roomFields(rm)),
+	}, ip)
 	return rm, nil
 }
 
 // SetImage ใช้กับปุ่มอัปโหลดรูปห้อง ซึ่งเปลี่ยนรูปอย่างเดียวไม่ได้แก้ฟิลด์อื่น
 func (s *Service) SetImage(ctx context.Context, identity middleware.Identity, roomID types.RoomID, url, ip string) (*Room, error) {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	before, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return nil, err
 	}
+	branchID := before.BranchID
 
 	v := validate.New()
 	url = v.ImageURL("image_url", url, true)
@@ -301,8 +307,10 @@ func (s *Service) SetImage(ctx context.Context, identity middleware.Identity, ro
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.update_image", rm.ID.String(),
-		map[string]any{"room_number": rm.RoomNumber}, ip)
+	s.record(ctx, identity, branchID, "room.update_image", rm.ID.String(), map[string]any{
+		"room_number": rm.RoomNumber,
+		"changes":     audit.Changes(map[string]any{"image_url": before.ImageURL}, map[string]any{"image_url": rm.ImageURL}),
+	}, ip)
 	return rm, nil
 }
 
@@ -311,7 +319,7 @@ func (s *Service) SetImage(ctx context.Context, identity middleware.Identity, ro
 // AddImage เพิ่มรูปเข้าแกลเลอรีของห้อง ไม่แตะรูปปก (Room.ImageURL) ที่เป็นคนละช่องกัน
 func (s *Service) AddImage(ctx context.Context, identity middleware.Identity, roomID types.RoomID,
 	url string, sortOrder int, ip string) (*RoomImage, error) {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	rm, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return nil, err
 	}
@@ -327,33 +335,36 @@ func (s *Service) AddImage(ctx context.Context, identity middleware.Identity, ro
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.add_image", roomID.String(),
-		map[string]any{"room_image_id": img.ID.String()}, ip)
+	s.record(ctx, identity, rm.BranchID, "room.add_image", roomID.String(), map[string]any{
+		"room_number": rm.RoomNumber, "room_image_id": img.ID.String(), "image_url": img.ImageURL,
+	}, ip)
 	return img, nil
 }
 
 // DeleteImage ลบรูปออกจากแกลเลอรี — ต้องรู้ห้องเจ้าของรูปเพื่อบังคับกฎรายสาขาก่อนลบ
 func (s *Service) DeleteImage(ctx context.Context, identity middleware.Identity,
 	roomID types.RoomID, imageID types.RoomImageID, ip string) error {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	rm, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return err
 	}
-	if err := s.repo.DeleteImage(ctx, branchID, imageID); err != nil {
+	if err := s.repo.DeleteImage(ctx, rm.BranchID, imageID); err != nil {
 		return access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.delete_image", roomID.String(),
-		map[string]any{"room_image_id": imageID.String()}, ip)
+	s.record(ctx, identity, rm.BranchID, "room.delete_image", roomID.String(), map[string]any{
+		"room_number": rm.RoomNumber, "room_image_id": imageID.String(),
+	}, ip)
 	return nil
 }
 
 // UpdateStatus คือปุ่มอัปเดตสถานะห้องแบบ real-time ในหน้าจัดการห้องพัก
 func (s *Service) UpdateStatus(ctx context.Context, identity middleware.Identity, roomID types.RoomID, status string, ip string) (*Room, error) {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	before, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return nil, err
 	}
+	branchID := before.BranchID
 
 	st := RoomStatus(status)
 	if !st.Valid() {
@@ -367,20 +378,25 @@ func (s *Service) UpdateStatus(ctx context.Context, identity middleware.Identity
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, branchID, "room.update_status", rm.ID.String(),
-		map[string]any{"room_number": rm.RoomNumber, "status": string(st)}, ip)
+	s.record(ctx, identity, branchID, "room.update_status", rm.ID.String(), map[string]any{
+		"room_number": rm.RoomNumber, "status": string(st),
+		"changes": audit.Changes(
+			map[string]any{"status": string(before.Status)}, map[string]any{"status": string(rm.Status)}),
+	}, ip)
 	return rm, nil
 }
 
 func (s *Service) Delete(ctx context.Context, identity middleware.Identity, roomID types.RoomID, ip string) error {
-	branchID, err := s.branchOf(ctx, identity, roomID)
+	rm, err := s.roomOf(ctx, identity, roomID)
 	if err != nil {
 		return err
 	}
-	if err := s.repo.Delete(ctx, roomID, branchID); err != nil {
+	if err := s.repo.Delete(ctx, roomID, rm.BranchID); err != nil {
 		return access.MapErr(err)
 	}
-	s.record(ctx, identity, branchID, "room.delete", roomID.String(), nil, ip)
+	// เก็บเลขห้องไว้ เพราะหลังลบแล้วเปิดห้องดูเลขจาก entity_id ไม่ได้อีก
+	s.record(ctx, identity, rm.BranchID, "room.delete", roomID.String(),
+		map[string]any{"room_number": rm.RoomNumber}, ip)
 	return nil
 }
 
@@ -399,13 +415,27 @@ func (s *Service) saveAmenities(ctx context.Context, roomID types.RoomID, ids *[
 	return err
 }
 
-// branchOf คืนสาขาของห้อง หลังยืนยันแล้วว่าผู้เรียกมีสิทธิ์กับสาขานั้น
-func (s *Service) branchOf(ctx context.Context, identity middleware.Identity, roomID types.RoomID) (types.BranchID, error) {
+// roomOf คืนห้องก่อนแก้ หลังยืนยันแล้วว่าผู้เรียกมีสิทธิ์กับสาขาของห้องนั้น
+// ค่าก่อนแก้ใช้ทำ detail.changes และเลขห้องใน log ของห้องที่ถูกลบไปแล้ว (AC-13)
+func (s *Service) roomOf(ctx context.Context, identity middleware.Identity, roomID types.RoomID) (*Room, error) {
 	rm, err := s.repo.GetByID(ctx, roomID)
 	if err != nil {
-		return 0, access.MapErr(err)
+		return nil, access.MapErr(err)
 	}
-	return access.RequireBranch(identity, &rm.BranchID)
+	if _, err := access.RequireBranch(identity, &rm.BranchID); err != nil {
+		return nil, err
+	}
+	return rm, nil
+}
+
+// roomFields คือฟิลด์ของห้องที่เทียบใน detail.changes
+func roomFields(rm *Room) map[string]any {
+	return map[string]any{
+		"room_type_id": rm.RoomTypeID, "room_number": rm.RoomNumber, "building": rm.Building,
+		"floor": rm.Floor, "stay_type": string(rm.StayType), "price": rm.Price,
+		"water_rate": rm.WaterRate, "electric_rate": rm.ElectricRate, "size_sqm": rm.SizeSqm,
+		"description": rm.Description, "image_url": rm.ImageURL, "status": string(rm.Status),
+	}
 }
 
 // record ผูก log กับสาขาของห้องที่ถูกกระทำ ไม่ใช่สาขาของผู้กระทำ

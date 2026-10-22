@@ -212,6 +212,74 @@ func AccessToken(t *testing.T, pool *pgxpool.Pool, userID types.UserID) string {
 	return token
 }
 
+// Activity คือหนึ่งแถวใน activity_logs ในรูปที่เทสตรวจได้ง่าย
+type Activity struct {
+	ActorID   *types.UserID
+	ActorRole *string
+	BranchID  *types.BranchID
+	EntityID  string
+	Detail    map[string]any
+}
+
+// LastActivity คืนบันทึกล่าสุดของการกระทำนี้ ไม่เจอ = เทสล้มทันที
+func LastActivity(t *testing.T, pool *pgxpool.Pool, action string) Activity {
+	t.Helper()
+	var a Activity
+	const q = `
+		SELECT actor_id, actor_role::text, branch_id, entity_id, detail
+		FROM activity_logs WHERE action = $1 ORDER BY id DESC LIMIT 1`
+	err := pool.QueryRow(context.Background(), q, action).Scan(
+		&a.ActorID, &a.ActorRole, &a.BranchID, &a.EntityID, &a.Detail)
+	if err != nil {
+		t.Fatalf("หา activity log %s ไม่เจอ: %v", action, err)
+	}
+	return a
+}
+
+// CountActivity นับบันทึกของการกระทำนี้ ใช้ยืนยันว่า "ไม่ถูกบันทึก"
+func CountActivity(t *testing.T, pool *pgxpool.Pool, action string) int {
+	t.Helper()
+	var n int
+	if err := pool.QueryRow(context.Background(),
+		`SELECT count(*) FROM activity_logs WHERE action = $1`, action).Scan(&n); err != nil {
+		t.Fatalf("นับ activity log %s ไม่ได้: %v", action, err)
+	}
+	return n
+}
+
+// RequireDetail ยืนยันว่า detail มีครบทุก key · key แบบ "changes.status" ไล่เข้าไปใน map ย่อย
+func RequireDetail(t *testing.T, action string, detail map[string]any, keys ...string) {
+	t.Helper()
+	for _, key := range keys {
+		var cur any = detail
+		for _, part := range strings.Split(key, ".") {
+			m, ok := cur.(map[string]any)
+			if !ok {
+				cur = nil
+				break
+			}
+			cur, ok = m[part]
+			if !ok {
+				cur = nil
+				break
+			}
+		}
+		if cur == nil {
+			t.Errorf("%s: detail ต้องมี %q แต่ได้ %v", action, key, detail)
+		}
+	}
+}
+
+// Change คืน {from, to} ของฟิลด์ใน detail.changes · ไม่มี = ok เป็น false
+func Change(detail map[string]any, field string) (from, to any, ok bool) {
+	changes, _ := detail["changes"].(map[string]any)
+	c, found := changes[field].(map[string]any)
+	if !found {
+		return nil, nil, false
+	}
+	return c["from"], c["to"], true
+}
+
 // ---------------------------------------------------------------- ภายใน
 
 // dsnOnce ทำให้การหา DSN เกิดครั้งเดียวต่อการรันหนึ่งครั้ง

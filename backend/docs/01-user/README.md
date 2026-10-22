@@ -14,7 +14,7 @@
 
 ## ขอบเขตโค้ด
 `internal/modules/account`, `internal/auth`, `internal/oauth`, `internal/shared/access` · ประวัติการจองรายคน (AC-28) อยู่ใน `internal/modules/booking`
-migrations ที่เกี่ยวข้อง: `0004_oauth.sql`, `0005_admin_branch_rules.sql`, `0006_must_change_password.sql`, `0007_staff_soft_delete.sql`, `0008_login_attempts.sql`
+migrations ที่เกี่ยวข้อง: `0004_oauth.sql`, `0005_admin_branch_rules.sql`, `0006_must_change_password.sql`, `0007_staff_soft_delete.sql`, `0008_login_attempts.sql`, `0009_admin_unassigned.sql`
 
 ## สถานะ (ตรวจกับโค้ด 2026-10-16)
 - task 18 ข้อของกลุ่มนี้: ปิด 7 ข้อ (T-12, T-13, T-18–T-22 ตัดสินไม่เปลี่ยน 2026-10-16) · ที่เหลือ 11 ข้อยังไม่เริ่ม — ไม่มีเทสที่ DoD ระบุ (TestRegister, TestToken, TestProfile, TestUpdateStaffUnknownBranch, TestListBookings, notifications_test.go)

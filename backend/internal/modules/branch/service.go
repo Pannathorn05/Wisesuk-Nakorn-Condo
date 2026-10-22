@@ -130,6 +130,10 @@ func (s *Service) Update(ctx context.Context, identity middleware.Identity, bran
 		return nil, err
 	}
 
+	before, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
 	if err := s.repo.Update(ctx, id, UpdateParams{
 		Name: name, Tagline: in.Tagline, Description: in.Description, Address: in.Address,
 		Phones: in.Phones, LineID: in.LineID, Email: in.Email,
@@ -143,23 +147,69 @@ func (s *Service) Update(ctx context.Context, identity middleware.Identity, bran
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, id, "branch.update", "branch", id.String(), map[string]any{"name": name}, ip)
-	return s.Get(ctx, id)
+	after, err := s.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	s.record(ctx, identity, id, "branch.update", "branch", id.String(), map[string]any{
+		"name":    name,
+		"changes": audit.Changes(branchFields(before), branchFields(after)),
+	}, ip)
+	return after, nil
 }
 
-func (s *Service) SetAmenities(ctx context.Context, identity middleware.Identity, branchID *types.BranchID, amenityIDs []types.AmenityID, ip string) ([]Amenity, error) {
+// branchFields คือฟิลด์ของสาขาที่เทียบใน detail.changes
+func branchFields(b *Branch) map[string]any {
+	return map[string]any{
+		"name": b.Name, "tagline": b.Tagline, "description": b.Description, "address": b.Address,
+		"phones": b.Phones, "line_id": b.LineID, "email": b.Email,
+		"latitude": b.Latitude, "longitude": b.Longitude, "map_url": b.MapURL,
+		"building_count": b.BuildingCount, "floor_count": b.FloorCount,
+		"daily_price_from": b.DailyPriceFrom, "monthly_price_min": b.MonthlyPriceMin, "monthly_price_max": b.MonthlyPriceMax,
+		"water_rate": b.WaterRate, "electric_rate": b.ElectricRate, "deposit": b.Deposit,
+		"advance_payment": b.AdvancePayment, "contract_fee": b.ContractFee, "cover_image_url": b.CoverImageURL,
+	}
+}
+
+func amenityIDs(items []Amenity) []string {
+	out := make([]string, 0, len(items))
+	for _, a := range items {
+		out = append(out, a.ID.String())
+	}
+	return out
+}
+
+func placeNames(items []NearbyPlace) []string {
+	out := make([]string, 0, len(items))
+	for _, p := range items {
+		out = append(out, p.Name)
+	}
+	return out
+}
+
+func (s *Service) SetAmenities(ctx context.Context, identity middleware.Identity, branchID *types.BranchID, ids []types.AmenityID, ip string) ([]Amenity, error) {
 	id, err := access.RequireBranch(identity, branchID)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.repo.SetAmenities(ctx, id, amenityIDs); err != nil {
+	before, err := s.repo.ListAmenities(ctx, id)
+	if err != nil {
 		return nil, access.MapErr(err)
 	}
-	s.record(ctx, identity, id, "branch.set_amenities", "branch", id.String(),
-		map[string]any{"count": len(amenityIDs)}, ip)
-
+	if err := s.repo.SetAmenities(ctx, id, ids); err != nil {
+		return nil, access.MapErr(err)
+	}
 	items, err := s.repo.ListAmenities(ctx, id)
-	return items, access.MapErr(err)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+
+	s.record(ctx, identity, id, "branch.set_amenities", "branch", id.String(), map[string]any{
+		"amenity_ids": amenityIDs(items),
+		"changes": audit.Changes(
+			map[string]any{"amenity_ids": amenityIDs(before)}, map[string]any{"amenity_ids": amenityIDs(items)}),
+	}, ip)
+	return items, nil
 }
 
 func (s *Service) ReplaceNearby(ctx context.Context, identity middleware.Identity, branchID *types.BranchID, items []NearbyInput, ip string) ([]NearbyPlace, error) {
@@ -179,14 +229,24 @@ func (s *Service) ReplaceNearby(ctx context.Context, identity middleware.Identit
 		return nil, err
 	}
 
+	before, err := s.repo.ListNearby(ctx, id)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
 	if err := s.repo.ReplaceNearby(ctx, id, items); err != nil {
 		return nil, access.MapErr(err)
 	}
-	s.record(ctx, identity, id, "branch.update_nearby", "branch", id.String(),
-		map[string]any{"count": len(items)}, ip)
-
 	places, err := s.repo.ListNearby(ctx, id)
-	return places, access.MapErr(err)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+
+	s.record(ctx, identity, id, "branch.update_nearby", "branch", id.String(), map[string]any{
+		"count": len(items),
+		"changes": audit.Changes(
+			map[string]any{"places": placeNames(before)}, map[string]any{"places": placeNames(places)}),
+	}, ip)
+	return places, nil
 }
 
 // SetCoverImage ใช้กับปุ่มเปลี่ยนรูปปกสาขา ซึ่งอัปโหลดรูปอย่างเดียวไม่ได้แก้ฟิลด์อื่น
@@ -201,10 +261,17 @@ func (s *Service) SetCoverImage(ctx context.Context, identity middleware.Identit
 		return nil, err
 	}
 
+	before, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
 	if err := s.repo.UpdateCoverImage(ctx, id, url); err != nil {
 		return nil, access.MapErr(err)
 	}
-	s.record(ctx, identity, id, "branch.update_cover", "branch", id.String(), nil, ip)
+	s.record(ctx, identity, id, "branch.update_cover", "branch", id.String(), map[string]any{
+		"changes": audit.Changes(
+			map[string]any{"cover_image_url": before.CoverImageURL}, map[string]any{"cover_image_url": url}),
+	}, ip)
 	return s.Get(ctx, id)
 }
 
@@ -227,7 +294,8 @@ func (s *Service) AddImage(ctx context.Context, identity middleware.Identity, br
 	if err != nil {
 		return nil, access.MapErr(err)
 	}
-	s.record(ctx, identity, id, "branch.add_image", "branch_image", img.ID.String(), nil, ip)
+	s.record(ctx, identity, id, "branch.add_image", "branch_image", img.ID.String(),
+		map[string]any{"image_url": img.ImageURL, "caption": img.Caption}, ip)
 	return img, nil
 }
 
@@ -236,10 +304,20 @@ func (s *Service) DeleteImage(ctx context.Context, identity middleware.Identity,
 	if err != nil {
 		return err
 	}
+	// จำ URL ไว้ก่อนลบ หลังลบแล้ว log จะบอกได้แค่รหัสรูปที่ไม่มีอยู่แล้ว
+	var url string
+	if images, err := s.repo.ListImages(ctx, id); err == nil {
+		for _, img := range images {
+			if img.ID == imageID {
+				url = img.ImageURL
+			}
+		}
+	}
 	if err := s.repo.DeleteImage(ctx, id, imageID); err != nil {
 		return access.MapErr(err)
 	}
-	s.record(ctx, identity, id, "branch.delete_image", "branch_image", imageID.String(), nil, ip)
+	s.record(ctx, identity, id, "branch.delete_image", "branch_image", imageID.String(),
+		map[string]any{"image_url": url}, ip)
 	return nil
 }
 

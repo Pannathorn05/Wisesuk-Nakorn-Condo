@@ -264,7 +264,9 @@ paths:
                   code: invalid_credentials
                   message: อีเมลหรือรหัสผ่านไม่ถูกต้อง
         '403':
-          description: รหัสผ่านถูกแต่บัญชีถูกระงับ (ตรวจหลังรหัสผ่านเท่านั้น)
+          description: >
+            รหัสผ่านถูกแต่บัญชีถูกระงับ หรือเป็น admin ที่ยังไม่ได้กำหนดสาขา
+            (ข้อความ "บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาติดต่อหัวหน้าผู้ดูแลระบบ", AC-53) — ตรวจหลังรหัสผ่านเท่านั้น
           content:
             application/json:
               schema:
@@ -287,7 +289,7 @@ paths:
       tags: [auth]
       summary: หมุน refresh token (ใบเดิมถูกเพิกถอนทันที)
       description: >
-        ใบซ้ำ/หมดอายุ/logout แล้ว/มั่ว/ว่าง → 401 · บัญชีถูกระงับ → 401 และใบนั้นถูกใช้ไปแล้ว
+        ใบซ้ำ/หมดอายุ/logout แล้ว/มั่ว/ว่าง → 401 · บัญชีถูกระงับ หรือ admin ที่ยังไม่ได้กำหนดสาขา → 401 และใบนั้นถูกใช้ไปแล้ว
         · token ใบใหม่อ่าน role/ชื่อ/สาขาจาก DB ณ ตอนนั้น (AC-3)
       operationId: refreshToken
       security: []
@@ -1842,7 +1844,8 @@ paths:
       summary: เพิ่มผู้ดูแล (role admin) ผูกกับสาขาเดียว
       description: >
         ไม่รับรหัสผ่าน — ตั้งจาก `STAFF_DEFAULT_PASSWORD` (→ `SEED_DEFAULT_PASSWORD` → `Wisetsuk!2026`)
-        พร้อม `must_change_password = true` · สาขามี admin อยู่แล้ว → 422 `fields.branch_id` (AC-18)
+        พร้อม `must_change_password = true` · สาขามี admin อยู่แล้ว → 422 `fields.branch_id` บอกชื่อคนที่ดูแลอยู่ (AC-18)
+        · ส่ง `replace_current_admin: true` → ปลด admin เดิมออก (ไม่มีสาขา + เพิกถอน refresh token) แล้วสร้างคนใหม่ใน transaction เดียว (AC-53)
       operationId: createStaff
       requestBody:
         required: true
@@ -1873,7 +1876,9 @@ paths:
       description: |
         แทนที่ทั้งชุด — ไม่ส่ง `phone` = ล้างเป็นค่าว่าง · ไม่ส่ง `is_active` = คงเดิม (AC-18)
         - เป้าหมายเป็น member / ไม่มีจริง / ถูกลบ → 404 (ตรวจก่อน body)
-        - เป้าหมาย admin ต้องส่ง `branch_id` · เป้าหมาย superadmin ห้ามส่ง → 422
+        - เป้าหมาย admin ไม่ส่ง `branch_id` หรือส่ง null → ปลดออกจากสาขา ("ยังไม่ได้กำหนดสาขา") + เพิกถอน refresh token ทุกใบ (AC-53)
+        - เป้าหมาย superadmin ห้ามส่ง `branch_id` → 422
+        - ย้ายไปสาขาที่มี admin อยู่ → 422 `fields.branch_id` บอกชื่อคนที่ดูแลอยู่ · ส่ง `replace_current_admin: true` → ปลดคนเดิมแล้วย้ายคนนี้เข้าใน transaction เดียว (AC-53)
         - ระงับตัวเอง → 400
         - ส่ง `password` → ตั้งรหัสใหม่ + `must_change_password = true` + เพิกถอน refresh token ทุกใบ
         - ระงับ/ย้ายสาขา มีผลกับ access token ใบเดิมทันที
@@ -2262,10 +2267,12 @@ components:
 
     ActivityAction:
       type: string
-      description: action ทั้ง 29 ค่าที่โค้ดบันทึกจริง (AC-13)
+      description: action ทั้ง 32 ค่าที่โค้ดบันทึกจริง (AC-13) · key ใน detail ของแต่ละค่าดู backend/docs/05-reporting/002-activity-log/spec.md
       enum:
         - auth.register
         - auth.login
+        - auth.login_failed
+        - auth.logout
         - auth.oauth_login
         - auth.oauth_link
         - auth.oauth_register
@@ -2273,6 +2280,7 @@ components:
         - user.change_password
         - admin.create
         - admin.update
+        - admin.unassign
         - admin.delete
         - booking.create
         - booking.submit_payment
@@ -2326,7 +2334,7 @@ components:
         branch_id:
           type: string
           pattern: "^brn-[0-9]{3,}$"
-          description: มีเฉพาะ role = admin
+          description: มีได้เฉพาะ role = admin · admin ที่ไม่มี key นี้ = ยังไม่ได้กำหนดสาขา ใช้งานไม่ได้ (AC-53)
         branch_name:
           type: string
           description: ชื่อสาขาของ branch_id
@@ -2524,7 +2532,11 @@ components:
         branch_id:
           type: string
           pattern: "^brn-[0-9]+$"
-          description: ไม่มีสาขานั้น หรือสาขามี admin อยู่แล้ว → 422 `fields.branch_id`
+          description: ไม่มีสาขานั้น หรือสาขามี admin อยู่แล้ว (โดยไม่ส่ง `replace_current_admin`) → 422 `fields.branch_id`
+        replace_current_admin:
+          type: boolean
+          default: false
+          description: true = ถ้าสาขามี admin อยู่ ให้ปลดคนนั้นออกก่อน (AC-53) · สาขาว่างแล้วส่งมา = เหมือนไม่ส่ง
 
     UpdateStaffRequest:
       type: object
@@ -2542,8 +2554,16 @@ components:
           description: ไม่ส่ง = ล้างเป็นค่าว่าง
         branch_id:
           type: string
+          nullable: true
           pattern: "^brn-[0-9]+$"
-          description: บังคับเมื่อเป้าหมายเป็น admin · ห้ามส่งเมื่อเป้าหมายเป็น superadmin
+          description: >
+            เป้าหมาย admin: ไม่ส่งหรือ null = ปลดออกจากสาขา (AC-53) · ห้ามส่งเมื่อเป้าหมายเป็น superadmin
+        replace_current_admin:
+          type: boolean
+          default: false
+          description: >
+            true = ถ้าสาขาปลายทางมี admin คนอื่นอยู่ ให้ปลดคนนั้นออกก่อน (AC-53)
+            · สาขาว่าง สาขาเดิมของตัวเอง หรือไม่ส่ง branch_id = เหมือนไม่ส่ง
         is_active:
           type: boolean
           description: ไม่ส่ง = คงเดิม · ระงับตัวเอง → 400
@@ -3262,7 +3282,7 @@ components:
 
     ActivityLog:
       type: object
-      required: [id, actor_role, actor_name, action, entity_type, entity_id, detail, ip_address, created_at]
+      required: [id, actor_role, actor_name, action, entity_type, entity_id, detail, ip_address, user_agent, request_id, created_at]
       properties:
         id:
           type: string
@@ -3271,7 +3291,10 @@ components:
           type: string
           pattern: "^usr-[0-9]{3,}$"
         actor_role:
-          $ref: '#/components/schemas/UserRole'
+          description: null เฉพาะ auth.login_failed ด้วยอีเมลที่ไม่มีในระบบ (ไม่รู้ว่าใคร)
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/UserRole'
         actor_name:
           type: string
           description: ชื่อ ณ ตอนบันทึก
@@ -3294,9 +3317,19 @@ components:
         detail:
           type: object
           additionalProperties: true
-          description: ข้อมูลเพิ่มเติมรายกรณี · {} เมื่อไม่มี
+          description: >
+            ข้อมูลเพิ่มเติมรายกรณี · {} เมื่อไม่มี · การแก้ข้อมูลมี changes = {ฟิลด์: {from, to}} เฉพาะฟิลด์ที่เปลี่ยน
+            · ไม่มีรหัสผ่านหรือ token เด็ดขาด
         ip_address:
           type: string
+        user_agent:
+          type: string
+          maxLength: 512
+          description: header User-Agent ของคำขอ · "" เมื่อไม่มี
+        request_id:
+          type: string
+          maxLength: 128
+          description: ตรงกับ header X-Request-ID ที่ตอบกลับคำขอนั้น ใช้โยงกับ log ของ server
         created_at:
           type: string
           format: date-time

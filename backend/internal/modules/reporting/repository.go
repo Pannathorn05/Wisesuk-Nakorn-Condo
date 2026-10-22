@@ -69,7 +69,7 @@ func (r *Repository) ListLogs(ctx context.Context, p ListParams) ([]audit.Log, i
 	}
 	q := `SELECT al.id, al.actor_id, al.actor_role, al.actor_name, al.branch_id,
 	             COALESCE(b.name, ''), al.action, al.entity_type, al.entity_id,
-	             al.detail, al.ip_address, al.created_at` +
+	             al.detail, al.ip_address, al.user_agent, al.request_id, al.created_at` +
 		joins + whereSQL +
 		` ORDER BY al.created_at DESC LIMIT ` + b.Bind(limit) + ` OFFSET ` + b.Bind(p.Offset)
 
@@ -84,7 +84,7 @@ func (r *Repository) ListLogs(ctx context.Context, p ListParams) ([]audit.Log, i
 		var l audit.Log
 		if err := rows.Scan(&l.ID, &l.ActorID, &l.ActorRole, &l.ActorName, &l.BranchID,
 			&l.BranchName, &l.Action, &l.EntityType, &l.EntityID,
-			&l.Detail, &l.IPAddress, &l.CreatedAt); err != nil {
+			&l.Detail, &l.IPAddress, &l.UserAgent, &l.RequestID, &l.CreatedAt); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, l)

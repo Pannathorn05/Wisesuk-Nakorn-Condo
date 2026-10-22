@@ -91,7 +91,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ip string) (*T
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identityOf(user), "auth.register", "user", user.ID.String(), nil, ip)
+	s.record(ctx, identityOf(user), "auth.register", "user", user.ID.String(), map[string]any{"email": user.Email}, ip)
 	return s.issueTokens(ctx, user)
 }
 
@@ -114,6 +114,9 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ip string) (*TokenPa
 	// ตรวจเพดานก่อนแตะบัญชีใด ๆ — ถูกจำกัดแล้วต้องได้ 429 เหมือนกันทั้งอีเมลที่มีและไม่มี
 	// และแม้รหัสผ่านที่ส่งมาจะถูก ไม่งั้นผู้โจมตีรู้ได้ทันทีว่าเดาถูกแล้ว
 	if err := s.checkLoginLimit(ctx, in.Email, ip); err != nil {
+		// อ่านบัญชีเพื่อบันทึกว่าใครโดนไล่เดา ไม่กระทบคำตอบ 429 ที่ต้องเหมือนกันทุกกรณี
+		user, _ := s.repo.GetByEmail(ctx, in.Email)
+		s.recordLoginFailed(ctx, in.Email, user, "rate_limited", ip)
 		return nil, err
 	}
 
@@ -121,6 +124,7 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ip string) (*TokenPa
 	if err != nil {
 		if errors.Is(err, database.ErrNotFound) {
 			s.security.DummyVerify(in.Password)
+			s.recordLoginFailed(ctx, in.Email, nil, "unknown_email", ip)
 			return nil, s.loginFailed(ctx, in.Email, ip)
 		}
 		return nil, access.MapErr(err)
@@ -130,18 +134,21 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ip string) (*TokenPa
 	// จนกว่าจะตั้งรหัสผ่านของตัวเอง เช็คตรงนี้ให้ชัดแทนที่จะพึ่งว่า bcrypt จะตกเอง
 	if user.PasswordHash == "" {
 		s.security.DummyVerify(in.Password)
+		s.recordLoginFailed(ctx, in.Email, user, "no_password", ip)
 		return nil, s.loginFailed(ctx, in.Email, ip)
 	}
 	if !s.security.VerifyPassword(user.PasswordHash, in.Password) {
+		s.recordLoginFailed(ctx, in.Email, user, "wrong_password", ip)
 		return nil, s.loginFailed(ctx, in.Email, ip)
 	}
-	if !user.IsActive {
-		return nil, httpx.ErrAccountDisabled
+	if err := usable(user); err != nil {
+		s.recordLoginFailed(ctx, in.Email, user, "account_disabled", ip)
+		return nil, err
 	}
 
 	_ = s.repo.ClearLoginFailures(ctx, in.Email, ip)
 	_ = s.repo.TouchLastLogin(ctx, user.ID)
-	s.record(ctx, identityOf(user), "auth.login", "user", user.ID.String(), nil, ip)
+	s.record(ctx, identityOf(user), "auth.login", "user", user.ID.String(), map[string]any{"email": user.Email}, ip)
 	return s.issueTokens(ctx, user)
 }
 
@@ -177,6 +184,31 @@ func (s *Service) loginFailed(ctx context.Context, email, ip string) error {
 	return errInvalidCredentials
 }
 
+// maxLoggedEmail กันไม่ให้ช่องอีเมลยาว ๆ ที่ผู้โจมตีส่งมาไปบวม activity log (อีเมลจริงยาวไม่เกิน 254)
+const maxLoggedEmail = 254
+
+// recordLoginFailed บันทึก auth.login_failed (AC-13)
+//
+// user = nil คืออีเมลไม่มีในระบบ ไม่รู้ว่าใคร จึงไม่มีผู้กระทำและบทบาท (DB ยอมให้เฉพาะการกระทำนี้)
+// มีบัญชี → ผูกกับบัญชีนั้นและสาขาของบัญชี ผู้ดูแลสาขาจึงเห็นว่าบัญชีในสาขาตัวเองถูกไล่เดารหัส
+// ห้ามใส่รหัสผ่านที่พิมพ์มาลง detail เด็ดขาด
+func (s *Service) recordLoginFailed(ctx context.Context, email string, user *User, reason, ip string) {
+	email = strings.TrimSpace(email)
+	if r := []rune(email); len(r) > maxLoggedEmail {
+		email = string(r[:maxLoggedEmail])
+	}
+	entry := audit.Entry{
+		Action: "auth.login_failed", EntityType: "user",
+		Detail: map[string]any{"email": email, "reason": reason}, IPAddress: ip,
+	}
+	if user != nil {
+		identity := identityOf(user)
+		entry.ActorID, entry.ActorRole, entry.ActorName = &identity.UserID, identity.Role, identity.Name
+		entry.BranchID, entry.EntityID = identity.BranchID, user.ID.String()
+	}
+	s.audit.Record(ctx, entry)
+}
+
 // Refresh หมุน refresh token: ใบเดิมถูกเพิกถอนทันทีและออกใบใหม่แทน
 func (s *Service) Refresh(ctx context.Context, refreshToken string) (*TokenPair, error) {
 	if refreshToken == "" {
@@ -195,17 +227,45 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string) (*TokenPair,
 	if err != nil {
 		return nil, access.MapErr(err)
 	}
-	if !user.IsActive {
+	if usable(user) != nil {
 		return nil, httpx.ErrUnauthorized
 	}
 	return s.issueTokens(ctx, user)
 }
 
-func (s *Service) Logout(ctx context.Context, refreshToken string) error {
+// errNoBranch คือ admin ที่ถูกปลดออกจากสาขาแล้วยังไม่ได้รับมอบหมายใหม่ (AC-53)
+// ใช้รหัสเดียวกับบัญชีถูกระงับ เพราะผลคือใช้งานไม่ได้เหมือนกัน ต่างกันแค่ข้อความ
+var errNoBranch = httpx.NewError(http.StatusForbidden, httpx.CodeAccountDisabled,
+	"บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาติดต่อหัวหน้าผู้ดูแลระบบ")
+
+// usable บอกว่าบัญชีนี้ออก token ให้ได้หรือไม่ — ถูกระงับ หรือเป็น admin ที่ไม่มีสาขา = ไม่ได้
+func usable(user *User) error {
+	if !user.IsActive {
+		return httpx.ErrAccountDisabled
+	}
+	if user.Role == types.RoleAdmin && user.BranchID == nil {
+		return errNoBranch
+	}
+	return nil
+}
+
+// Logout เพิกถอน refresh token · token ว่าง ใช้ไม่ได้ หรือถูกเพิกถอนไปแล้ว ถือว่าสำเร็จแต่ไม่บันทึก
+// (ไม่มีเจ้าของให้ผูก และกันไม่ให้ใครยิงซ้ำเพื่อปั่น activity log)
+func (s *Service) Logout(ctx context.Context, refreshToken, ip string) error {
 	if refreshToken == "" {
 		return nil
 	}
-	return access.MapErr(s.repo.RevokeRefreshToken(ctx, auth.HashRefreshToken(refreshToken)))
+	userID, err := s.repo.RevokeRefreshToken(ctx, auth.HashRefreshToken(refreshToken))
+	if errors.Is(err, database.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return access.MapErr(err)
+	}
+	if user, err := s.repo.GetByID(ctx, userID); err == nil {
+		s.record(ctx, identityOf(user), "auth.logout", "user", user.ID.String(), nil, ip)
+	}
+	return nil
 }
 
 func (s *Service) issueTokens(ctx context.Context, user *User) (*TokenPair, error) {
@@ -264,13 +324,13 @@ func (s *Service) LoginWithProvider(ctx context.Context, p oauth.Profile, ip str
 		if err != nil {
 			return err
 		}
-		if !user.IsActive {
-			return httpx.ErrAccountDisabled
+		if err := usable(user); err != nil {
+			return err
 		}
 
 		_ = s.repo.TouchLastLogin(ctx, user.ID)
 		s.record(ctx, identityOf(user), action, "user", user.ID.String(),
-			map[string]any{"provider": p.Provider}, ip)
+			map[string]any{"provider": p.Provider, "email": user.Email}, ip)
 
 		return s.repo.StoreOAuthCode(ctx, user.ID, hash, time.Now().Add(oauthCodeTTL))
 	})
@@ -338,8 +398,8 @@ func (s *Service) ExchangeOAuthCode(ctx context.Context, code string) (*TokenPai
 	if err != nil {
 		return nil, access.MapErr(err)
 	}
-	if !user.IsActive {
-		return nil, httpx.ErrAccountDisabled
+	if err := usable(user); err != nil {
+		return nil, err
 	}
 	return s.issueTokens(ctx, user)
 }
@@ -397,6 +457,10 @@ func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identit
 		return nil, err
 	}
 
+	before, err := s.repo.GetByID(ctx, identity.UserID)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
 	user, err := s.repo.UpdateProfile(ctx, identity.UserID, UpdateProfileParams{
 		FirstName: firstName, LastName: lastName, Phone: phone, AvatarURL: in.AvatarURL,
 	})
@@ -404,8 +468,17 @@ func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identit
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, "user.update_profile", "user", user.ID.String(), nil, ip)
+	s.record(ctx, identity, "user.update_profile", "user", user.ID.String(), map[string]any{
+		"changes": audit.Changes(profileFields(before), profileFields(user)),
+	}, ip)
 	return user, nil
+}
+
+// profileFields คือฟิลด์ที่เจ้าของบัญชีแก้เองได้ ใช้ทำ detail.changes
+func profileFields(u *User) map[string]any {
+	return map[string]any{
+		"first_name": u.FirstName, "last_name": u.LastName, "phone": u.Phone, "avatar_url": u.AvatarURL,
+	}
 }
 
 type ChangePasswordInput struct {
@@ -451,7 +524,8 @@ func (s *Service) ChangePassword(ctx context.Context, identity middleware.Identi
 		return access.MapErr(err)
 	}
 
-	s.record(ctx, identity, "user.change_password", "user", user.ID.String(), nil, ip)
+	s.record(ctx, identity, "user.change_password", "user", user.ID.String(),
+		map[string]any{"first_set": !hasPassword}, ip)
 	return nil
 }
 
@@ -491,6 +565,8 @@ type CreateAdminInput struct {
 	LastName  string         `json:"last_name"`
 	Phone     string         `json:"phone"`
 	BranchID  types.BranchID `json:"branch_id"`
+	// ReplaceCurrentAdmin = ยืนยันให้ปลดผู้ดูแลที่ดูแลสาขานี้อยู่ออกก่อน (AC-53)
+	ReplaceCurrentAdmin bool `json:"replace_current_admin"`
 }
 
 // CreateAdmin สร้างบัญชีผู้ดูแลจากหน้า "เพิ่มผู้ดูแลใหม่"
@@ -534,10 +610,18 @@ func (s *Service) CreateAdmin(ctx context.Context, identity middleware.Identity,
 	}
 
 	branchID := in.BranchID
-	user, err := s.repo.Create(ctx, CreateUserParams{
-		Email: email, PasswordHash: hash,
-		FirstName: firstName, LastName: lastName, Phone: phone,
-		Role: types.RoleAdmin, BranchID: &branchID, MustChangePassword: true,
+	var user *User
+	err = s.tx.WithTx(ctx, func(ctx context.Context) error {
+		if err := s.claimBranch(ctx, identity, branchID, 0, in.ReplaceCurrentAdmin, ip); err != nil {
+			return err
+		}
+		var err error
+		user, err = s.repo.Create(ctx, CreateUserParams{
+			Email: email, PasswordHash: hash,
+			FirstName: firstName, LastName: lastName, Phone: phone,
+			Role: types.RoleAdmin, BranchID: &branchID, MustChangePassword: true,
+		})
+		return err
 	})
 	if err != nil {
 		if database.IsUniqueViolation(err) {
@@ -547,7 +631,7 @@ func (s *Service) CreateAdmin(ctx context.Context, identity middleware.Identity,
 	}
 
 	s.record(ctx, identity, "admin.create", "user", user.ID.String(),
-		map[string]any{"email": email, "branch_id": branchID.String()}, ip)
+		map[string]any{"email": email, "name": user.FullName(), "branch_id": branchID.String()}, ip)
 	return user, nil
 }
 
@@ -556,19 +640,70 @@ var (
 
 	// สาขาหนึ่งมีผู้ดูแลได้คนเดียว — ดัก unique index uq_admin_per_branch ที่ DB
 	// แล้วแปลงเป็นข้อความรายฟิลด์ แทนที่จะปล่อยเป็น 500
+	// (ใช้เมื่อชนกันแบบแข่งเวลา ที่ไม่รู้ว่าใครได้สาขาไปก่อน ปกติจะได้ branchTaken ที่บอกชื่อ)
 	errBranchTaken = httpx.ValidationFailed(map[string]string{
 		"branch_id": "สาขานี้มีผู้ดูแลอยู่แล้ว หนึ่งสาขามีผู้ดูแลได้คนเดียว",
 	})
 )
 
+// branchTaken บอกชื่อคนที่ดูแลสาขาอยู่ หน้าเว็บจะได้ถามยืนยันว่าจะย้ายคนนั้นออกหรือไม่ (AC-53)
+func branchTaken(current *User) error {
+	return httpx.ValidationFailed(map[string]string{
+		"branch_id": "สาขานี้มี " + current.FullName() + " ดูแลอยู่ หนึ่งสาขามีผู้ดูแลได้คนเดียว",
+	})
+}
+
+// claimBranch เตรียมสาขาให้ผู้ดูแล self ต้องเรียกภายใน transaction เดียวกับการใส่คนใหม่
+// (self = 0 คือบัญชีที่กำลังจะสร้าง)
+//
+// สาขาว่าง หรือ self ดูแลอยู่แล้ว → ไม่ต้องทำอะไร
+// มีคนอื่นดูแล และไม่ได้ยืนยันแทนที่ → 422 บอกชื่อคนนั้น
+// ยืนยันแทนที่ → ปลดคนนั้นออกจากสาขาและเพิกถอน refresh token ให้ session หมดทันที
+func (s *Service) claimBranch(ctx context.Context, identity middleware.Identity,
+	branchID types.BranchID, self types.UserID, replace bool, ip string) error {
+	current, err := s.repo.LockBranchAdmin(ctx, branchID)
+	if errors.Is(err, database.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if current.ID == self {
+		return nil
+	}
+	if !replace {
+		return branchTaken(current)
+	}
+
+	if err := s.repo.UnassignBranch(ctx, current.ID); err != nil {
+		return err
+	}
+	if err := s.repo.RevokeAllRefreshTokens(ctx, current.ID); err != nil {
+		return err
+	}
+	s.record(ctx, identity, "admin.unassign", "user", current.ID.String(),
+		map[string]any{"from_branch_id": branchID.String(), "reason": "replaced"}, ip)
+	return nil
+}
+
+// branchString ใช้เขียน activity log — ไม่มีสาขาเก็บเป็นค่าว่าง
+func branchString(id *types.BranchID) string {
+	if id == nil {
+		return ""
+	}
+	return id.String()
+}
+
 type UpdateAdminInput struct {
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 	Phone     string `json:"phone"`
-	// BranchID คือสาขาที่ย้ายไปรับผิดชอบ บังคับเมื่อเป้าหมายเป็น admin
+	// BranchID คือสาขาที่รับผิดชอบ · เป้าหมาย admin ไม่ส่งหรือ null = ปลดออกจากสาขา (AC-53)
 	BranchID *types.BranchID `json:"branch_id"`
 	IsActive *bool           `json:"is_active"`
 	Password string          `json:"password"` // เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน
+	// ReplaceCurrentAdmin = ยืนยันให้ปลดผู้ดูแลที่ดูแลสาขาปลายทางอยู่ออกก่อน (AC-53)
+	ReplaceCurrentAdmin bool `json:"replace_current_admin"`
 }
 
 func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity, adminID types.UserID, in UpdateAdminInput, ip string) (*User, error) {
@@ -588,7 +723,8 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 		v.Password("password", in.Password)
 	}
 	if target.Role == types.RoleAdmin {
-		v.Check(in.BranchID != nil && *in.BranchID != 0, "branch_id", "ผู้ดูแลระบบต้องมีสาขาที่รับผิดชอบ")
+		// ไม่ส่งหรือ null = ปลดออกจากสาขา (AC-53) แต่ถ้าส่งมาต้องเป็นรหัสสาขาที่ใช้ได้
+		v.Check(in.BranchID == nil || *in.BranchID != 0, "branch_id", "ไม่พบสาขาที่เลือก")
 	} else {
 		// หัวหน้าผู้ดูแลเห็นทุกสาขาอยู่แล้ว จึงผูกรายสาขาไม่ได้ (DB ก็ปฏิเสธอยู่ดี)
 		v.Check(in.BranchID == nil, "branch_id", "หัวหน้าผู้ดูแลระบบผูกกับสาขาไม่ได้")
@@ -606,9 +742,27 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 		return nil, httpx.BadRequest("ไม่สามารถระงับบัญชีของตนเองได้")
 	}
 
-	updated, err := s.repo.UpdateStaff(ctx, adminID, UpdateStaffParams{
-		FirstName: firstName, LastName: lastName, Phone: phone,
-		BranchID: in.BranchID, IsActive: isActive,
+	unassign := target.Role == types.RoleAdmin && in.BranchID == nil
+	var updated *User
+	err = s.tx.WithTx(ctx, func(ctx context.Context) error {
+		if target.Role == types.RoleAdmin && in.BranchID != nil {
+			if err := s.claimBranch(ctx, identity, *in.BranchID, adminID, in.ReplaceCurrentAdmin, ip); err != nil {
+				return err
+			}
+		}
+		var err error
+		updated, err = s.repo.UpdateStaff(ctx, adminID, UpdateStaffParams{
+			FirstName: firstName, LastName: lastName, Phone: phone,
+			BranchID: in.BranchID, IsActive: isActive,
+		})
+		if err != nil {
+			return err
+		}
+		// ไม่มีสาขาแล้วใช้งานไม่ได้ session ที่ค้างอยู่จึงต้องหมดไปด้วย
+		if unassign {
+			return s.repo.RevokeAllRefreshTokens(ctx, adminID)
+		}
+		return nil
 	})
 	if err != nil {
 		if database.IsUniqueViolation(err) {
@@ -630,21 +784,43 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 		_ = s.repo.RevokeAllRefreshTokens(ctx, adminID)
 	}
 
-	s.record(ctx, identity, "admin.update", "user", adminID.String(),
-		map[string]any{"is_active": isActive}, ip)
+	// password_reset บอกแค่ว่ามีการตั้งรหัสใหม่ ห้ามเก็บตัวรหัส (AC-13)
+	s.record(ctx, identity, "admin.update", "user", adminID.String(), map[string]any{
+		"email":          target.Email,
+		"is_active":      isActive,
+		"from_branch_id": branchString(target.BranchID),
+		"to_branch_id":   branchString(updated.BranchID),
+		"password_reset": in.Password != "",
+		"changes":        audit.Changes(staffFields(target), staffFields(updated)),
+	}, ip)
 	return updated, nil
+}
+
+// staffFields คือฟิลด์ของบัญชีผู้ดูแลที่หัวหน้าผู้ดูแลแก้ได้ ใช้ทำ detail.changes
+func staffFields(u *User) map[string]any {
+	return map[string]any{
+		"first_name": u.FirstName, "last_name": u.LastName, "phone": u.Phone,
+		"branch_id": branchString(u.BranchID), "is_active": u.IsActive,
+	}
 }
 
 func (s *Service) DeleteAdmin(ctx context.Context, identity middleware.Identity, adminID types.UserID, ip string) error {
 	if adminID == identity.UserID {
 		return httpx.BadRequest("ไม่สามารถลบบัญชีของตนเองได้")
 	}
+	// อ่านไว้ก่อนลบ log จะได้บอกว่าลบใคร ไม่ใช่แค่รหัสผู้ใช้
+	target, err := s.repo.GetByID(ctx, adminID)
+	if err != nil {
+		return access.MapErr(err)
+	}
 	if err := s.repo.DeleteAdmin(ctx, adminID); err != nil {
 		return access.MapErr(err)
 	}
 	_ = s.repo.RevokeAllRefreshTokens(ctx, adminID)
 
-	s.record(ctx, identity, "admin.delete", "user", adminID.String(), nil, ip)
+	s.record(ctx, identity, "admin.delete", "user", adminID.String(), map[string]any{
+		"email": target.Email, "name": target.FullName(), "branch_id": branchString(target.BranchID),
+	}, ip)
 	return nil
 }
 

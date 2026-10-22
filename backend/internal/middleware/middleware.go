@@ -65,6 +65,23 @@ func MustIdentity(c *gin.Context) Identity {
 
 func RequestIDFrom(c *gin.Context) string { return c.GetString(ctxKeyRequestID) }
 
+// RequestMeta คือข้อมูลของคำขอที่ activity log เก็บไว้ (AC-13)
+//
+// ฝากไว้ใน context.Context ของคำขอ ไม่ใช่ gin.Context เพราะ service รับแค่ context.Context
+// audit.Recorder จึงอ่านเองได้ โดยไม่ต้องลากพารามิเตอร์ผ่านทุก service
+type RequestMeta struct {
+	ID        string
+	UserAgent string
+}
+
+type requestMetaKey struct{}
+
+// RequestMetaFrom คืนข้อมูลคำขอ · เรียกนอกคำขอ HTTP (เช่นในเทสระดับ service) ได้ค่าว่าง
+func RequestMetaFrom(ctx context.Context) RequestMeta {
+	m, _ := ctx.Value(requestMetaKey{}).(RequestMeta)
+	return m
+}
+
 // ---------------------------------------------------------------- auth
 
 // Accounts คือสิ่งเดียวที่ Authenticate ต้องรู้เกี่ยวกับบัญชีผู้ใช้
@@ -153,6 +170,8 @@ func RequestID() gin.HandlerFunc {
 		}
 		c.Set(ctxKeyRequestID, id)
 		c.Header("X-Request-ID", id)
+		c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), requestMetaKey{},
+			RequestMeta{ID: id, UserAgent: c.Request.UserAgent()}))
 		c.Next()
 	}
 }

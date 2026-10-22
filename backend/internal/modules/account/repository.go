@@ -198,6 +198,29 @@ func (r *Repository) UpdateStaff(ctx context.Context, id types.UserID, p UpdateS
 	return r.GetByID(ctx, id)
 }
 
+// LockBranchAdmin คืน admin ที่ดูแลสาขานี้อยู่ พร้อมล็อกแถวไว้จนจบ transaction
+// คำขอที่แทนที่ผู้ดูแลสาขาเดียวกันพร้อมกันจึงต้องรอกัน ไม่ปลดคนเดียวกันซ้ำ
+// ไม่มีผู้ดูแล → database.ErrNotFound
+func (r *Repository) LockBranchAdmin(ctx context.Context, branchID types.BranchID) (*User, error) {
+	q := `SELECT ` + userColumns + userJoins +
+		` WHERE u.role = 'admin' AND u.branch_id = $1` + notDeleted + ` FOR UPDATE OF u`
+	return scanUser(r.db.Executor(ctx).QueryRow(ctx, q, branchID))
+}
+
+// UnassignBranch ปลด admin ออกจากสาขา บัญชียังอยู่ รอมอบหมายสาขาใหม่ (AC-53)
+func (r *Repository) UnassignBranch(ctx context.Context, id types.UserID) error {
+	tag, err := r.db.Executor(ctx).Exec(ctx,
+		`UPDATE users SET branch_id = NULL, updated_at = now()
+		 WHERE id = $1 AND role = 'admin' AND deleted_at IS NULL`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return database.ErrNotFound
+	}
+	return nil
+}
+
 // DeleteAdmin คือ soft delete: ปักธง deleted_at และปิดบัญชี แถวยังอยู่ใน DB
 // เพื่อไม่ให้ activity_logs.actor_id, bookings.reviewed_by, payments.reviewed_by
 // ที่อ้างอิงไว้หลุดหาย (ดู migration 0007_staff_soft_delete.sql)
@@ -237,11 +260,17 @@ func (r *Repository) ConsumeRefreshToken(ctx context.Context, tokenHash string) 
 	return userID, nil
 }
 
-func (r *Repository) RevokeRefreshToken(ctx context.Context, tokenHash string) error {
-	_, err := r.db.Executor(ctx).Exec(ctx,
-		`UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL`,
-		tokenHash)
-	return err
+// RevokeRefreshToken คืนเจ้าของ token ที่เพิ่งถูกเพิกถอน · ไม่เจอหรือถูกเพิกถอนไปแล้ว = ErrNotFound
+func (r *Repository) RevokeRefreshToken(ctx context.Context, tokenHash string) (types.UserID, error) {
+	var userID types.UserID
+	err := r.db.Executor(ctx).QueryRow(ctx,
+		`UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL
+		 RETURNING user_id`,
+		tokenHash).Scan(&userID)
+	if err != nil {
+		return 0, database.NormalizeErr(err)
+	}
+	return userID, nil
 }
 
 func (r *Repository) RevokeAllRefreshTokens(ctx context.Context, userID types.UserID) error {

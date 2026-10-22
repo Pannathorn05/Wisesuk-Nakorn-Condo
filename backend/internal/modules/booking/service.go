@@ -3,6 +3,7 @@ package booking
 import (
 	"context"
 	"errors"
+	"maps"
 	"time"
 
 	"backend/internal/database"
@@ -131,7 +132,10 @@ func (s *Service) Create(ctx context.Context, identity middleware.Identity, in C
 		return nil, err
 	}
 
-	var created *Booking
+	var (
+		created    *Booking
+		roomNumber string
+	)
 	err := s.tx.WithTx(ctx, func(ctx context.Context) error {
 		// ล็อกห้องไว้ตลอด transaction — คำขอที่มาพร้อมกันจะรอตรงนี้
 		rm, err := s.rooms.LockForBooking(ctx, in.RoomID)
@@ -159,6 +163,7 @@ func (s *Service) Create(ctx context.Context, identity middleware.Identity, in C
 		if err != nil {
 			return err
 		}
+		roomNumber = rm.RoomNumber
 
 		created, err = s.repo.Create(ctx, CreateParams{
 			UserID: identity.UserID, BranchID: rm.BranchID, RoomID: rm.ID, StayType: stayType,
@@ -174,8 +179,9 @@ func (s *Service) Create(ctx context.Context, identity middleware.Identity, in C
 		return nil, err
 	}
 
+	created.RoomNumber = roomNumber
 	s.record(ctx, identity, created.BranchID, "booking.create", created.ID.String(),
-		map[string]any{"code": created.Code, "stay_type": string(stayType)}, ip)
+		detailOf(created, map[string]any{"total_amount": created.TotalAmount}), ip)
 	s.notifier.Notify(ctx, identity.UserID,
 		"สร้างรายการจองสำเร็จ",
 		"รายการจอง "+created.Code+" รอการแจ้งชำระเงิน",
@@ -296,7 +302,7 @@ func (s *Service) SubmitPayment(ctx context.Context, identity middleware.Identit
 	}
 
 	s.record(ctx, identity, b.BranchID, "booking.submit_payment", b.ID.String(),
-		map[string]any{"code": b.Code, "amount": in.Amount}, ip)
+		detailOf(b, map[string]any{"amount": in.Amount, "changes": statusChange(b.Status, updated.Status)}), ip)
 	s.notifier.Notify(ctx, identity.UserID,
 		"ส่งหลักฐานการชำระเงินแล้ว",
 		"รายการจอง "+b.Code+" อยู่ระหว่างรอผู้ดูแลระบบตรวจสอบ",
@@ -336,7 +342,8 @@ func (s *Service) Cancel(ctx context.Context, identity middleware.Identity, book
 		return nil, err
 	}
 
-	s.record(ctx, identity, b.BranchID, "booking.cancel", b.ID.String(), map[string]any{"code": b.Code}, ip)
+	s.record(ctx, identity, b.BranchID, "booking.cancel", b.ID.String(),
+		detailOf(b, map[string]any{"changes": statusChange(b.Status, updated.Status)}), ip)
 	s.notifier.Notify(ctx, b.UserID, "รายการจองถูกยกเลิก",
 		"รายการจอง "+b.Code+" ถูกยกเลิกแล้ว", "/bookings/"+b.ID.String())
 
@@ -414,10 +421,12 @@ func (s *Service) Review(ctx context.Context, identity middleware.Identity, book
 	}
 
 	action, title, body := "booking.reject", "การจองถูกปฏิเสธ", "รายการจอง "+b.Code+" ถูกปฏิเสธ: "+reason
+	extra := map[string]any{"reason": reason, "changes": statusChange(b.Status, updated.Status)}
 	if approve {
 		action, title, body = "booking.approve", "การจองได้รับการอนุมัติ", "รายการจอง "+b.Code+" ได้รับการอนุมัติเรียบร้อยแล้ว"
+		delete(extra, "reason")
 	}
-	s.record(ctx, identity, b.BranchID, action, b.ID.String(), map[string]any{"code": b.Code}, ip)
+	s.record(ctx, identity, b.BranchID, action, b.ID.String(), detailOf(b, extra), ip)
 	s.notifier.Notify(ctx, b.UserID, title, body, "/bookings/"+b.ID.String())
 
 	return updated, nil
@@ -454,8 +463,13 @@ func (s *Service) SetAppointment(ctx context.Context, identity middleware.Identi
 		return nil, access.MapErr(err)
 	}
 
-	s.record(ctx, identity, b.BranchID, "booking.set_appointment", b.ID.String(),
-		map[string]any{"code": b.Code, "appointment_at": in.AppointmentAt}, ip)
+	s.record(ctx, identity, b.BranchID, "booking.set_appointment", b.ID.String(), detailOf(b, map[string]any{
+		"appointment_at": in.AppointmentAt,
+		"note":           in.Note,
+		"changes": audit.Changes(
+			map[string]any{"appointment_at": b.AppointmentAt, "note": b.AppointmentNote},
+			map[string]any{"appointment_at": updated.AppointmentAt, "note": updated.AppointmentNote}),
+	}), ip)
 	s.notifier.Notify(ctx, b.UserID, "นัดหมายทำสัญญา",
 		"รายการจอง "+b.Code+" นัดทำสัญญาวันที่ "+in.AppointmentAt.Format("02-01-2006 15:04"),
 		"/bookings/"+b.ID.String())
@@ -497,6 +511,18 @@ func (s *Service) attachLatestPayments(ctx context.Context, bookings []Booking) 
 			bookings[i].LatestPayment = p
 		}
 	}
+}
+
+// detailOf คือป้ายที่ทุกบันทึกของการจองต้องมี อ่านรู้เรื่องโดยไม่ต้องเปิดใบจองดู (AC-13)
+// extra ทับ key เดิมได้
+func detailOf(b *Booking, extra map[string]any) map[string]any {
+	d := map[string]any{"code": b.Code, "stay_type": string(b.StayType), "room_number": b.RoomNumber}
+	maps.Copy(d, extra)
+	return d
+}
+
+func statusChange(from, to BookingStatus) map[string]any {
+	return map[string]any{"status": map[string]any{"from": string(from), "to": string(to)}}
 }
 
 // record ผูก log กับสาขาของใบจองที่ถูกกระทำ ไม่ใช่สาขาของผู้กระทำ

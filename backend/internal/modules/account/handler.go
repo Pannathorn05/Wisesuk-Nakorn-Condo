@@ -101,7 +101,7 @@ func (h *Handler) Logout(c *gin.Context) {
 		httpx.Error(c, err)
 		return
 	}
-	if err := h.svc.Logout(c.Request.Context(), in.RefreshToken); err != nil {
+	if err := h.svc.Logout(c.Request.Context(), in.RefreshToken, middleware.ClientIP(c)); err != nil {
 		httpx.Error(c, err)
 		return
 	}
