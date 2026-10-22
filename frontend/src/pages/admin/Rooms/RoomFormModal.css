@@ -1,6 +1,32 @@
 /* ฟอร์มห้อง (ภาพ 63/64) — ใช้ .staff-field/.staff-modal__* เดิม เพิ่มเฉพาะส่วนที่ภาพนี้มีต่างออกไป */
-.room-modal {
+/* กล่องไม่เลื่อนเอง (overflow: hidden ให้มุมโค้งครบ 4 มุม เหมือน .abr-modal ของหน้ารายละเอียดสาขา)
+   หัวกับปุ่มอยู่กับที่ เลื่อนเฉพาะ .room-modal__body */
+.staff-modal__box.room-modal {
   max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+
+.room-modal__form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.room-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* เผื่อขอบให้กรอบ focus ของช่องแรก/สุดท้ายไม่โดนตัด */
+  padding: 2px;
+  margin: -2px;
+}
+
+.room-modal__form .staff-modal__actions {
+  flex-shrink: 0;
 }
 
 .room-form__grid {
@@ -101,6 +127,10 @@
 }
 
 @media (max-width: 560px) {
+  .staff-modal__box.room-modal {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
   .room-form__grid {
     grid-template-columns: minmax(0, 1fr);
   }

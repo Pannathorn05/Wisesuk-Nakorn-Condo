@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useActivityLogs } from "../../../hooks/useActivityLogs";
 import { useAllBranches } from "../../../hooks/useAllBranches";
-import { getActionLabel, getRoleLabel, formatActivityTime } from "../../../utils/activityLog";
+import { formatActionWithDetail, getRoleLabel, formatActivityTime } from "../../../utils/activityLog";
 import { FilterDropdown } from "../../../components/common/FilterDropdown";
 import { Pagination } from "../../../components/common/Pagination";
 import { Skeleton } from "../../../components/common/Skeleton";
@@ -175,7 +175,7 @@ export function ActivityLogsPage() {
                   <strong>{log.actor_name}</strong>
                   <small>{log.branch_name || (log.actor_role === "superadmin" ? "ทุกสาขา" : getRoleLabel(log.actor_role))}</small>
                 </td>
-                <td>{getActionLabel(log.action)}</td>
+                <td>{formatActionWithDetail(log)}</td>
                 {/* ภาพก็อป "LOG-2914" มาใส่คอลัมน์นี้ผิด — ใช้ ip_address จริง */}
                 <td>{log.ip_address || "-"}</td>
               </tr>
