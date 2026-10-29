@@ -83,3 +83,30 @@ test("payload แก้ไข: คง status/size_sqm/room_type_id เดิม 
 test("ป้ายสถานะห้อง", () => {
   expect(["available", "occupied", "maintenance"].map(getRoomStatusLabel)).toEqual(["ว่าง", "มีผู้เช่า", "ปิดปรับปรุง"]);
 });
+
+describe("amenity_ids ใน payload ห้อง", () => {
+  const values = {
+    room_number: "201",
+    building: "1",
+    floor: 2,
+    stay_type: "daily",
+    price: 950,
+    water_rate: 18,
+    electric_rate: 5,
+    description: "",
+    room_type_id: "",
+  };
+
+  it("ไม่ส่ง amenity_ids เมื่อยังโหลดของเดิมไม่ได้ (null) — backend คงของเดิม", () => {
+    expect(buildCreateRoomPayload(values)).not.toHaveProperty("amenity_ids");
+    expect(buildSaveRoomPayload({ status: "available" }, values, null)).not.toHaveProperty("amenity_ids");
+  });
+
+  it("ส่ง [] ได้เพื่อล้างทั้งหมด และตัด id ซ้ำ", () => {
+    expect(buildCreateRoomPayload(values, []).amenity_ids).toEqual([]);
+    expect(buildSaveRoomPayload({ status: "occupied" }, values, ["amn-1", "amn-1", "amn-2"]).amenity_ids).toEqual([
+      "amn-1",
+      "amn-2",
+    ]);
+  });
+});

@@ -90,6 +90,32 @@
   overflow-wrap: anywhere;
 }
 
+/* สิ่งอำนวยความสะดวก: checkbox 2 คอลัมน์ หน้าตาเดียวกับ modal ของหน้ารายละเอียดสาขา (.bedit-amenities) */
+.bedit-amenities.room-form__amenities {
+  padding: var(--space-2) 0;
+}
+
+.room-form__amenity-skeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-6);
+}
+
+.room-form__amenity-error {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.room-form__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* dropzone เส้นประตามภาพ */
 .room-form__dropzone {
   display: flex;
@@ -131,7 +157,9 @@
     padding: var(--space-5) var(--space-4) var(--space-4);
   }
 
-  .room-form__grid {
+  .room-form__grid,
+  .bedit-amenities.room-form__amenities,
+  .room-form__amenity-skeleton {
     grid-template-columns: minmax(0, 1fr);
   }
 }

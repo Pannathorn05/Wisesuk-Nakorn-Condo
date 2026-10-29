@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { createRoom, updateRoom, uploadRoomImage } from "../../../api/adminApi";
 import { IconClose, IconUpload } from "../../../components/icons/index";
+import { getAmenityIcon } from "../../../components/icons/amenityIconMap";
+import { Skeleton } from "../../../components/common/Skeleton";
+import { useRoomAmenities } from "../../../hooks/useRoomAmenities";
 import { validateImageFile } from "../../../utils/branchEdit";
 import {
   STAY_TYPE_OPTIONS,
@@ -12,6 +15,7 @@ import {
   buildSaveRoomPayload,
 } from "../../../utils/roomAdmin";
 import "../../superadmin/Staff/StaffModal.css";
+import "../../superadmin/BranchEdit/BranchEdit.css";
 import "./RoomFormModal.css";
 
 function humanError(err, fallback) {
@@ -34,6 +38,14 @@ export function RoomFormModal({ room, branch, branchName, roomTypes, onClose, on
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const amenityState = useRoomAmenities(room?.id);
+  // null = ยังโหลดของเดิมไม่ได้ → ตอนบันทึกจะไม่ส่ง amenity_ids (กันล้างรายการเดิมของห้อง)
+  const [amenitySel, setAmenitySel] = useState(null);
+
+  // เติมค่าเริ่มครั้งเดียวเมื่อโหลดเสร็จ — โหลดซ้ำ (กดลองใหม่) ไม่ทับสิ่งที่ผู้ใช้ติ๊กไปแล้ว
+  useEffect(() => {
+    if (amenityState.selectedIds) setAmenitySel((cur) => cur ?? new Set(amenityState.selectedIds));
+  }, [amenityState.selectedIds]);
 
   // ค่าน้ำ/ไฟของฟอร์มเพิ่มมาจากสาขา — ถ้าสาขาโหลดเสร็จหลังเปิด modal ให้เติมตอนนั้น (เฉพาะช่องที่ยังว่าง)
   useEffect(() => {
@@ -62,6 +74,15 @@ export function RoomFormModal({ room, branch, branchName, roomTypes, onClose, on
     setFieldErrors((e) => ({ ...e, [key]: undefined }));
   }
 
+  function toggleAmenity(id) {
+    setAmenitySel((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   function pickFile(list) {
     const f = list?.[0];
     if (!f) return;
@@ -88,11 +109,14 @@ export function RoomFormModal({ room, branch, branchName, roomTypes, onClose, on
     busyRef.current = true;
     setSubmitting(true);
     setFormError("");
+    // ส่งเฉพาะ id ที่มีใน master — กัน 422 จาก id ที่ถูกลบออกจากระบบไปแล้ว
+    const master = new Set(amenityState.amenities.map((a) => a.id));
+    const amenityIds = amenitySel ? [...amenitySel].filter((id) => master.has(id)) : null;
     let saved;
     try {
       const res = isEdit
-        ? await updateRoom(room.id, buildSaveRoomPayload(room, values))
-        : await createRoom(buildCreateRoomPayload(values));
+        ? await updateRoom(room.id, buildSaveRoomPayload(room, values, amenityIds))
+        : await createRoom(buildCreateRoomPayload(values, amenityIds));
       saved = res.data;
     } catch (err) {
       if (err?.status === 422 && err.fields) setFieldErrors(err.fields);
@@ -210,6 +234,47 @@ export function RoomFormModal({ room, branch, branchName, roomTypes, onClose, on
                 </select>
                 {fieldError("room_type_id")}
               </label>
+            </div>
+
+            <div className="staff-field room-form__full">
+              <span className="staff-field__label">สิ่งอำนวยความสะดวก</span>
+              {amenityState.loading ? (
+                <div className="room-form__amenity-skeleton">
+                  {[1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} height="1.5rem" />
+                  ))}
+                </div>
+              ) : amenityState.error ? (
+                <p className="room-form__amenity-error" role="alert">
+                  {isEdit
+                    ? "โหลดสิ่งอำนวยความสะดวกของห้องนี้ไม่สำเร็จ — บันทึกช่องอื่นได้ตามปกติ รายการเดิมจะไม่ถูกเปลี่ยน"
+                    : "โหลดรายการสิ่งอำนวยความสะดวกไม่สำเร็จ"}{" "}
+                  <button type="button" className="room-form__link" onClick={amenityState.refetch} disabled={submitting}>
+                    ลองใหม่
+                  </button>
+                </p>
+              ) : amenityState.amenities.length === 0 ? (
+                <p className="room-form__amenity-error">ยังไม่มีรายการสิ่งอำนวยความสะดวกในระบบ</p>
+              ) : (
+                <div className="bedit-amenities room-form__amenities">
+                  {amenityState.amenities.map((a) => {
+                    const Icon = getAmenityIcon(a.icon);
+                    return (
+                      <label key={a.id} className="bedit-amenity">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(amenitySel?.has(a.id))}
+                          disabled={submitting || !amenitySel}
+                          onChange={() => toggleAmenity(a.id)}
+                        />
+                        <Icon width={22} height={22} />
+                        <span>{a.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+              {fieldError("amenity_ids")}
             </div>
 
             <label className="staff-field room-form__full">
