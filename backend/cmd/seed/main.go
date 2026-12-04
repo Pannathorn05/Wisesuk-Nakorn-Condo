@@ -134,6 +134,8 @@ func seed(ctx context.Context, pool *pgxpool.Pool, passwordHash string, imgs *de
 			tagline: "ห่างจากมหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี เพียง 600 เมตร",
 			address: "679, 223 ซอย ประชาอุทิศ 45 แขวงบางมด เขตทุ่งครุ กรุงเทพมหานคร 10140",
 			phones:  []string{"02-872-7800", "084-702-8970"}, line: "@wisetsuk",
+			description: "จอดรถฟรี · มัดจำ 3 เดือนของค่าเช่า · ชำระค่าเช่าวันที่ 1–5 ของทุกเดือน · " +
+				"ห้องเปล่าสัญญา 6 เดือน · ห้องแอร์+เฟอร์นิเจอร์สัญญา 1 ปี · รายวัน 500 บาท/คืน ค่าน้ำค่าไฟคิดตามหน่วยที่ใช้",
 			buildings: 2, floors: 5,
 			dailyFrom: 500, monthlyMin: 2200, monthlyMax: 3400,
 			water: 17, electric: 7, contractFee: 500,
@@ -152,8 +154,9 @@ func seed(ctx context.Context, pool *pgxpool.Pool, passwordHash string, imgs *de
 			tagline: "ใกล้ รพ.เจริญกรุงประชารักษ์ เอเชียทีค Terminal 21 พระราม 3 สาทร",
 			address: "10 ซอย เจริญกรุง 6 ถนน มไหสวรรย์ แขวงบางคอแหลม เขตบางคอแหลม กรุงเทพมหานคร 10120",
 			phones:  []string{"02-291-8288", "081-859-7398"}, line: "@wisetsuk",
-			description: "ค่าที่จอดรถ 1,000 บาท/เดือน",
-			buildings:   1, floors: 8,
+			description: "ค่าที่จอดรถ 1,000 บาท/เดือน · ค่าเช่ารายเดือนตามระยะสัญญา: 1 เดือน 10,000 บาท · " +
+				"3 เดือน 8,700 บาท · 6 เดือน 8,200 บาท · 1 ปี 7,700 บาท · รายวัน 950 บาท/คืน รวมค่าน้ำค่าไฟ",
+			buildings: 1, floors: 8,
 			dailyFrom: 950, monthlyMin: 7700, monthlyMax: 10000,
 			water: 18, electric: 5, contractFee: 500,
 		},
@@ -352,36 +355,12 @@ func seed(ctx context.Context, pool *pgxpool.Pool, passwordHash string, imgs *de
 	// ห้องพักรายสาขา (ตามลำดับใน branches) — ราคาอยู่ในช่วง monthly_price_min..max ของสาขานั้น
 	// โครงของแต่ละห้องดู roomSeed ใน rooms.go
 	roomsByBranch := map[int][]roomSeed{
-		// ประชาอุทิศ 45 — รายวัน 1 ห้อง รายเดือน 3 ห้อง
-		0: {
-			{"201", "1", 2, "daily", 500, 21, "ห้องแอร์",
-				[]string{"aircon", "private-bathroom", "bed", "fridge", "keycard"}, "days/d-45-2.jpg"},
-			{"302", "1", 3, "monthly", 3400, 21, "ห้องแอร์",
-				[]string{"aircon", "private-bathroom", "bed", "desk", "keycard"}, "month/m-45-3 (1).jpg"},
-			{"409", "2", 4, "monthly", 2900, 21, "ห้องเปล่า",
-				[]string{"aircon", "private-bathroom", "keycard"}, "month/m-45-4 (1).jpg"},
-			{"511", "2", 5, "monthly", 2200, 21, "ห้องเปล่า",
-				[]string{"private-bathroom", "keycard"}, "month/m-45-6 (1).jpg"},
-		},
+		// ประชาอุทิศ 45 — 173 ห้อง 2 ตึก ชั้น 2–5 · รายวัน 3 ห้อง (อาคาร 1 ชั้น 2) · รายเดือน 170 ห้อง
+		0: prachauthitRooms(),
 		// บางแค — 170 ห้อง ชั้น 2–8 รายเดือนทั้งหมด สาขานี้ไม่รับรายวัน (daily_price_from เป็น NULL)
 		1: bangkhaeRooms(),
-		// เจริญกรุงเพลส — รายวัน 1 ห้อง รายเดือน 1 ห้อง ยังไม่ระบุขนาดห้อง
-		2: {
-			{"201", "1", 2, "daily", 950, 0, "ห้องแอร์",
-				[]string{"aircon", "private-bathroom", "bed", "fridge", "keycard"}, "ckp-24.jpg"},
-			{"301", "1", 3, "monthly", 7700, 0, "ห้องแอร์",
-				[]string{"aircon", "private-bathroom", "furniture", "keycard"}, "ckp-27.jpg"},
-		},
-	}
-
-	// ห้องตัวอย่างชุดเก่าที่ไม่ได้ใช้แล้ว — ลบเฉพาะห้องที่ยังไม่มีใครจอง
-	// ห้องที่มีใบจองอ้างอยู่ปล่อยไว้ตามเดิม เพราะ bookings.room_id เป็น ON DELETE RESTRICT
-	if _, err := tx.Exec(ctx,
-		`DELETE FROM rooms
-		 WHERE branch_id = $1 AND room_number = ANY($2)
-		   AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_id = rooms.id)`,
-		branchIDs[0], []string{"210", "502"}); err != nil {
-		return fmt.Errorf("ลบห้องตัวอย่างชุดเก่า: %w", err)
+		// เจริญกรุงเพลส — 142 ห้อง ชั้น 2 รายวัน 13 ห้อง · ชั้น 3–8 รายเดือน 129 ห้อง
+		2: charoenkrungRooms(),
 	}
 
 	for idx, rooms := range roomsByBranch {
