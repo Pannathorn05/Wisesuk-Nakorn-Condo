@@ -116,7 +116,9 @@ export function parseRoomForm(form) {
 }
 
 // body ของ POST /admin/rooms — admin ห้ามส่ง branch_id · ไม่ส่ง status (= available) · ไม่ส่ง room_type_id ถ้าไม่เลือก
-export function buildCreateRoomPayload(values) {
+// amenityIds: array = แทนที่สิ่งอำนวยความสะดวกทั้งชุด ([] = ล้างหมด) · null = ไม่ส่ง amenity_ids (backend คงของเดิม)
+//   ส่ง null เมื่อโหลดของเดิมไม่สำเร็จ ไม่งั้นการบันทึกจะล้างรายการเดิมของห้องทิ้ง
+export function buildCreateRoomPayload(values, amenityIds = null) {
   const body = {
     room_number: values.room_number,
     building: values.building,
@@ -128,14 +130,15 @@ export function buildCreateRoomPayload(values) {
     description: values.description,
   };
   if (values.room_type_id) body.room_type_id = values.room_type_id;
+  if (Array.isArray(amenityIds)) body.amenity_ids = [...new Set(amenityIds)];
   return body;
 }
 
 // body ของ PUT /admin/rooms/{id} (แทนที่ทั้งชุด — Gap 3) merge จาก Room เดิม:
 //   ส่งเสมอ: status เดิม (ไม่งั้นกลับเป็น available), size_sqm เดิม, room_type_id (จากฟอร์มซึ่งเติมค่าเดิมไว้)
-//   ไม่ส่ง:  image_url (อัปโหลดแยก), amenity_ids (ไม่มีในฟอร์ม → คงเดิม), branch_id (ถูกเมินอยู่แล้ว)
-export function buildSaveRoomPayload(room, values) {
-  const body = buildCreateRoomPayload(values);
+//   ไม่ส่ง:  image_url (อัปโหลดแยก), branch_id (ถูกเมินอยู่แล้ว), amenity_ids เมื่อ amenityIds = null (คงเดิม)
+export function buildSaveRoomPayload(room, values, amenityIds = null) {
+  const body = buildCreateRoomPayload(values, amenityIds);
   body.status = room.status;
   if (room.size_sqm !== undefined && room.size_sqm !== null) body.size_sqm = room.size_sqm;
   return body;
