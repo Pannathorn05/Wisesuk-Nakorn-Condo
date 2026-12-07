@@ -2,7 +2,7 @@ import { useAdminDashboard } from "../../../hooks/useAdminDashboard";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { ErrorState } from "../../../components/common/ErrorState";
 import { EmptyState } from "../../../components/common/EmptyState";
-import { formatActivityText, formatActivityTime } from "../../../utils/activityLog";
+import { formatActivityText, formatActivityTime, makeBranchNamer } from "../../../utils/activityLog";
 import { StatTile } from "../../../components/admin/StatTile";
 import { todayThai } from "../../../utils/todayThai";
 import { IconDoor, IconClipboardClock } from "../../../components/icons/index";
@@ -12,6 +12,7 @@ import "./SuperAdminDashboardPage.css";
 // prototype หน้า 39 ภาพ 52 — ข้อมูลทั้งหน้ามาจาก GET /api/v1/admin/dashboard ครั้งเดียว
 export function SuperAdminDashboardPage() {
   const { branches, recentActivities, loading, error, refetch } = useAdminDashboard();
+  const branchName = makeBranchNamer(branches);
 
   return (
     <div className="sa-dashboard">
@@ -76,7 +77,7 @@ export function SuperAdminDashboardPage() {
             <ul className="activity-box__list">
               {recentActivities.map((a) => (
                 <li key={a.id}>
-                  <span className="activity-box__text">{formatActivityText(a)}</span>
+                  <span className="activity-box__text">{formatActivityText(a, branchName)}</span>
                   <time className="activity-box__time" dateTime={a.created_at}>
                     {formatActivityTime(a.created_at)}
                   </time>

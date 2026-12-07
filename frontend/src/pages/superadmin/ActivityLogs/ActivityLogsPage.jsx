@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useActivityLogs } from "../../../hooks/useActivityLogs";
 import { useAllBranches } from "../../../hooks/useAllBranches";
-import { formatActionWithDetail, getRoleLabel, formatActivityTime } from "../../../utils/activityLog";
+import {
+  formatActionWithDetail,
+  getActionChanges,
+  getRoleLabel,
+  formatActivityTime,
+  makeBranchNamer,
+} from "../../../utils/activityLog";
 import { FilterDropdown } from "../../../components/common/FilterDropdown";
 import { Pagination } from "../../../components/common/Pagination";
 import { Skeleton } from "../../../components/common/Skeleton";
@@ -20,8 +26,9 @@ function parsePage(raw) {
 
 // dropdown สาขาตามภาพ 58 (ขวา) — "ทุกสาขา" = ไม่ส่ง branch_id
 // โหลดรายชื่อสาขาไม่ได้ก็ยังใช้ "ทุกสาขา" ได้ ไม่ทำให้ทั้งหน้าพัง
-function BranchFilter({ value, onChange }) {
-  const { branches, loading, error, refetch } = useAllBranches();
+// รายชื่อสาขารับมาจากหน้าแม่ (ใช้ร่วมกับการแปลง branch_id ใน detail เป็นชื่อสาขา — ยิง API ครั้งเดียว)
+function BranchFilter({ value, onChange, branchState }) {
+  const { branches, loading, error, refetch } = branchState;
   const current = branches.find((b) => b.id === value);
   const label = value ? current?.name || value : "ทุกสาขา";
   const options = [{ value: "", label: "ทุกสาขา" }, ...branches.map((b) => ({ value: b.id, label: b.name }))];
@@ -77,6 +84,8 @@ export function ActivityLogsPage() {
   const page = parsePage(params.get("page"));
 
   const { logs, meta, loading, error, refetch } = useActivityLogs({ branchId, search, page });
+  const branchState = useAllBranches();
+  const branchName = makeBranchNamer(branchState.branches);
 
   // ช่องพิมพ์แยกจาก URL เพื่อ debounce — ยิง request เฉพาะเมื่อหยุดพิมพ์
   const [searchInput, setSearchInput] = useState(search);
@@ -175,7 +184,11 @@ export function ActivityLogsPage() {
                   <strong>{log.actor_name}</strong>
                   <small>{log.branch_name || (log.actor_role === "superadmin" ? "ทุกสาขา" : getRoleLabel(log.actor_role))}</small>
                 </td>
-                <td>{formatActionWithDetail(log)}</td>
+                <td>
+                  {formatActionWithDetail(log, branchName)}
+                  {/* ค่าที่เปลี่ยน (detail.changes) เป็นบรรทัดรอง — log ที่ไม่มีก็ไม่มีบรรทัดนี้ */}
+                  {getActionChanges(log) && <small className="alog-changes">{getActionChanges(log)}</small>}
+                </td>
                 {/* ภาพก็อป "LOG-2914" มาใส่คอลัมน์นี้ผิด — ใช้ ip_address จริง */}
                 <td>{log.ip_address || "-"}</td>
               </tr>
@@ -209,7 +222,7 @@ export function ActivityLogsPage() {
               </button>
             )}
           </label>
-          <BranchFilter value={branchId} onChange={(id) => updateParams({ branch_id: id, page: "" })} />
+          <BranchFilter value={branchId} branchState={branchState} onChange={(id) => updateParams({ branch_id: id, page: "" })} />
         </div>
         {body}
       </div>

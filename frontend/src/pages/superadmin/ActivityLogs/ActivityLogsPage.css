@@ -128,3 +128,9 @@
     min-width: 0;
   }
 }
+
+/* บรรทัดค่าที่เปลี่ยนใต้ชื่อการกระทำ — ยาวได้ ตัดคำให้ไม่ดันตารางกว้าง */
+.alog-table td small.alog-changes {
+  max-width: 420px;
+  overflow-wrap: anywhere;
+}
