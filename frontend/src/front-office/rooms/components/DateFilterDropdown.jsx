@@ -100,12 +100,14 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
             {days.map((day) => {
               const isStart = day.key === from;
               const isEnd = isRange && day.key === to;
-              const isInRange = isRange && from && to && day.key > from && day.key < to;
+              // แถบเชื่อมช่วงมีเฉพาะตอนเลือกครบทั้งวันเข้า-ออก — เลือกวันเดียว (หรือเพิ่งเลือกวันเข้า) เห็นแค่ปุ่มวงกลม
+              const hasRange = Boolean(isRange && from && to);
+              const isInRange = hasRange && day.key > from && day.key < to;
               return (
                 <div
                   className={`date-picker__cell ${isInRange ? "is-in-range" : ""} ${
-                    isStart ? "is-range-start" : ""
-                  } ${isEnd ? "is-range-end" : ""}`}
+                    hasRange && isStart ? "is-range-start" : ""
+                  } ${hasRange && isEnd ? "is-range-end" : ""}`}
                   key={day.key}
                 >
                   <button
