@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useActivityLogs } from "../../../hooks/useActivityLogs";
+import { useActivityLogs, ACTIVITY_ROLES } from "../../../hooks/useActivityLogs";
 import { useAllBranches } from "../../../hooks/useAllBranches";
 import {
   formatActionWithDetail,
@@ -75,15 +75,53 @@ function BranchFilter({ value, onChange, branchState }) {
   );
 }
 
+// dropdown บทบาท — "ทุกบทบาท" = ไม่ส่ง actor_role · รูปแบบเดียวกับ BranchFilter
+function RoleFilter({ value, onChange }) {
+  const options = [{ value: "", label: "ทุกบทบาท" }, ...ACTIVITY_ROLES.map((r) => ({ value: r, label: getRoleLabel(r) }))];
+  const label = options.find((o) => o.value === value)?.label || "ทุกบทบาท";
+  return (
+    <div className="alog-branch alog-role">
+      <FilterDropdown label={label}>
+        {({ close }) =>
+          options.map((o) => (
+            <button
+              type="button"
+              key={o.value || "__all__"}
+              className={`filter-dropdown__option ${o.value === value ? "is-selected" : ""}`}
+              role="option"
+              aria-selected={o.value === value}
+              onClick={() => {
+                onChange(o.value);
+                close();
+              }}
+            >
+              <IconCheck width={16} height={16} />
+              {o.label}
+            </button>
+          ))
+        }
+      </FilterDropdown>
+    </div>
+  );
+}
+
+// บรรทัดล่างใต้ชื่อผู้กระทำ: "Admin · บางแค" / "Superadmin" / "สมาชิก · บางแค"
+// actor_role เป็น null เฉพาะ login ไม่สำเร็จด้วยอีเมลที่ไม่มีในระบบ
+function actorSubtitle(log) {
+  return [log.actor_role ? getRoleLabel(log.actor_role) : "", log.branch_name].filter(Boolean).join(" · ");
+}
+
 // หน้า Activity Log (prototype หน้า 45 ภาพ 58) — docs/task/frontend/10-superadmin-activity-logs.md FE-47…FE-51
-// ตัวกรองทั้งหมดอยู่ใน URL (?branch_id=&search=&page=) รีเฟรช/แชร์ลิงก์/กด back แล้วได้ผลเดิม
+// ตัวกรองทั้งหมดอยู่ใน URL (?role=&branch_id=&search=&page=) รีเฟรช/แชร์ลิงก์/กด back แล้วได้ผลเดิม
 export function ActivityLogsPage() {
   const [params, setParams] = useSearchParams();
+  // role แปลก ๆ ใน URL (?role=abc) ถือเป็นทุกบทบาท — ไม่ปล่อยให้เจอ 400 จาก backend
+  const role = ACTIVITY_ROLES.includes(params.get("role")) ? params.get("role") : "";
   const branchId = params.get("branch_id") || "";
   const search = (params.get("search") || "").trim();
   const page = parsePage(params.get("page"));
 
-  const { logs, meta, loading, error, refetch } = useActivityLogs({ branchId, search, page });
+  const { logs, meta, loading, error, refetch } = useActivityLogs({ role, branchId, search, page });
   const branchState = useAllBranches();
   const branchName = makeBranchNamer(branchState.branches);
 
@@ -105,7 +143,7 @@ export function ActivityLogsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput]);
 
-  const hasFilter = Boolean(branchId || search);
+  const hasFilter = Boolean(role || branchId || search);
   const clearFilters = () => {
     setSearchInput("");
     setParams(new URLSearchParams());
@@ -167,7 +205,7 @@ export function ActivityLogsPage() {
           <thead>
             <tr>
               <th>รหัส / เวลา</th>
-              <th>Admin</th>
+              <th>ผู้ใช้งาน</th>
               <th>การกระทำ</th>
               <th>IP Address</th>
             </tr>
@@ -181,8 +219,8 @@ export function ActivityLogsPage() {
                   <small>{formatActivityTime(log.created_at)}</small>
                 </td>
                 <td>
-                  <strong>{log.actor_name}</strong>
-                  <small>{log.branch_name || (log.actor_role === "superadmin" ? "ทุกสาขา" : getRoleLabel(log.actor_role))}</small>
+                  <strong>{log.actor_name || "ไม่ทราบผู้ใช้"}</strong>
+                  {actorSubtitle(log) && <small>{actorSubtitle(log)}</small>}
                 </td>
                 <td>
                   {formatActionWithDetail(log, branchName)}
@@ -222,6 +260,7 @@ export function ActivityLogsPage() {
               </button>
             )}
           </label>
+          <RoleFilter value={role} onChange={(r) => updateParams({ role: r, page: "" })} />
           <BranchFilter value={branchId} branchState={branchState} onChange={(id) => updateParams({ branch_id: id, page: "" })} />
         </div>
         {body}
