@@ -40,11 +40,17 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
 
   const days = buildMonthGrid(viewDate);
   const todayKey = toDateKey(new Date());
+  // วันในอดีตจองไม่ได้ — กดไม่ได้ทั้งวัน และย้อนไปเดือนก่อนเดือนปัจจุบันไม่ได้
+  const now = new Date();
+  const atCurrentMonth =
+    viewDate.getFullYear() < now.getFullYear() ||
+    (viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() <= now.getMonth());
 
   // สถานะการเลือกช่วงแบบ 2 คลิก: ยังไม่มีจุดเริ่ม (from ว่าง) → คลิกแรกตั้ง from แล้วรอคลิกที่สอง
   // (from มีแต่ to ว่าง) → คลิกที่สองตั้ง to แล้วปิด เว้นแต่คลิกวันที่ก่อน from เอง ถือว่าเริ่มช่วงใหม่
   // (from ใหม่ = วันนั้น) ครบคู่แล้ว (from และ to มีทั้งคู่) คลิกใด ๆ ถือเป็นการเริ่มช่วงใหม่เช่นกัน
   function handlePick(key, close) {
+    if (key < todayKey) return;
     if (!isRange) {
       onChange(key, "");
       close();
@@ -70,6 +76,7 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
             <button
               type="button"
               onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
+              disabled={atCurrentMonth}
               aria-label="เดือนก่อนหน้า"
             >
               <IconChevronLeft width={18} height={18} />
@@ -98,6 +105,7 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
 
           <div className="date-picker__grid">
             {days.map((day) => {
+              const isPast = day.key < todayKey;
               const isStart = day.key === from;
               const isEnd = isRange && day.key === to;
               // แถบเชื่อมช่วงมีเฉพาะตอนเลือกครบทั้งวันเข้า-ออก — เลือกวันเดียว (หรือเพิ่งเลือกวันเข้า) เห็นแค่ปุ่มวงกลม
@@ -114,7 +122,8 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
                     type="button"
                     className={`date-picker__day ${!day.inCurrentMonth ? "is-outside" : ""} ${
                       isStart || isEnd ? "is-selected" : ""
-                    } ${day.key === todayKey ? "is-today" : ""}`}
+                    } ${day.key === todayKey ? "is-today" : ""} ${isPast ? "is-past" : ""}`}
+                    disabled={isPast}
                     onClick={() => handlePick(day.key, close)}
                   >
                     {day.date.getDate()}

@@ -20,6 +20,11 @@
   padding: var(--space-1);
 }
 
+.date-picker__header button:disabled {
+  color: var(--color-border);
+  cursor: not-allowed;
+}
+
 .date-picker__hint {
   text-align: center;
   font-size: var(--font-size-xs);
@@ -103,6 +108,14 @@
 
 .date-picker__day.is-outside {
   color: var(--color-border);
+}
+
+/* วันในอดีต — จางและกดไม่ได้ (ไม่มี hover) */
+.date-picker__day.is-past,
+.date-picker__day.is-past:hover {
+  color: var(--color-border);
+  background: none;
+  cursor: not-allowed;
 }
 
 .date-picker__day.is-today {

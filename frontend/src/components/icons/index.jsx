@@ -108,8 +108,10 @@ export function IconPhone(props) {
 export function IconLine(props) {
   return (
     <svg {...base} {...props}>
-      <rect x="3" y="5" width="18" height="14" rx="4" />
-      <path d="M7 9v6M11 9v6M11 9l3 6V9M17 9v6h2" />
+      {/* กรอบคำพูดวงรี + หางชี้ลงด้านล่าง */}
+      <path d="M10.8 18.64A10 8.2 0 1 1 17 17.6L11.2 22.5Z" />
+      {/* ตัวอักษร LINE — เส้นบางกว่ากรอบนิดหน่อยให้ตัวอักษรไม่ติดกันตอนไอคอนเล็ก */}
+      <path d="M6.65 8.2v4.6h1.6M9.95 8.2v4.6M11.65 12.8V8.2l2.4 4.6V8.2M17.35 8.2h-1.6v4.6h1.6M15.75 10.5h1.4" strokeWidth="1.4" />
     </svg>
   );
 }
