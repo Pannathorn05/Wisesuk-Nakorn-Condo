@@ -1,5 +1,6 @@
+/* 320px ให้ชื่อวันเต็ม ("อาทิตย์" ยาวสุด) พอดีคอลัมน์โดยไม่ล้น */
 .date-picker {
-  width: 260px;
+  width: 320px;
 }
 
 .date-picker__header {
@@ -34,7 +35,8 @@
 
 .date-picker__weekdays span {
   text-align: center;
-  font-size: var(--font-size-xs);
+  font-size: 0.75rem;
+  white-space: nowrap;
   color: var(--color-text-muted);
   padding: var(--space-1) 0;
 }

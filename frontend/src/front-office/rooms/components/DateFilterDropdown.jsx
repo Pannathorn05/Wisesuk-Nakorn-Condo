@@ -92,7 +92,7 @@ export function DateFilterDropdown({ stayType, from, to, onChange }) {
 
           <div className="date-picker__weekdays">
             {THAI_WEEKDAYS.map((w) => (
-              <span key={w}>{w.slice(0, 3)}</span>
+              <span key={w}>{w}</span>
             ))}
           </div>
 
