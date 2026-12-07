@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { isLoggedIn, getCurrentRole } from "../../utils/authStorage";
+import { useAuthState } from "../../hooks/useAuthState";
 import { getHomePathForRole } from "../../utils/roleRoutes";
 
 // กัน route ของโซนผู้ดูแล (docs/task/frontend/06-admin-login.md, FE-28)
@@ -11,6 +12,8 @@ import { getHomePathForRole } from "../../utils/roleRoutes";
 // ที่เช็ค token/role ของทุก endpoint อยู่แล้ว (ห้ามพึ่ง guard นี้แทนการตรวจสิทธิ์ฝั่ง server)
 export function RequireRole({ roles, redirectTo = "/admin/login" }) {
   const location = useLocation();
+  // re-render เมื่อสถานะ login เปลี่ยน — session หมดอายุกลางคัน (ต่ออายุไม่ได้) จะเด้งไปหน้า login ทันที
+  useAuthState();
 
   if (!isLoggedIn()) {
     return <Navigate to={redirectTo} replace state={{ from: location.pathname }} />;

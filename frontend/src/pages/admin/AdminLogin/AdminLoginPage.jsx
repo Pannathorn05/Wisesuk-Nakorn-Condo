@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { login, discardLoginResult } from "../../../api/authApi";
-import { setTokens, clearTokens, isLoggedIn, getCurrentRole } from "../../../utils/authStorage";
+import { setTokens, clearTokens, isLoggedIn, getCurrentRole, isSessionExpired, clearSessionExpired } from "../../../utils/authStorage";
 import { validateLogin } from "../../../utils/authValidation";
 import { getHomePathForRole, ADMIN_LOGIN_ROLES } from "../../../utils/roleRoutes";
 import { AuthCard } from "../../../components/auth/AuthCard";
@@ -22,6 +22,11 @@ export function AdminLoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // ถูกพามาที่นี่เพราะ session หมดอายุ (client.jsx ต่ออายุไม่ได้) — บอกเหตุผลครั้งเดียว
+  const [sessionExpired] = useState(isSessionExpired);
+  useEffect(() => {
+    clearSessionExpired();
+  }, []);
 
   // login ค้างอยู่แล้วไม่ต้องเห็นฟอร์มนี้ซ้ำ — ส่งไปหน้าแรกของ role ที่ login อยู่
   if (isLoggedIn()) return <Navigate to={getHomePathForRole(getCurrentRole())} replace />;
@@ -53,7 +58,8 @@ export function AdminLoginPage() {
         return;
       }
 
-      setTokens(result);
+      // จดจำฉัน: ติ๊ก = อยู่ข้ามการปิดเบราว์เซอร์ · ไม่ติ๊ก = หลุดเมื่อปิดแท็บ/เบราว์เซอร์ (ดู authStorage)
+      setTokens(result, { remember: form.remember });
       // ถ้าโดน guard เด้งมาจากหน้าไหน กลับไปหน้านั้น ไม่งั้นไปหน้าแรกตาม role
       const from = location.state?.from;
       navigate(from || getHomePathForRole(result.user.role), { replace: true });
@@ -68,7 +74,7 @@ export function AdminLoginPage() {
     <AuthCard
       title="เข้าสู่ระบบ"
       subtitle="สำหรับผู้ดูแลระบบและหัวหน้าผู้ดูแลระบบ"
-      error={formError}
+      error={formError || (sessionExpired ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "")}
       footer={<span className="auth-form__hint">ลืมรหัสผ่าน? กรุณาติดต่อหัวหน้าผู้ดูแลระบบเพื่อรีเซ็ตรหัสผ่าน</span>}
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>

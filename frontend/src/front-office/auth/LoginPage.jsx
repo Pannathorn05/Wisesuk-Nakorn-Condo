@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { login, discardLoginResult } from "../../api/authApi";
-import { setTokens, isLoggedIn } from "../../utils/authStorage";
+import { setTokens, isLoggedIn, isSessionExpired, clearSessionExpired } from "../../utils/authStorage";
 import { validateLogin } from "../../utils/authValidation";
 import { getHomePathForRole, MEMBER_LOGIN_ROLES } from "../../utils/roleRoutes";
 import { AuthCard } from "../../components/auth/AuthCard";
@@ -16,6 +16,11 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // ถูกพามาที่นี่เพราะ session หมดอายุ (client.jsx ต่ออายุไม่ได้) — บอกเหตุผลครั้งเดียว
+  const [sessionExpired] = useState(isSessionExpired);
+  useEffect(() => {
+    clearSessionExpired();
+  }, []);
 
   // login อยู่แล้วไม่ควรเห็นฟอร์มนี้ซ้ำ (ดู Gap ใน 05-login-register.md)
   if (isLoggedIn()) return <Navigate to="/" replace />;
@@ -45,7 +50,8 @@ export function LoginPage() {
         return;
       }
 
-      setTokens(result);
+      // จดจำฉัน: ติ๊ก = อยู่ข้ามการปิดเบราว์เซอร์ · ไม่ติ๊ก = หลุดเมื่อปิดแท็บ/เบราว์เซอร์ (ดู authStorage)
+      setTokens(result, { remember: form.remember });
       navigate(getHomePathForRole(result.user.role), { replace: true });
     } catch (err) {
       setFormError(err.message);
@@ -58,7 +64,7 @@ export function LoginPage() {
     <AuthCard
       title="เข้าสู่ระบบ"
       subtitle="เข้าสู่ระบบเพื่อจองห้องพักออนไลน์"
-      error={formError}
+      error={formError || (sessionExpired ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "")}
       footer={
         <>
           ยังไม่มีบัญชี? <Link to="/register">สมัครสมาชิก</Link>

@@ -1,4 +1,10 @@
-import { getAccessToken } from "../utils/authStorage";
+import {
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+  markSessionExpired,
+} from "../utils/authStorage";
 
 // จุดเดียวที่รู้จัก base URL ของ backend — ห้ามมีการ fetch/axios ตรงในหน้า component
 // (docs/c.md ข้อ 8, .claude/CLAUDE.md ส่วน Architecture)
@@ -56,13 +62,60 @@ function buildUrl(path, params) {
   return url.toString();
 }
 
-async function request(path, { method = "GET", params, body, signal } = {}) {
+// ---- ต่ออายุ token อัตโนมัติ
+// access token อายุ 30 นาที — เจอ 401 ให้แลก refresh token เป็นคู่ใหม่ (POST /auth/refresh) แล้วยิงคำขอเดิมซ้ำครั้งเดียว
+// refresh token ใช้ได้ครั้งเดียว (backend หมุนใบใหม่ทุกครั้ง) จึงต้องมีการแลกแค่ทีละครั้ง:
+// คำขอที่เจอ 401 พร้อมกันหลายตัวรอ promise เดียวกัน
+let refreshing = null;
+
+// /auth/* ไม่ต่ออายุ — 401 ของ login คือรหัสผิด, ของ refresh เองคือหมดอายุจริง (กันวนไม่รู้จบ)
+const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+
+async function refreshTokens() {
+  const used = getRefreshToken();
+  if (!used) return false;
+  try {
+    const res = await send("/auth/refresh", { method: "POST", body: { refresh_token: used } }, null);
+    setTokens(res.data); // คงที่เก็บเดิม (จดจำฉัน / ไม่จดจำ) และคง user เดิมถ้าไม่มีมา
+    return true;
+  } catch (err) {
+    // แท็บอื่นแลกใบเดียวกันไปก่อนแล้ว (ใบเดิมจึงใช้ไม่ได้) — ถ้าใน storage มีใบใหม่แล้วถือว่าสำเร็จ
+    if (getRefreshToken() && getRefreshToken() !== used) return true;
+    if (err instanceof ApiError) {
+      // หมดอายุ / ถูก logout / บัญชีถูกระงับหรือถูกปลดจากสาขา → ออกจากระบบ
+      // RequireRole กับ Header ฟัง onAuthChange อยู่ จะพาไปหน้า login / กลับเป็นผู้เยี่ยมชมเอง
+      markSessionExpired();
+      clearTokens();
+    }
+    return false; // NetworkError: เน็ตหลุด — ไม่เตะออก ให้คำขอเดิม error ไปตามปกติ
+  }
+}
+
+function refreshOnce() {
+  if (!refreshing) refreshing = refreshTokens().finally(() => (refreshing = null));
+  return refreshing;
+}
+
+async function request(path, opts = {}) {
+  const token = getAccessToken();
+  try {
+    return await send(path, opts, token);
+  } catch (err) {
+    const canRefresh = err instanceof ApiError && err.status === 401 && token && !NO_REFRESH_PATHS.includes(path);
+    if (!canRefresh) throw err;
+    // ระหว่างที่คำขอนี้วิ่ง อาจมีคำขออื่นต่ออายุไปแล้ว — ใช้ token ใหม่ได้เลยไม่ต้องแลกซ้ำ
+    const ok = getAccessToken() !== token || (await refreshOnce());
+    if (!ok || !getAccessToken()) throw err;
+    return send(path, opts, getAccessToken());
+  }
+}
+
+async function send(path, { method = "GET", params, body, signal } = {}, token) {
   const headers = { Accept: "application/json" };
   // FormData (อัปโหลดรูป multipart) ต้องปล่อยให้ browser ตั้ง Content-Type เองพร้อม boundary
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
 
-  const token = getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
