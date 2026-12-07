@@ -1,0 +1,95 @@
+.branch-detail-page h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  margin-top: var(--space-2);
+}
+
+.branch-detail-page__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.branch-detail-page__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+}
+
+.branch-detail-page__address svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.branch-tabs {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.branch-tabs__btn {
+  border: none;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-5);
+  border-radius: 999px;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.branch-tabs__btn.is-active {
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+/* บนลงล่าง: แท็บ + กล่องรูป/แผนที่ (ซ้าย) และหัวข้อ+ราคา+รายละเอียด+ปุ่ม (ขวา) — เดิม sidebar
+   "สาขาอื่น" เคยอยู่คอลัมน์ขวาแถวนี้ ย้ายไปเป็น section เต็มความกว้างท้ายหน้าแทนแล้ว (ดู
+   OtherBranchesSection) คอลัมน์ขวาตอนนี้เลยเป็นเนื้อหาจริงของสาขาแทน ไม่ใช่การ์ดสาขาอื่น */
+.branch-detail-page__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.branch-detail-page__gallery-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.branch-detail-page__header-col {
+  min-width: 0;
+}
+
+.branch-detail-page__actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.branch-detail-page__actions .btn {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .branch-detail-page__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .branch-detail-page__actions {
+    flex-direction: column;
+  }
+}

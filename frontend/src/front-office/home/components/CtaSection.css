@@ -1,0 +1,36 @@
+.cta-box {
+  /* ไล่สีในโทนน้ำตาลเดิมของเว็บ (ไม่ได้เพิ่มสีใหม่) จากสีปุ่มหลักที่อ่อนกว่า ไปจนถึงสีข้อความหลักที่
+     เข้มสุด ให้กล่องมีมิติ ไม่แบนเป็นสีเดียวเหมือนเดิม */
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-cta-bg) 55%, var(--color-text) 100%);
+  color: var(--color-text-on-dark);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  text-align: center;
+}
+
+.cta-box h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+}
+
+.cta-box p {
+  margin-top: var(--space-3);
+  opacity: 0.9;
+}
+
+.cta-box__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 560px) {
+  .cta-box {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .cta-box__actions {
+    flex-direction: column;
+  }
+}

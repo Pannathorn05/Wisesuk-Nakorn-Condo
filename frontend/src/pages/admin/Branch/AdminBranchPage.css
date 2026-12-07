@@ -1,0 +1,189 @@
+/* หน้ารายละเอียดสาขาของ admin (ภาพ 65–68) — การ์ด/ช่อง/thumb ใช้ BranchEdit.css ของหน้า superadmin
+   ไฟล์นี้มีเฉพาะส่วนที่ภาพชุดนี้ต่างออกไป: การ์ดอ่าน 3 คอลัมน์ และ modal */
+
+/* เต็มความกว้างพื้นที่เนื้อหา (ผู้ใช้ขอ 2026-10-15) — .bedit-page ของหน้า superadmin จำกัด max-width 1100px ไว้ */
+.abr-page {
+  max-width: none;
+}
+
+/* ภาพ 65: การ์ดรายละเอียดเป็น 3 คอลัมน์ (หน้า superadmin เป็น 2) */
+.abr-read-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---- modal ภาพ 66–68: ใช้กล่องแบบเดียวกันทั้ง 3 ตัว (ยึดหน้าตาของ "แก้ไขสถานที่ใกล้เคียง") ----
+   กล่องไม่เลื่อนเอง (overflow: hidden ให้มุมโค้งสวย) → หัว/ท้ายอยู่กับที่ เลื่อนเฉพาะ .abr-modal__body
+   ซึ่งจะมี scrollbar ก็ต่อเมื่อจอเตี้ยกว่าเนื้อหาจริง ๆ และไม่ไปตัดมุมโค้งของกล่อง */
+.staff-modal__box.abr-modal {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+
+.staff-modal__box.abr-modal--lg {
+  max-width: 900px;
+}
+
+.abr-modal__head h2 {
+  margin-bottom: var(--space-3);
+}
+
+.abr-modal__sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+.abr-modal__sub h3 {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.abr-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* เผื่อขอบให้กรอบ focus ของช่องแรก/สุดท้ายไม่โดนตัด */
+  padding: 2px;
+  margin: -2px;
+}
+
+.abr-modal__foot {
+  flex-shrink: 0;
+}
+
+/* ช่องกรอกในทุก modal = หน้าตาเดียวกับช่องใน "แก้ไขสถานที่ใกล้เคียง" (พื้นเบจเข้ม ไม่มีเส้นขอบ ตัวใหญ่ขึ้น) */
+.abr-modal .bedit-field__label {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.abr-modal .bedit-field input,
+.abr-modal .bedit-field textarea,
+.abr-nearby-row input {
+  width: 100%;
+  min-height: 48px;
+  background: var(--color-surface-alt);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.abr-modal .bedit-field textarea {
+  resize: vertical;
+}
+
+.abr-modal .bedit-field input:focus,
+.abr-modal .bedit-field textarea:focus,
+.abr-nearby-row input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-surface-alt);
+}
+
+.abr-modal .bedit-field [aria-invalid="true"],
+.abr-nearby-row input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+/* ภาพ 66 รายละเอียด: 3 คอลัมน์ในกล่อง 900px → 4 แถว + ที่อยู่ พอดีจอโดยไม่ต้องเลื่อน */
+.abr-form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+/* ภาพ 67 สิ่งอำนวยความสะดวก: grid 2 คอลัมน์แบบการ์ด (.bedit-amenities) — 24 รายการ = 12 แถว พอดีจอ */
+.abr-amenity-list {
+  padding: var(--space-2) 0;
+}
+
+/* ภาพ 68: ปุ่ม "เพิ่มข้อมูล" เล็กมุมขวา + แถวชื่อ/ระยะทาง + ถังขยะแดง */
+.abr-add-row {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+  padding: var(--space-1) var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.abr-add-row:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.abr-nearby-head,
+.abr-nearby-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.abr-nearby-head {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.abr-nearby-row {
+  margin-bottom: var(--space-3);
+}
+
+.abr-nearby-row__err {
+  grid-column: 1 / -1;
+}
+
+.abr-trash {
+  display: inline-flex;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: var(--space-1);
+  color: #e5383b;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .abr-read-grid,
+  .abr-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .abr-read-grid,
+  .abr-form-grid,
+  .abr-amenity-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staff-modal__box.abr-modal {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  .abr-nearby-head {
+    display: none;
+  }
+
+  .abr-nearby-row {
+    grid-template-columns: minmax(0, 1fr) 32px;
+  }
+
+  .abr-nearby-row input:nth-of-type(2) {
+    grid-column: 1;
+  }
+}

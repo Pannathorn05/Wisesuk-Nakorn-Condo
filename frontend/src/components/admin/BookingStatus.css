@@ -1,0 +1,31 @@
+/* badge สถานะใบจอง (ภาพ 60/61) ใช้ร่วมกันระหว่างแดชบอร์ด admin และหน้าจัดการการจอง — tone มาจาก utils/bookingFormat.js */
+.booking-status {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* สี badge ตามภาพ 60: รอตรวจสอบ = เหลือง, อนุมัติ = เขียว, ปฏิเสธ(ภาพ) = แดง → ใช้กับ "ยกเลิก" */
+.booking-status--warning {
+  color: #c27c0e;
+  background: #fff4dc;
+}
+
+.booking-status--success {
+  color: #1f8a5b;
+  background: #dcf5e8;
+}
+
+.booking-status--danger {
+  color: #c8323c;
+  background: #fde4e6;
+}
+
+.booking-status--neutral {
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+}

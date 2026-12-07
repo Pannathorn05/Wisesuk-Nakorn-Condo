@@ -1,0 +1,61 @@
+.logout-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(43, 35, 32, 0.35);
+  backdrop-filter: blur(3px);
+}
+
+.logout-modal {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.logout-modal h2 {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.logout-modal p {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.logout-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: var(--space-1);
+}
+
+.logout-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.logout-modal__actions .btn {
+  min-width: 110px;
+}
+
+/* ปุ่ม "ยกเลิก" พื้นครีมเทาตามภาพ 24 */
+.logout-modal__cancel {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}

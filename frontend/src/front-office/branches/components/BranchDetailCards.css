@@ -1,0 +1,116 @@
+.branch-detail-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.branch-detail-card {
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+.branch-detail-card h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  margin-bottom: var(--space-4);
+}
+
+.branch-detail-card h3 svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* เส้นคั่นใต้หัวข้อ เฉพาะการ์ด "รายละเอียดเพิ่มเติม" — การ์ดอื่น (สิ่งอำนวยความสะดวก/ติดต่อสาขานี้)
+   ไม่มีเส้นนี้ ตั้งใจ scope ด้วย --info โดยเฉพาะ ไม่ใช้ .branch-detail-card h3 เฉย ๆ */
+.branch-detail-card--info h3 {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.branch-detail-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.branch-detail-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-base);
+}
+
+.branch-detail-card__row svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.branch-detail-card__row dt {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.branch-detail-card__row dd {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.branch-detail-card__empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+}
+
+.branch-amenities-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+.branch-amenities-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  min-width: 0;
+}
+
+.branch-amenities-list__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.branch-amenities-list li span:last-child {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 420px) {
+  .branch-amenities-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .branch-detail-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

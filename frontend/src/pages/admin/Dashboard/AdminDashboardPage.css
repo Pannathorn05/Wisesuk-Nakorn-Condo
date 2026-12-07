@@ -1,0 +1,92 @@
+.admin-dashboard__heading {
+  margin-bottom: var(--space-5);
+}
+
+.admin-dashboard__heading h1 {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.admin-dashboard__heading p {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-dashboard__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+/* ภาพ 60: การ์ดตัวเลขวางบนพื้นครีมตรง ๆ เป็นการ์ดขาวมีเส้นขอบ (ต่างจากภาพ 52 ที่อยู่ในกรอบสาขา) */
+.admin-dashboard__tiles .stat-tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.admin-dashboard__bookings {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 320px;
+}
+
+.admin-dashboard__bookings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.admin-dashboard__bookings-head h2 {
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+
+.admin-dashboard__bookings-head a {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.admin-dashboard__bookings-head a:hover {
+  color: var(--color-primary);
+}
+
+.admin-dashboard__table-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+/* ตารางกว้างกว่าจอเมื่อจอแคบ — เลื่อนแนวนอนในกรอบตัวเอง แบบเดียวกับ StaffPage/Activity Log */
+.admin-dashboard__table-scroll {
+  overflow-x: auto;
+}
+
+.admin-bookings-table {
+  min-width: 720px;
+}
+
+/* ทุกช่องสั้น (รหัส/ชื่อ/วันที่/ราคา) — ห้ามตัดบรรทัดกลางค่าอย่าง "PT-/004" บนจอแคบ ให้เลื่อนตารางแทน */
+.admin-bookings-table th,
+.admin-bookings-table td {
+  white-space: nowrap;
+}
+
+/* ภาพ 60: เส้นคั่นใต้แถวสุดท้ายด้วย (staff-table เดิมเอาออก) */
+.admin-bookings-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 860px) {
+  .admin-dashboard__tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

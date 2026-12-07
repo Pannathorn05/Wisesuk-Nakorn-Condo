@@ -1,0 +1,140 @@
+/* 320px ให้ชื่อวันเต็ม ("อาทิตย์" ยาวสุด) พอดีคอลัมน์โดยไม่ล้น */
+.date-picker {
+  width: 320px;
+}
+
+.date-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.date-picker__header button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text);
+  display: flex;
+  padding: var(--space-1);
+}
+
+.date-picker__header button:disabled {
+  color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.date-picker__hint {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.date-picker__weekdays,
+.date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.date-picker__weekdays span {
+  text-align: center;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  padding: var(--space-1) 0;
+}
+
+/* .date-picker__cell ครอบปุ่มวันแต่ละวัน — ตัว cell เต็มช่อง grid (aspect-ratio ที่เคยอยู่บนปุ่ม
+   ย้ายมาไว้ตรงนี้แทน) ให้แถบสีของช่วงที่เลือก (is-in-range/is-range-start/is-range-end) เติมเต็ม
+   ช่องต่อกันเป็นแถบเดียวได้ ส่วนปุ่มวงกลมข้างในลอยอยู่ด้านบนอีกที (โหมดวันเดียวไม่มีคลาสช่วงพวกนี้เลย
+   เห็นแค่ปุ่มวงกลม is-selected ตามเดิม) */
+.date-picker__cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* แถบเชื่อมช่วงเป็น pseudo-element สูงเท่าปุ่มวงกลม (78% ของ cell แทนที่จะเต็ม cell แบบสี่เหลี่ยม)
+   ให้ขอบบน-ล่างของแถบเสมอกับขอบปุ่มพอดี ไม่ใช่บล็อกสี่เหลี่ยมเต็มช่องที่ดูมีมุมโผล่แปลก ๆ อยู่หลังปุ่ม
+   วงกลมเล็ก ๆ — ปุ่ม (.date-picker__day มี z-index สูงกว่า) ลอยทับแถบนี้อีกที */
+.date-picker__cell.is-in-range::before,
+.date-picker__cell.is-range-start::before,
+.date-picker__cell.is-range-end::before {
+  content: "";
+  position: absolute;
+  top: 11%;
+  bottom: 11%;
+  left: 0;
+  right: 0;
+  background: var(--color-surface-alt);
+  z-index: 0;
+}
+
+.date-picker__cell.is-range-start::before {
+  left: 50%;
+}
+
+.date-picker__cell.is-range-end::before {
+  right: 50%;
+}
+
+.date-picker__cell.is-range-start.is-range-end::before {
+  display: none;
+}
+
+.date-picker__day {
+  position: relative;
+  z-index: 1;
+  width: 78%;
+  height: 78%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.date-picker__day:hover {
+  background: var(--color-surface-alt);
+}
+
+.date-picker__day.is-outside {
+  color: var(--color-border);
+}
+
+/* วันในอดีต — จางและกดไม่ได้ (ไม่มี hover) */
+.date-picker__day.is-past,
+.date-picker__day.is-past:hover {
+  color: var(--color-border);
+  background: none;
+  cursor: not-allowed;
+}
+
+.date-picker__day.is-today {
+  font-weight: 700;
+}
+
+.date-picker__day.is-selected {
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.date-picker__clear {
+  width: 100%;
+  margin-top: var(--space-2);
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-2);
+}

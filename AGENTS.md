@@ -5,7 +5,8 @@
 สิทธิ์ 4 ระดับ: Guest / Member / Admin / Super Admin
 
 กฎเหล็ก:
-- Admin ผูกกับสาขาเดียวเสมอ เห็นและแก้ได้เฉพาะข้อมูลสาขาตัวเอง ห้ามข้ามสาขาเด็ดขาด (Super Admin เห็นทุกสาขา)
+- Admin ผูกได้ไม่เกิน 1 สาขา เห็นและแก้ได้เฉพาะข้อมูลสาขาตัวเอง ห้ามข้ามสาขาเด็ดขาด (Super Admin เห็นทุกสาขา) · Admin ที่ยังไม่ได้กำหนดสาขาใช้งานไม่ได้เลย
+- 1 สาขามี Admin ได้คนเดียว และทั้งระบบมี Super Admin ได้คนเดียว — บังคับด้วย unique index ที่ DB (ดู migration 0005)
 - ห้อง 1 ห้องมีการจองรายเดือนที่ยังไม่จบได้ทีละ 1 ใบเท่านั้น
 - จองรายวันคิดเงิน = ราคาห้อง × จำนวนคืน / จองรายเดือนเก็บแค่ค่าทำสัญญาตอนจอง (ค่าเช่าเก็บวันทำสัญญา)
 - อนุมัติจองรายเดือน → ห้องเป็น occupied / ยกเลิก → คืนเป็น available อัตโนมัติ เว้นห้องที่อยู่ maintenance
@@ -27,6 +28,9 @@
 - backend/internal/database/  pool, TxManager, Binder + migrations/*.sql
 - backend/internal/           auth, middleware, config, httpx, storage, validate
 - backend/README.md           สถาปัตยกรรม + ตาราง endpoint ทั้งหมด ← อ่านก่อนเริ่มงานทุกครั้ง
+- backend/docs/README.md      spec · plan · task ของระบบหลังบ้าน แยกตาม feature + กติกาของเอกสาร ← อ่านก่อนเริ่มงานทุกครั้ง
+- frontend/docs/README.md     spec · plan · task ของหน้าเว็บ แยกตาม feature (โครงเดียวกับ backend/docs)
+- docs/                       openapi.yaml (API contract) · ไฟล์อื่นเป็นต้นฉบับเดิม เก็บไว้อ้างอิง ไม่อัปเดตแล้ว
 
 ## Rules (must follow)
 1. Plan ก่อน code ห้ามเขียนโค้ดก่อนเสนอแผนสั้น ๆ ให้ human เห็น
@@ -46,5 +50,5 @@
 - Query DB:              cd backend && docker compose exec -T db psql -U wisetsuk -d wisetsuk -c "SELECT ..."
 - **ห้ามรันเอง**: `docker compose down -v` ลบข้อมูลทั้งหมด ต้องถามก่อน
 
-บัญชีทดสอบ: `super@wisetsuk.com` · `admin.1@wisetsuk.com` (ประชาอุทิศ 45) · `admin.2` (บางแค) · `admin.3` (เจริญกรุงเพลส) — รหัสผ่านอยู่ที่ `SEED_DEFAULT_PASSWORD` ใน `.env`
+บัญชีทดสอบ: `super@wisetsuk.com` · `adminpracha@wisetsuk.com` (ประชาอุทิศ 45) · `adminbangkae@wisetsuk.com` (บางแค) · `admincharoenkrung@wisetsuk.com` (เจริญกรุงเพลส) — รหัสผ่านอยู่ที่ `SEED_DEFAULT_PASSWORD` ใน `.env`
 

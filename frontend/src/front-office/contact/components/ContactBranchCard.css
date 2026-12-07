@@ -1,0 +1,57 @@
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.contact-card h3 {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.contact-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* .contact-card (flex column) แต่ละใบสูงเท่ากันอยู่แล้ว (grid stretch ของ .contact-page__grid)
+     แต่ที่อยู่แต่ละสาขายาวไม่เท่ากัน (บางสาขาที่อยู่ 1 บรรทัด บางสาขา 2 บรรทัด) ทำให้ข้อมูลติดต่อ
+     (กล่องนี้) สูงไม่เท่ากัน กล่องแผนที่ที่อยู่ถัดไปเลยเริ่มสูงต่ำไม่เท่ากันตามไปด้วย (การ์ดที่ที่อยู่
+     สั้นกว่า กล่องแผนที่ลอยขึ้นสูงกว่าใบอื่น) flex: 1 ให้กล่องนี้ยืดกินพื้นที่ว่างที่เหลือของการ์ด
+     แทน (ข้อมูลยังชิดบนเหมือนเดิม พื้นที่ว่างไปอยู่ใต้ข้อมูลแทน) ดันกล่องแผนที่ให้เริ่มที่ตำแหน่ง
+     เดียวกันทุกใบในแถว ไม่ว่าที่อยู่จะยาวกี่บรรทัด */
+  flex: 1;
+}
+
+.contact-card__info li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  min-width: 0;
+}
+
+.contact-card__info svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.contact-card__info span,
+.contact-card__info a {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.contact-card__info a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}

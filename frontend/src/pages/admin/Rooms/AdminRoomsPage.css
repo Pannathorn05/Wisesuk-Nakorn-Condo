@@ -1,0 +1,160 @@
+/* หน้าจัดการห้องพัก (ภาพ 62) — ตารางใช้ .staff-table เดิม */
+.arm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* dropdown "ทุกประเภท" กรอบขาวมีเส้นขอบตามภาพ */
+.arm-filter {
+  width: 200px;
+  max-width: 100%;
+  display: flex;
+}
+
+.arm-filter .filter-dropdown__trigger {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+.arm-add {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arm-add:hover {
+  border-color: var(--color-primary);
+}
+
+.arm-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 320px;
+  margin-bottom: var(--space-4);
+}
+
+.arm-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.arm-state-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.arm-notice {
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-4);
+}
+
+.arm-notice--success {
+  background: #dcf5e8;
+  color: #1f6f4a;
+}
+
+.arm-notice--warning {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.arm-notice--error {
+  background: rgba(179, 38, 30, 0.08);
+  color: #b3261e;
+}
+
+.arm-table__scroll {
+  overflow-x: auto;
+}
+
+.arm-table {
+  min-width: 760px;
+}
+
+.arm-table th,
+.arm-table td {
+  white-space: nowrap;
+}
+
+.arm-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* dropdown สถานะในแถว: กล่องเล็กขอบเทาตามภาพ 62 */
+.arm-status {
+  min-width: 120px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: 2px var(--space-2);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arm-status:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.arm-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.arm-edit {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arm-edit:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* ถังขยะสีแดงตามภาพ */
+.arm-delete {
+  display: inline-flex;
+  background: none;
+  border: none;
+  padding: 2px;
+  color: #e5383b;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .arm-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .arm-filter {
+    flex: 1;
+  }
+}

@@ -1,0 +1,165 @@
+/* ฟอร์มห้อง (ภาพ 63/64) — ใช้ .staff-field/.staff-modal__* เดิม เพิ่มเฉพาะส่วนที่ภาพนี้มีต่างออกไป */
+/* กล่องไม่เลื่อนเอง (overflow: hidden ให้มุมโค้งครบ 4 มุม เหมือน .abr-modal ของหน้ารายละเอียดสาขา)
+   หัวกับปุ่มอยู่กับที่ เลื่อนเฉพาะ .room-modal__body */
+.staff-modal__box.room-modal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+
+.room-modal__form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.room-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* เผื่อขอบให้กรอบ focus ของช่องแรก/สุดท้ายไม่โดนตัด */
+  padding: 2px;
+  margin: -2px;
+}
+
+.room-modal__form .staff-modal__actions {
+  flex-shrink: 0;
+}
+
+.room-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.room-form__full {
+  margin-bottom: var(--space-4);
+}
+
+.room-modal .staff-field input[type="number"],
+.room-modal .staff-field input[inputmode],
+.room-form__select,
+.room-form__textarea {
+  width: 100%;
+  background: var(--color-surface-alt);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.room-form__textarea {
+  resize: vertical;
+}
+
+.room-form__select:focus,
+.room-form__textarea:focus,
+.room-modal .staff-field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.room-form__warn {
+  color: #8a5a00;
+  font-size: var(--font-size-xs);
+}
+
+.room-form__preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.room-form__preview img {
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.room-form__preview small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* สิ่งอำนวยความสะดวก: checkbox 2 คอลัมน์ หน้าตาเดียวกับ modal ของหน้ารายละเอียดสาขา (.bedit-amenities) */
+.bedit-amenities.room-form__amenities {
+  padding: var(--space-2) 0;
+}
+
+.room-form__amenity-skeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-6);
+}
+
+.room-form__amenity-error {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.room-form__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* dropzone เส้นประตามภาพ */
+.room-form__dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.room-form__dropzone:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.room-form__dropzone strong {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.room-form__dropzone small {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+/* ปุ่ม "ยกเลิก" พื้นเทาตามภาพ */
+.room-form__cancel {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+@media (max-width: 560px) {
+  .staff-modal__box.room-modal {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  .room-form__grid,
+  .bedit-amenities.room-form__amenities,
+  .room-form__amenity-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

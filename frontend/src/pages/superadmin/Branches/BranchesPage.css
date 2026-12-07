@@ -1,0 +1,15 @@
+/* ใช้โครงตารางเดียวกับหน้าจัดการผู้ดูแล (StaffPage.css) — ภาพ 56 กับ 53 หน้าตาเดียวกัน */
+.branches-table th:last-child,
+.branches-table td:last-child {
+  width: 120px;
+}
+
+.branches-table__inactive {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
