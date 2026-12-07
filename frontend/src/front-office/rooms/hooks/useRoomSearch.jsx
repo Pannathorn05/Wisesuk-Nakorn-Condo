@@ -1,6 +1,9 @@
 import { useAsync } from "../../../hooks/useAsync";
 import { searchRooms } from "../../../api/roomApi";
 
+// 12 = 4 แถวเต็มของ grid 3 คอลัมน์ (และ 6 แถวพอดีตอน 2 คอลัมน์) ไม่มีแถวสุดท้ายแหว่ง
+export const ROOM_SEARCH_PAGE_SIZE = 12;
+
 // mapping วันที่ตรงกับ GET /rooms/search จริง (docs/openapi.yaml): stay_type = "daily" ส่งเป็นช่วง
 // check_in/check_out คู่กัน (backend รองรับทั้งคู่อยู่แล้ว), stay_type = "monthly" ส่ง move_in_date
 // วันเดียว, ไม่ระบุ stay_type ไม่ส่งวันที่เลย (ไม่รู้จะแปลเป็น field ไหน — DateFilterDropdown ปิดการ
@@ -10,6 +13,7 @@ function buildParams(filters, page) {
     branch_id: filters.branchId || undefined,
     stay_type: filters.stayType || undefined,
     page,
+    page_size: ROOM_SEARCH_PAGE_SIZE,
   };
 
   if (filters.stayType === "daily") {
