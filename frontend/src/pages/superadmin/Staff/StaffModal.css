@@ -58,6 +58,16 @@
   margin-bottom: var(--space-4);
 }
 
+/* เตือนผลของการเปลี่ยนสาขา (ปลด/แทนที่ผู้ดูแล) — โทนเดียวกับ .room-form__warn */
+.staff-modal__warn {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(138, 90, 0, 0.08);
+  color: #8a5a00;
+  font-size: var(--font-size-xs);
+}
+
 .staff-modal__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

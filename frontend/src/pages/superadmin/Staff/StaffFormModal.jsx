@@ -26,6 +26,11 @@ function initialForm(staff) {
 //   - superadmin = ทุกสาขาเสมอ → ซ่อนกล่องเลือกสาขา และ "ห้ามส่ง branch_id" ตามที่ spec กำหนด
 //   - admin = เลือกได้สาขาเดียว (backend รับ branch_id เป็น string เดี่ยว และหนึ่งสาขามีผู้ดูแลได้คนเดียว)
 //     ต่างจาก prototype ที่วาดเป็น checkbox หลายช่อง — adapt ตาม backend ตาม hard rule ข้อ 4
+//
+// เปลี่ยนผู้ดูแลสาขา (backend AC-53):
+//   - เลือกสาขาที่มีคนดูแลอยู่ได้ → ส่ง replace_current_admin: true ให้ backend ปลดคนเดิมออกใน transaction เดียว
+//   - แก้ไข admin เลือก "ไม่กำหนดสาขา" ได้ → ส่ง branch_id: null (ตอนเพิ่มใหม่ backend บังคับให้มีสาขา)
+//   ทั้งสองกรณีคนที่หลุดจากสาขาจะถูกออกจากระบบทันที จึงต้อง confirm ก่อนบันทึก
 export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved }) {
   const boxRef = useRef(null);
   const [form, setForm] = useState(() => initialForm(staff));
@@ -39,8 +44,13 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
 
   const isEdit = Boolean(staff);
   const isSuperadminTarget = staff?.role === "superadmin";
-  const freeBranches = branchOptions.filter((b) => !b.takenBy);
-  const noBranchAvailable = !isSuperadminTarget && freeBranches.length === 0 && !form.branch_id;
+  // ตอนเพิ่มใหม่ต้องมีสาขาเสมอ — "ไม่กำหนดสาขา" มีเฉพาะตอนแก้ไข admin
+  const canUnassign = isEdit && !isSuperadminTarget;
+  const selectedBranch = branchOptions.find((b) => b.id === form.branch_id);
+  // คนที่จะถูกปลดออกเพราะเราเลือกสาขาของเขา (null = สาขาว่าง หรือเป็นสาขาเดิมของคนที่กำลังแก้)
+  const replacing = selectedBranch?.takenBy || null;
+  const unassigning = canUnassign && !form.branch_id && Boolean(staff.branch_id);
+  const fullName = (u) => `${u.first_name} ${u.last_name}`;
 
   function updateField(key, value) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -59,7 +69,7 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
       if (!form.email.trim()) errors.email = "กรุณากรอกอีเมล";
       else if (!EMAIL_RE.test(form.email.trim())) errors.email = "รูปแบบอีเมลไม่ถูกต้อง";
     }
-    if (!isSuperadminTarget && !form.branch_id) errors.branch_id = "กรุณาเลือกสาขาที่รับผิดชอบ";
+    if (!isSuperadminTarget && !canUnassign && !form.branch_id) errors.branch_id = "กรุณาเลือกสาขาที่รับผิดชอบ";
     return errors;
   }
 
@@ -68,6 +78,22 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
     const errors = validate();
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
+
+    if (
+      replacing &&
+      !window.confirm(
+        `สาขา ${selectedBranch.name} มี ${fullName(replacing)} ดูแลอยู่\n` +
+          `เมื่อบันทึก ${fullName(replacing)} จะถูกปลดออกจากสาขาและออกจากระบบทันที ต้องการดำเนินการต่อหรือไม่?`
+      )
+    )
+      return;
+    if (
+      unassigning &&
+      !window.confirm(
+        `${fullName(staff)} จะไม่มีสาขาที่ดูแลและใช้งานระบบไม่ได้จนกว่าจะกำหนดสาขาใหม่ ต้องการดำเนินการต่อหรือไม่?`
+      )
+    )
+      return;
 
     setFormError("");
     setSubmitting(true);
@@ -79,7 +105,9 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
           phone: form.phone.trim(),
         };
         // ห้ามส่ง branch_id เมื่อเป้าหมายเป็น superadmin (spec กำหนดไว้ตรง ๆ)
-        if (!isSuperadminTarget) body.branch_id = form.branch_id;
+        // admin: null = ปลดออกจากสาขา (ไม่ส่งเลยก็ถูกปลดเหมือนกัน จึงต้องส่งเสมอ)
+        if (!isSuperadminTarget) body.branch_id = form.branch_id || null;
+        if (replacing) body.replace_current_admin = true;
         await updateStaff(staff.id, body);
       } else {
         await createStaff({
@@ -88,6 +116,7 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
           last_name: form.last_name.trim(),
           phone: form.phone.trim(),
           branch_id: form.branch_id,
+          ...(replacing ? { replace_current_admin: true } : {}),
         });
       }
       onSaved();
@@ -155,40 +184,51 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
               <span className="staff-field__label">สิทธิ์ดูแลสาขา</span>
               <div className="staff-branches">
                 {branchOptions.length === 0 && <p className="staff-modal__note">ยังไม่มีสาขาในระบบ</p>}
-                {branchOptions.map((b) => {
-                  const isCurrent = b.id === form.branch_id;
-                  const disabled = Boolean(b.takenBy) && !isCurrent;
-                  return (
-                    <label key={b.id} className={`staff-branches__item ${disabled ? "is-disabled" : ""}`}>
-                      <input
-                        type="radio"
-                        name="branch_id"
-                        value={b.id}
-                        checked={isCurrent}
-                        disabled={disabled}
-                        onChange={() => updateField("branch_id", b.id)}
-                      />
-                      <span>{b.name}</span>
-                      {disabled && (
-                        <small>
-                          — มีผู้ดูแลแล้ว ({b.takenBy.first_name} {b.takenBy.last_name})
-                        </small>
-                      )}
-                    </label>
-                  );
-                })}
+                {branchOptions.map((b) => (
+                  <label key={b.id} className="staff-branches__item">
+                    <input
+                      type="radio"
+                      name="branch_id"
+                      value={b.id}
+                      checked={b.id === form.branch_id}
+                      disabled={submitting}
+                      onChange={() => updateField("branch_id", b.id)}
+                    />
+                    <span>{b.name}</span>
+                    {b.takenBy && <small>— ดูแลโดย {fullName(b.takenBy)}</small>}
+                  </label>
+                ))}
+                {canUnassign && (
+                  <label className="staff-branches__item">
+                    <input
+                      type="radio"
+                      name="branch_id"
+                      value=""
+                      checked={!form.branch_id}
+                      disabled={submitting}
+                      onChange={() => updateField("branch_id", "")}
+                    />
+                    <span>ไม่กำหนดสาขา</span>
+                    <small>— ใช้งานระบบไม่ได้จนกว่าจะได้รับสาขา</small>
+                  </label>
+                )}
               </div>
               {/* prototype เขียนว่า "เลือกได้หลายสาขา" แต่ backend รับได้สาขาเดียวและหนึ่งสาขามีผู้ดูแล
                   ได้คนเดียว จึงต้องแก้ข้อความให้ตรงความจริง (ดู Gap ใน 08-superadmin-staff.md) */}
               <small className="staff-field__hint">
                 เลือกได้สาขาเดียว — หนึ่งสาขามีผู้ดูแลได้คนเดียว และ Admin จะเข้าถึงเฉพาะสาขาที่ได้รับสิทธิ์
               </small>
-              {fieldErrors.branch_id && <span className="staff-field__error">{fieldErrors.branch_id}</span>}
-              {noBranchAvailable && (
-                <span className="staff-field__error">
-                  ทุกสาขามีผู้ดูแลครบแล้ว ต้องย้ายหรือลบผู้ดูแลเดิมออกก่อนจึงจะเพิ่มคนใหม่ได้
-                </span>
+              {replacing && (
+                <p className="staff-modal__warn" role="status">
+                  {fullName(replacing)} จะถูกปลดออกจากสาขา {selectedBranch.name} และออกจากระบบทันทีเมื่อบันทึก
+                </p>
               )}
+              {unassigning && (
+                <p className="staff-modal__warn" role="status">
+                  ผู้ดูแลคนนี้จะออกจากระบบทันที และเข้าใช้งานไม่ได้จนกว่าจะกำหนดสาขาใหม่
+                </p>
+              )}
+              {fieldErrors.branch_id && <span className="staff-field__error">{fieldErrors.branch_id}</span>}
             </div>
           )}
 
@@ -196,7 +236,7 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={submitting}>
               ยกเลิก
             </button>
-            <button type="submit" className="btn btn-primary" disabled={submitting || noBranchAvailable}>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? "กำลังบันทึก..." : "บันทึก"}
             </button>
           </div>

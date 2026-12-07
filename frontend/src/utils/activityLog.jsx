@@ -36,6 +36,7 @@ const ACTION_LABELS = {
   "admin.create": "เพิ่มบัญชีผู้ดูแล",
   "admin.update": "แก้ไขบัญชีผู้ดูแล",
   "admin.delete": "ลบบัญชีผู้ดูแล",
+  "admin.unassign": "ปลดผู้ดูแลออกจากสาขา",
 };
 
 // ActorRole ใช้ enum เดียวกับ UserRole (member/admin/superadmin)

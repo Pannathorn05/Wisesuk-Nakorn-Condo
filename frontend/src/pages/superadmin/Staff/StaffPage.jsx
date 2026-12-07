@@ -17,6 +17,12 @@ export function StaffPage() {
   const currentUser = getCurrentUser();
 
   const branchName = (branchId) => branches.find((b) => b.id === branchId)?.name || "—";
+  // admin ที่ถูกปลดออกจากสาขา (AC-53) ไม่มี branch_id — แยกข้อความให้รู้ว่าต้องกำหนดสาขาใหม่
+  const branchCell = (u) => {
+    if (u.role === "superadmin") return "ทุกสาขา";
+    if (!u.branch_id) return <span className="staff-table__unassigned">ยังไม่ได้กำหนดสาขา</span>;
+    return branchName(u.branch_id);
+  };
 
   function handleSaved() {
     setFormTarget(null);
@@ -79,7 +85,7 @@ export function StaffPage() {
                     <td>
                       {isSuperadmin ? <span className="staff-badge">Superadmin</span> : "Admin"}
                     </td>
-                    <td>{isSuperadmin ? "ทุกสาขา" : branchName(u.branch_id)}</td>
+                    <td>{branchCell(u)}</td>
                     <td>
                       <div className="staff-table__actions">
                         <button type="button" className="staff-table__edit" onClick={() => setFormTarget({ staff: u })}>

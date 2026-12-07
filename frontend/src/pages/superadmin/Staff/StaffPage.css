@@ -115,3 +115,7 @@
 .staff-table__delete:hover {
   opacity: 0.75;
 }
+
+.staff-table__unassigned {
+  color: #8a5a00;
+}
