@@ -117,6 +117,23 @@
   font-size: var(--font-size-sm);
 }
 
+/* modal ดูสลิป: กล่องไม่เลื่อนทั้งก้อน (scrollbar จะตัดมุมโค้ง) — เลื่อนเฉพาะ .slip-modal__body */
+.staff-modal__box.slip-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.slip-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.slip-modal .staff-modal__actions {
+  flex-shrink: 0;
+}
+
 .slip-modal__image {
   display: flex;
   justify-content: center;

@@ -18,35 +18,38 @@ export function SlipModal({ booking, onClose }) {
 
   return (
     <div className="staff-modal__backdrop" role="dialog" aria-modal="true" aria-label={`สลิปของ ${booking.code}`}>
-      <div className="staff-modal__box" ref={boxRef}>
+      <div className="staff-modal__box slip-modal" ref={boxRef}>
         <button type="button" className="staff-modal__close" onClick={onClose} aria-label="ปิด">
           <IconClose width={20} height={20} />
         </button>
         <h2>สลิปการชำระเงิน {booking.code}</h2>
 
-        <div className="slip-modal__image">
-          {/* รูปเสีย/ถูกลบ: บอกเป็นข้อความ ไม่ใช้ ImageWithFallback (ไอคอนอาคารสื่อผิดความหมายสำหรับสลิป) */}
-          {broken || !payment.slip_url ? (
-            <p className="slip-modal__broken" role="img" aria-label="ไม่พบรูปสลิป">
-              เปิดรูปสลิปไม่ได้ ไฟล์อาจถูกลบหรือย้ายไปแล้ว
-            </p>
-          ) : (
-            <img src={payment.slip_url} alt={`สลิปโอนเงินของ ${booking.code}`} onError={() => setBroken(true)} />
-          )}
-        </div>
+        {/* เลื่อนเฉพาะส่วนนี้ — หัวกับปุ่มอยู่กับที่ และ scrollbar ไม่ตัดมุมโค้งของกล่อง (แบบเดียวกับ room-modal) */}
+        <div className="slip-modal__body">
+          <div className="slip-modal__image">
+            {/* รูปเสีย/ถูกลบ: บอกเป็นข้อความ ไม่ใช้ ImageWithFallback (ไอคอนอาคารสื่อผิดความหมายสำหรับสลิป) */}
+            {broken || !payment.slip_url ? (
+              <p className="slip-modal__broken" role="img" aria-label="ไม่พบรูปสลิป">
+                เปิดรูปสลิปไม่ได้ ไฟล์อาจถูกลบหรือย้ายไปแล้ว
+              </p>
+            ) : (
+              <img src={payment.slip_url} alt={`สลิปโอนเงินของ ${booking.code}`} onError={() => setBroken(true)} />
+            )}
+          </div>
 
-        <dl className="booking-modal__dl">
-          <dt>ยอดที่แจ้งโอน</dt>
-          <dd>{formatBookingAmount(payment.amount)}</dd>
-          <dt>ยอดของใบจอง</dt>
-          <dd>{formatBookingAmount(booking.total_amount)}</dd>
-          <dt>เวลาโอน</dt>
-          <dd>{formatBookingDateTime(payment.transferred_at)}</dd>
-          <dt>สถานะการชำระ</dt>
-          <dd>{getPaymentStatusLabel(payment.status)}</dd>
-          <dt>หมายเหตุ</dt>
-          <dd>{payment.note || "-"}</dd>
-        </dl>
+          <dl className="booking-modal__dl">
+            <dt>ยอดที่แจ้งโอน</dt>
+            <dd>{formatBookingAmount(payment.amount)}</dd>
+            <dt>ยอดของใบจอง</dt>
+            <dd>{formatBookingAmount(booking.total_amount)}</dd>
+            <dt>เวลาโอน</dt>
+            <dd>{formatBookingDateTime(payment.transferred_at)}</dd>
+            <dt>สถานะการชำระ</dt>
+            <dd>{getPaymentStatusLabel(payment.status)}</dd>
+            <dt>หมายเหตุ</dt>
+            <dd>{payment.note || "-"}</dd>
+          </dl>
+        </div>
 
         <div className="staff-modal__actions">
           {payment.slip_url && !broken && (
