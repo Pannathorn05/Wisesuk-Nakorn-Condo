@@ -78,17 +78,15 @@ export function RegisterPage() {
       }
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <AuthSelect
-          label="คำนำหน้าชื่อ"
-          icon={<IconUser width={18} height={18} />}
-          placeholder="เลือกคำนำหน้าชื่อ"
-          options={NAME_PREFIX_OPTIONS}
-          value={form.name_prefix}
-          onChange={(e) => updateField("name_prefix", e.target.value)}
-          error={fieldErrors.name_prefix}
-        />
-
-        <div className="auth-form__row">
+        <div className="auth-form__row auth-form__row--name">
+          <AuthSelect
+            label="คำนำหน้าชื่อ"
+            placeholder="เลือก"
+            options={NAME_PREFIX_OPTIONS}
+            value={form.name_prefix}
+            onChange={(e) => updateField("name_prefix", e.target.value)}
+            error={fieldErrors.name_prefix}
+          />
           <AuthInput
             label="ชื่อ"
             icon={<IconUser width={18} height={18} />}
