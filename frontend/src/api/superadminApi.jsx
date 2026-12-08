@@ -12,7 +12,7 @@ export function listAllBranches(signal) {
 }
 
 // POST /api/v1/superadmin/staff -> 201 User
-// body: CreateStaffRequest {email, first_name, last_name, phone, branch_id} — ทั้ง 5 ช่อง required
+// body: CreateStaffRequest {email, name_prefix, first_name, last_name, phone, branch_id} — name_prefix บังคับ (migration 0012)
 // + replace_current_admin (optional) = ยืนยันปลดผู้ดูแลที่ดูแลสาขานี้อยู่ออก ไม่ส่งแล้วสาขามีคนดูแล → 422
 // ไม่มีรหัสผ่าน: backend ตั้งรหัสตั้งต้นจาก env ให้เอง + must_change_password = true
 export function createStaff(body) {

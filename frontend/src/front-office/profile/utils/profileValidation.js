@@ -1,4 +1,5 @@
 import { isValidPhone, PHONE_ERROR } from "../../../utils/phone";
+import { namePrefixField } from "../../../utils/namePrefix";
 
 // กฎ validate ของหน้าข้อมูลส่วนตัว mirror backend (docs/openapi.yaml UpdateProfileRequest / ChangePasswordRequest
 // + backend/internal/validate) — เช็คก่อนยิงเพื่อลด round-trip · backend ยังเป็นคนตัดสินสุดท้าย (422 fields ต้องแสดงได้เสมอ)
@@ -17,8 +18,14 @@ function utf8Length(str) {
   return n;
 }
 
-export function normalizeProfile({ first_name = "", last_name = "", phone = "" }) {
-  return { first_name: first_name.trim(), last_name: last_name.trim(), phone: phone.trim() };
+// name_prefix: '' = ยังไม่เลือก (บัญชีเดิม / Google / Facebook) → ไม่ส่ง backend จะคงค่าเดิม (ส่ง '' ไปจะได้ 422)
+export function normalizeProfile({ name_prefix = "", first_name = "", last_name = "", phone = "" }) {
+  return {
+    ...namePrefixField(name_prefix),
+    first_name: first_name.trim(),
+    last_name: last_name.trim(),
+    phone: phone.trim(),
+  };
 }
 
 export function validateProfile(values) {
@@ -36,12 +43,18 @@ export function validateProfile(values) {
 // มีค่าที่เปลี่ยนจากของเดิมจริงไหม (เทียบหลัง trim) — ไม่เปลี่ยนก็ไม่ต้องยิง PUT
 export function isProfileChanged(user, values) {
   const a = normalizeProfile({
+    name_prefix: user?.name_prefix || "",
     first_name: user?.first_name || "",
     last_name: user?.last_name || "",
     phone: user?.phone || "",
   });
   const b = normalizeProfile(values);
-  return a.first_name !== b.first_name || a.last_name !== b.last_name || a.phone !== b.phone;
+  return (
+    (a.name_prefix || "") !== (b.name_prefix || "") ||
+    a.first_name !== b.first_name ||
+    a.last_name !== b.last_name ||
+    a.phone !== b.phone
+  );
 }
 
 // ไม่บังคับ current_password ฝั่ง client: บัญชี OAuth ที่ยังไม่มีรหัสผ่านไม่ต้องกรอก และ User ไม่มี field บอก (Gap 3)

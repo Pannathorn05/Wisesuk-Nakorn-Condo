@@ -91,7 +91,8 @@
 .staff-field input[type="text"],
 .staff-field input[type="email"],
 .staff-field input[type="tel"],
-.staff-field input:not([type]) {
+.staff-field input:not([type]),
+.staff-field select {
   width: 100%;
   background: var(--color-surface-alt);
   border: 1px solid transparent;
@@ -102,7 +103,8 @@
   color: var(--color-text);
 }
 
-.staff-field input:focus {
+.staff-field input:focus,
+.staff-field select:focus {
   outline: none;
   border-color: var(--color-primary);
 }

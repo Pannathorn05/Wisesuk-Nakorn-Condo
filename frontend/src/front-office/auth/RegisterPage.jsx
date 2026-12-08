@@ -5,11 +5,14 @@ import { setTokens, isLoggedIn } from "../../utils/authStorage";
 import { validateRegister } from "../../utils/authValidation";
 import { AuthCard } from "../../components/auth/AuthCard";
 import { AuthInput } from "../../components/auth/AuthInput";
+import { AuthSelect } from "../../components/auth/AuthSelect";
+import { NAME_PREFIX_OPTIONS } from "../../utils/namePrefix";
 import { IconUser, IconPhone, IconMail, IconLockClosed } from "../../components/icons/index";
 import "../../components/auth/AuthForm.css";
 import { sanitizePhone, PHONE_INPUT_PROPS } from "../../utils/phone";
 
 const INITIAL_FORM = {
+  name_prefix: "",
   first_name: "",
   last_name: "",
   phone: "",
@@ -43,9 +46,10 @@ export function RegisterPage() {
     setFormError("");
     setSubmitting(true);
     try {
-      // ห้ามส่ง field อื่นนอกจาก 5 ตัวนี้เด็ดขาด (RegisterRequest additionalProperties: false —
+      // ห้ามส่ง field อื่นนอกจาก 6 ตัวนี้เด็ดขาด (RegisterRequest additionalProperties: false —
       // ส่ง confirm_password หรือ role แถมไปจะได้ 422 ทันที)
       const res = await register({
+        name_prefix: form.name_prefix,
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
         phone: form.phone.trim(),
@@ -74,6 +78,16 @@ export function RegisterPage() {
       }
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <AuthSelect
+          label="คำนำหน้าชื่อ"
+          icon={<IconUser width={18} height={18} />}
+          placeholder="เลือกคำนำหน้าชื่อ"
+          options={NAME_PREFIX_OPTIONS}
+          value={form.name_prefix}
+          onChange={(e) => updateField("name_prefix", e.target.value)}
+          error={fieldErrors.name_prefix}
+        />
+
         <div className="auth-form__row">
           <AuthInput
             label="ชื่อ"
