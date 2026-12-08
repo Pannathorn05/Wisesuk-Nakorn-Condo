@@ -2,6 +2,10 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/01-user/004-staff-management/CHANGELOG.md)
 
+## 2026-12-08 — FE-99 คำนำหน้าชื่อในฟอร์มผู้ดูแล
+- `StaffFormModal` มี dropdown คำนำหน้าชื่อบนสุด · เพิ่ม = บังคับ (ระบบหลังบ้านตอบ 422 ถ้าไม่ส่ง) · แก้ = ส่งเฉพาะเมื่อเลือก · ใช้ `utils/namePrefix.js` จาก FE-98
+- ตรวจ: test 101/101 · `CI=true` build ผ่าน · ยังไม่ได้ลองเพิ่มผู้ดูแลจริงในเบราว์เซอร์
+
 ## 2026-10-16 — ย้ายเอกสารมา frontend/docs
 - spec AC-39 และ FE-35–FE-39 ย้ายมาจาก `docs/SPEC.md` และ `docs/Task-FE/08-superadmin-staff.md`
 

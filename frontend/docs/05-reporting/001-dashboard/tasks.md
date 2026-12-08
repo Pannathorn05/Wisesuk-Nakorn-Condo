@@ -20,9 +20,13 @@ admin (prototype หน้า 46 ภาพ 60)
 - FE-55 · Implement · ลิงก์ "ดูทั้งหมด" + placeholder เมนูที่เหลือ · AC-49 · FE-52 · ✅ เสร็จ 2026-10-14
 - FE-56 · Implement · Responsive + Visual QA · AC-49 · FE-52–FE-55 · ✅ เสร็จ 2026-10-14
 
+superadmin เพิ่มเติม
+- FE-101 · Implement · กิจกรรมล่าสุดแสดงชื่อผู้ทำ (`actor_name`) + บรรทัดรองบอกว่าแก้อะไร (`detail.changes`) · AC-38 · FE-32 · ✅ เสร็จ 2026-12-08 · [CHANGELOG](CHANGELOG.md)
+
 FE-28 (guard) อยู่ที่ 01-user/002-authentication · AC-49 มีเจ้าของที่ [04-booking/003-review-and-cancel](../../04-booking/003-review-and-cancel/spec.md)
 
 ## ตรวจความครบถ้วนกับ spec (ตรวจโค้ด 2026-10-16)
+- AC-38 ข้อชื่อผู้ทำและรายละเอียดที่แก้ → FE-101 (2026-12-08)
 - AC-38 ทุกข้อ → FE-30–FE-34
 - AC-38 ข้อการกระทำ 29 อย่างเป็นภาษาไทย → แก้ใน `utils/activityLog.jsx` เมื่อ 2026-10-01 · spec แก้ตามโค้ด 2026-10-16
 - AC-49 ข้อแดชบอร์ด → FE-52–FE-56

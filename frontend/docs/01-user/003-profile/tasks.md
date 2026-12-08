@@ -2,7 +2,25 @@
 
 กติกาทุก task และคำสั่งใน DoD ดู [README ของ frontend/docs](../../README.md#กติกาทุก-task-หน้าเว็บ) · task ระบบหลังบ้านของ feature นี้ (T-11–T-13) อยู่ที่ [backend/docs](../../../../backend/docs/01-user/003-profile/tasks.md)
 
-ยังไม่มี task · AC-48 [ยังไม่ implement] ยังไม่แตก task (ดู [backlog](backlog.md))
+## รายการ
+รูปแบบ: เลข · ประเภท · ชื่อ · AC · ขึ้นกับ · สถานะ · รายละเอียด
+อ้างอิงหน้าจอ: prototype หน้า 18–19 ภาพ 25–26
+
+- FE-81 · Implement · API + hook + route `/profile` · AC-48 · FE-21, FE-26 · ✅ เสร็จ 2026-12-08 · [FRONTEND](tasks/FRONTEND.md)
+- FE-82 · Implement · การ์ดโปรไฟล์ซ้าย (ใช้ซ้ำ) · AC-48 · FE-81 · ✅ เสร็จ 2026-12-08 · [FRONTEND](tasks/FRONTEND.md)
+- FE-83 · Implement · แท็บข้อมูลส่วนตัว · AC-48 · FE-81, FE-82 · ✅ เสร็จ 2026-12-08 · [FRONTEND](tasks/FRONTEND.md)
+- FE-84 · Implement · แท็บเปลี่ยนรหัสผ่าน · AC-48 · FE-81 · ✅ เสร็จ 2026-12-08 · [FRONTEND](tasks/FRONTEND.md)
+- FE-85 · Implement · Responsive + Visual QA + เอกสาร · AC-48 · FE-81–FE-84 · ⚠ โค้ดเสร็จ 2026-12-08 ยังไม่ได้ตรวจในเบราว์เซอร์ · [FRONTEND](tasks/FRONTEND.md)
+- FE-100 · Implement · ช่องคำนำหน้าชื่อในแท็บข้อมูลส่วนตัว (ไม่บังคับ ส่งเมื่อเลือก) อยู่หน้าสุดแถวเดียวกับชื่อ-นามสกุล · AC-48 · FE-83, FE-98 · ✅ เสร็จ 2026-12-08 · [CHANGELOG](CHANGELOG.md)
+- FE-102 · Implement · ชื่อในการ์ดโปรไฟล์อยู่บรรทัดเดียว ย่อขนาดอัตโนมัติ · AC-48 · FE-82 · ✅ เสร็จ 2026-12-08 · [CHANGELOG](CHANGELOG.md)
+
+FE-98 (คำนำหน้าชื่อหน้าสมัครสมาชิก + ของกลาง) อยู่ที่ [002-authentication](../002-authentication/tasks.md)
+
+## ยังไม่มี task
+- บังคับผู้ดูแลเปลี่ยนรหัสตั้งต้น (AC-48 / AC-37) — ดู [backlog](backlog.md)
+- ปุ่มเปลี่ยนรูปโปรไฟล์ — รอระบบหลังบ้าน (ดู [backlog](backlog.md))
 
 ## ตรวจความครบถ้วนกับ spec
-- AC-48 ทั้งข้อ → ยังไม่มี task
+- AC-48 ข้อหน้าโปรไฟล์ แท็บข้อมูล แท็บรหัสผ่าน → FE-81–FE-85
+- AC-48 ข้อคำนำหน้าชื่อ → FE-100 · ข้อชื่อบรรทัดเดียว → FE-102
+- AC-48 [ยังไม่ implement] รูปโปรไฟล์ · บังคับเปลี่ยนรหัส → ยังไม่มี task

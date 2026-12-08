@@ -2,6 +2,13 @@
 
 ใหม่สุดอยู่บน · คัดจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") ตรงตัว · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/05-reporting/001-dashboard/CHANGELOG.md)
 
+## 2026-12-08 — FE-101 กิจกรรมล่าสุดบอกว่าใครทำอะไร
+- ผู้ใช้ขอ: เดิมแสดงแค่ "สมาชิก ออกจากระบบ" ไม่รู้ว่าใคร และ "แก้ไขข้อมูลส่วนตัว" ไม่รู้ว่าแก้อะไร
+- `formatActivityText` ใน `utils/activityLog.jsx` ใส่ `actor_name` ต่อจากบทบาท (ระบบหลังบ้านส่งมาอยู่แล้ว)
+- `SuperAdminDashboardPage` เพิ่มบรรทัดรอง `getActionChanges` (ตัวเดียวกับหน้า Activity Log) · CSS `.activity-box__changes`
+- `CHANGE_FIELDS` เพิ่ม `name_prefix` แสดงเป็นภาษาไทย → หน้า Activity Log ได้ด้วย
+- ตรวจ: test 103/103 (เพิ่ม 2 ข้อใน `activityLog.test.js`) · `CI=true` build ผ่าน · ยังไม่ได้ดูในเบราว์เซอร์
+
 ## 2026-10-16 — ย้ายเอกสารมา frontend/docs
 - spec AC-38 และ FE-30–FE-34, FE-52–FE-56 ย้ายมาจาก `docs/SPEC.md`, `docs/Task-FE/07-superadmin-dashboard.md`, `11-admin-dashboard.md`
 

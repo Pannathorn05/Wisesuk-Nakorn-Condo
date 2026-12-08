@@ -2,6 +2,9 @@
 
 ใหม่สุดอยู่บน · คัดจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") ตรงตัว · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/05-reporting/002-activity-log/CHANGELOG.md)
 
+## 2026-12-08 — คำนำหน้าชื่อในรายละเอียดที่แก้
+- `CHANGE_FIELDS` ใน `utils/activityLog.jsx` เพิ่ม `name_prefix` (แสดง นาย / นาง / นางสาว / ไม่ระบุ) · ทำพร้อม FE-101 ที่ [001-dashboard](../001-dashboard/CHANGELOG.md)
+
 ## 2026-10-16 — ย้ายเอกสารมา frontend/docs
 - spec AC-41 และ FE-47–FE-51 ย้ายมาจาก `docs/SPEC.md` และ `docs/Task-FE/10-superadmin-activity-logs.md`
 
