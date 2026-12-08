@@ -23,11 +23,11 @@ import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Bran
 import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
 import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
 import { ProfilePage } from "../front-office/profile/ProfilePage";
-import { ComingSoonPage } from "../front-office/shared/components/ComingSoonPage";
+import { MyBookingsPage } from "../front-office/bookings/MyBookingsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
 // เส้นทางฝั่ง Guest ตาม docs/c.md ข้อ 9 + โซนผู้ดูแล (docs/task/frontend/06-admin-login.md)
-// หน้าที่ยังไม่ implement ใช้ ComingSoonPage กันพัง (แตก task ทีละหน้าใน docs/task/frontend/) — โซน admin ไม่มี placeholder เหลือแล้ว
+// แตก task ทีละหน้าใน docs/Task-FE/ — ตอนนี้ไม่มี route ไหนเป็น placeholder แล้ว (ComingSoonPage ยังใช้ใน RoomDetailPage)
 export function AppRoutes() {
   return (
     <Routes>
@@ -43,9 +43,9 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — เฉพาะสมาชิก · ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login
-            /profile ทำจริงแล้ว (16-member-profile.md) · /bookings ยังเป็น placeholder */}
+            /profile (16-member-profile.md) และ /bookings (17-member-bookings.md) ทำจริงแล้ว */}
         <Route element={<RequireRole roles={["member"]} redirectTo="/login" />}>
-          <Route path="/bookings" element={<ComingSoonPage title="ประวัติการจอง" />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

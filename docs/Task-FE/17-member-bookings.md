@@ -6,6 +6,11 @@
 |---|---|---|
 | 27 | 19 (ล่าง) | หน้า "ประวัติการจองห้องพัก": การ์ดโปรไฟล์ซ้าย (ตัวเดียวกับหน้าข้อมูลส่วนตัว) + รายการการ์ดใบจองด้านขวา |
 
+> ✅ **implement แล้ว 2026-12-08**: Gap ทุกข้อใช้ค่าที่แนะนำ · โค้ดอยู่ที่ `frontend/src/front-office/bookings/` + การ์ดกลาง `frontend/src/components/booking/BookingCard.jsx`
+> การ์ดโปรไฟล์ซ้าย + layout ย้ายไป `front-office/shared/` (`AccountLayout`, `ProfileSummaryCard`, `useProfile`) ใช้ร่วมกับ `/profile`
+> ตรวจแล้ว: `npm test` 74/74 (มี component test ของหน้านี้ 4 ข้อ: success รวมปฏิเสธ+อาคาร/ชั้น, empty, error+ลองใหม่, `?page=abc`), `npm run build` ไม่มี warning, `eslint` สะอาด, curl กับ backend จริง (shape ของ `GET /bookings`, `GET /bookings/{id}` 404, `GET /rooms/{id}`, `page=0` → 400)
+> **ยังไม่ได้**: ตรวจในเบราว์เซอร์จริง (visual / responsive) และเทส success กับใบจองจริง (Gap 11 — DB ยังไม่มีใบจองเลย ไม่ได้สร้างข้อมูลทดสอบ)
+
 **Frontend only:** ใช้ endpoint ที่ backend มีอยู่แล้วเท่านั้น ไม่สร้าง/แก้อะไรใน `backend/`
 หน้านี้**อ่านอย่างเดียว** ตาม prototype (ไม่มีปุ่มยกเลิก / แจ้งชำระในภาพ — ดู Gap 8)
 

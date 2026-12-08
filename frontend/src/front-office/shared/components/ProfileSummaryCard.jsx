@@ -4,7 +4,7 @@ import { IconCalendar, IconCheck } from "../../../components/icons/index";
 import { displayName } from "../../layout/UserMenu";
 import { avatarInitial, formatBookingCount, formatMemberSince } from "../utils/profileFormat";
 
-// การ์ดโปรไฟล์ซ้าย (ภาพ 25–27, FE-82) — แยก component ไว้ใช้ซ้ำในหน้าประวัติการจอง
+// การ์ดโปรไฟล์ซ้าย (ภาพ 25–27, FE-82) — ใช้ร่วมกันระหว่างหน้าข้อมูลส่วนตัวและหน้าประวัติการจอง
 // ไม่มีปุ่มกล้อง: สมาชิกยังไม่มี endpoint อัปโหลดรูป (Gap 2) · มี avatar_url (เช่นบัญชี OAuth) ก็แสดงรูป ไม่มี/โหลดไม่ได้ใช้ตัวอักษรแรก
 export function ProfileSummaryCard({ user, bookingCount, bookingCountLoading }) {
   const [imgFailed, setImgFailed] = useState(false);

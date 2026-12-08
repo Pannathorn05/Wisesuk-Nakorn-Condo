@@ -1,0 +1,143 @@
+/* layout หน้าบัญชีสมาชิก (ภาพ 25–27): หัวข้อ + การ์ดโปรไฟล์ซ้าย + เนื้อหาขวา
+   ใช้ร่วมกันระหว่าง /profile และ /bookings */
+.account-page__heading {
+  margin-bottom: var(--space-6);
+}
+
+.account-page__heading h1 {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+}
+
+.account-page__heading p {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+.account-page__grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.account-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* ===== การ์ดซ้าย ===== */
+.profile-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+  min-width: 0;
+}
+
+.profile-card__avatar {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.profile-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-card__name {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.profile-card__email {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.profile-card__stats {
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.profile-card__stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+.profile-card__stat dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.profile-card__stat dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.profile-card__stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.profile-card__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* จอแคบ: การ์ดซ้ายขึ้นไปอยู่บนเนื้อหา */
+@media (max-width: 900px) {
+  .account-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .account-page__heading h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .account-page__heading p {
+    font-size: var(--font-size-sm);
+  }
+}

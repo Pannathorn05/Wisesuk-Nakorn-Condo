@@ -1,5 +1,5 @@
 import { validateProfile, isProfileChanged, validatePasswordChange } from "./profileValidation";
-import { formatMemberSince, avatarInitial, formatBookingCount } from "./profileFormat";
+import { formatMemberSince, avatarInitial, formatBookingCount } from "../../shared/utils/profileFormat";
 
 describe("validateProfile", () => {
   test("ผ่านเมื่อครบและเบอร์ถูกรูป", () => {

@@ -1,0 +1,30 @@
+/* หน้าประวัติการจองห้องพัก (prototype ภาพ 27) — หัวข้อ/การ์ดซ้ายอยู่ใน shared/components/AccountLayout.css
+   การ์ดใบจองใช้ components/booking/BookingCard (ตัวเดียวกับ modal ของ admin) แต่พื้นขาวบนหน้าครีมตามภาพ */
+.my-bookings__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mbk-card.my-bookings__card {
+  background: var(--color-surface);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4) var(--space-5);
+}
+
+.my-bookings__card .mbk-card__note p + p {
+  margin-top: 2px;
+}
+
+.my-bookings__reason {
+  color: #c8323c;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .mbk-card.my-bookings__card {
+    padding: var(--space-4);
+  }
+}

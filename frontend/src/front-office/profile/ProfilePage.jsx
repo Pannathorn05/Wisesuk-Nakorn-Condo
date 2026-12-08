@@ -2,8 +2,8 @@ import { useSearchParams } from "react-router-dom";
 import { ErrorState } from "../../components/common/ErrorState";
 import { Skeleton } from "../../components/common/Skeleton";
 import { apiErrorText } from "../shared/utils/apiErrorText";
-import { useProfile, useMyBookingCount } from "./hooks/useProfile";
-import { ProfileSummaryCard, ProfileSummaryCardSkeleton } from "./components/ProfileSummaryCard";
+import { useProfile, useMyBookingCount } from "../shared/hooks/useProfile";
+import { AccountLayout } from "../shared/components/AccountLayout";
 import { ProfileInfoForm } from "./components/ProfileInfoForm";
 import { ChangePasswordForm } from "./components/ChangePasswordForm";
 import "./ProfilePage.css";
@@ -25,56 +25,53 @@ export function ProfilePage() {
     setParams(key === "info" ? {} : { tab: key }, { replace: true });
   }
 
-  return (
-    <section className="section profile-page">
-      <div className="container">
-        <header className="profile-page__heading">
-          <h1>ข้อมูลส่วนตัว</h1>
-          <p>จัดการข้อมูลส่วนตัว และความปลอดภัยของบัญชี</p>
-        </header>
-
-        {error && !loading ? (
-          <ErrorState message={apiErrorText(error, {}, "โหลดข้อมูลส่วนตัวไม่สำเร็จ")} onRetry={refetch} />
-        ) : (
-          <div className="profile-page__grid">
-            {loading || !user ? (
-              <ProfileSummaryCardSkeleton />
-            ) : (
-              <ProfileSummaryCard user={user} bookingCount={count} bookingCountLoading={countLoading} />
-            )}
-
-            <div className="profile-page__main">
-              <div className="profile-tabs" role="tablist" aria-label="หมวดข้อมูลส่วนตัว">
-                {TABS.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === t.key}
-                    className={`profile-tabs__btn ${tab === t.key ? "is-active" : ""}`}
-                    onClick={() => selectTab(t.key)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              {loading || !user ? (
-                <div className="profile-panel" aria-busy="true">
-                  <Skeleton height="3rem" />
-                  <Skeleton height="3rem" style={{ marginTop: 20 }} />
-                  <Skeleton height="3rem" style={{ marginTop: 20 }} />
-                  <Skeleton width="40%" height="2.6rem" style={{ marginTop: 28 }} />
-                </div>
-              ) : tab === "password" ? (
-                <ChangePasswordForm />
-              ) : (
-                <ProfileInfoForm key={user.id} user={user} onSaved={setUser} />
-              )}
-            </div>
-          </div>
-        )}
+  let panel;
+  if (loading && !user) {
+    panel = (
+      <div className="profile-panel" aria-busy="true">
+        <Skeleton height="3rem" />
+        <Skeleton height="3rem" style={{ marginTop: 20 }} />
+        <Skeleton height="3rem" style={{ marginTop: 20 }} />
+        <Skeleton width="40%" height="2.6rem" style={{ marginTop: 28 }} />
       </div>
-    </section>
+    );
+  } else if (error && !user) {
+    panel = (
+      <div className="profile-panel">
+        <ErrorState message={apiErrorText(error, {}, "โหลดข้อมูลส่วนตัวไม่สำเร็จ")} onRetry={refetch} />
+      </div>
+    );
+  } else if (tab === "password") {
+    panel = <ChangePasswordForm />;
+  } else {
+    panel = <ProfileInfoForm key={user.id} user={user} onSaved={setUser} />;
+  }
+
+  return (
+    <AccountLayout
+      title="ข้อมูลส่วนตัว"
+      subtitle="จัดการข้อมูลส่วนตัว และความปลอดภัยของบัญชี"
+      user={user}
+      userLoading={loading}
+      userError={error}
+      bookingCount={count}
+      bookingCountLoading={countLoading}
+    >
+      <div className="profile-tabs" role="tablist" aria-label="หมวดข้อมูลส่วนตัว">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            className={`profile-tabs__btn ${tab === t.key ? "is-active" : ""}`}
+            onClick={() => selectTab(t.key)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {panel}
+    </AccountLayout>
   );
 }
