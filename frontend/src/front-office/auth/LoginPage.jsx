@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { login, discardLoginResult } from "../../api/authApi";
 import { setTokens, isLoggedIn, isSessionExpired, clearSessionExpired } from "../../utils/authStorage";
 import { validateLogin } from "../../utils/authValidation";
@@ -12,6 +12,8 @@ import "../../components/auth/AuthForm.css";
 // หน้าเข้าสู่ระบบ (docs/task/frontend/05-login-register.md, FE-22) — ต่อ POST /auth/login จริง
 export function LoginPage() {
   const navigate = useNavigate();
+  // ข้อความที่หน้าอื่นส่งมา เช่นหลังเปลี่ยนรหัสผ่านสำเร็จ (docs/task/frontend/16-member-profile.md Gap 5)
+  const notice = useLocation().state?.notice || "";
   const [form, setForm] = useState({ email: "", password: "", remember: false });
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -64,7 +66,8 @@ export function LoginPage() {
     <AuthCard
       title="เข้าสู่ระบบ"
       subtitle="เข้าสู่ระบบเพื่อจองห้องพักออนไลน์"
-      error={formError || (sessionExpired ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "")}
+      error={formError || (sessionExpired && !notice ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "")}
+      notice={notice}
       footer={
         <>
           ยังไม่มีบัญชี? <Link to="/register">สมัครสมาชิก</Link>

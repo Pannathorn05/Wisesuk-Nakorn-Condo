@@ -11,3 +11,23 @@ export function getMyNotifications(signal) {
 export function markAllNotificationsRead() {
   return apiClient.post("/me/notifications/read", {});
 }
+
+// GET /api/v1/me -> { data: User } (docs/task/frontend/16-member-profile.md, FE-81)
+export function getMe(signal) {
+  return apiClient.get("/me", { signal });
+}
+
+// PUT /api/v1/me -> { data: User } · first_name/last_name/phone บังคับทุกครั้ง
+// UpdateProfileRequest เป็น additionalProperties: false → ส่งได้เฉพาะ field ใน schema (ส่งเกิน = 400)
+// ไม่ส่ง avatar_url = คงค่าเดิม (สมาชิกยังไม่มี endpoint อัปโหลดรูป — Gap 2)
+export function updateMe({ first_name, last_name, phone }) {
+  return apiClient.put("/me", { first_name, last_name, phone });
+}
+
+// POST /api/v1/me/password -> { data: { message } } · สำเร็จแล้ว backend เพิกถอน refresh token ทุกใบ
+// current_password ส่งเฉพาะตอนกรอก — บัญชี OAuth ที่ยังไม่มีรหัสผ่านไม่ต้องส่ง (backend ตัดสินเอง — Gap 3)
+export function changePassword({ current_password, new_password, confirm_password }) {
+  const body = { new_password, confirm_password };
+  if (current_password) body.current_password = current_password;
+  return apiClient.post("/me/password", body);
+}

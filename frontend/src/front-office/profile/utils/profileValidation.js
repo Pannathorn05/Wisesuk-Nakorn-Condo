@@ -1,0 +1,59 @@
+// กฎ validate ของหน้าข้อมูลส่วนตัว mirror backend (docs/openapi.yaml UpdateProfileRequest / ChangePasswordRequest
+// + backend/internal/validate) — เช็คก่อนยิงเพื่อลด round-trip · backend ยังเป็นคนตัดสินสุดท้าย (422 fields ต้องแสดงได้เสมอ)
+// คีย์ของ errors ตรงกับชื่อ field ของ backend เพื่อ merge กับ error.fields ได้ตรง ๆ
+export const PHONE_PATTERN = /^[0-9\-\s()+]{8,20}$/;
+const NAME_MAX = 100;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 72;
+
+// backend นับความยาวรหัสผ่านเป็น byte (Go len — เพดาน 72 byte ของ bcrypt) อักษรไทย 1 ตัว = 3 byte
+function utf8Length(str) {
+  let n = 0;
+  for (const ch of str) {
+    const cp = ch.codePointAt(0);
+    n += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+  return n;
+}
+
+export function normalizeProfile({ first_name = "", last_name = "", phone = "" }) {
+  return { first_name: first_name.trim(), last_name: last_name.trim(), phone: phone.trim() };
+}
+
+export function validateProfile(values) {
+  const { first_name, last_name, phone } = normalizeProfile(values);
+  const errors = {};
+  if (!first_name) errors.first_name = "กรุณากรอกชื่อ";
+  else if ([...first_name].length > NAME_MAX) errors.first_name = `ชื่อต้องไม่เกิน ${NAME_MAX} ตัวอักษร`;
+  if (!last_name) errors.last_name = "กรุณากรอกนามสกุล";
+  else if ([...last_name].length > NAME_MAX) errors.last_name = `นามสกุลต้องไม่เกิน ${NAME_MAX} ตัวอักษร`;
+  if (!phone) errors.phone = "กรุณากรอกเบอร์โทรศัพท์";
+  else if (!PHONE_PATTERN.test(phone)) errors.phone = "เบอร์โทรศัพท์ไม่ถูกต้อง (ตัวเลข 8-20 หลัก)";
+  return errors;
+}
+
+// มีค่าที่เปลี่ยนจากของเดิมจริงไหม (เทียบหลัง trim) — ไม่เปลี่ยนก็ไม่ต้องยิง PUT
+export function isProfileChanged(user, values) {
+  const a = normalizeProfile({
+    first_name: user?.first_name || "",
+    last_name: user?.last_name || "",
+    phone: user?.phone || "",
+  });
+  const b = normalizeProfile(values);
+  return a.first_name !== b.first_name || a.last_name !== b.last_name || a.phone !== b.phone;
+}
+
+// ไม่บังคับ current_password ฝั่ง client: บัญชี OAuth ที่ยังไม่มีรหัสผ่านไม่ต้องกรอก และ User ไม่มี field บอก (Gap 3)
+export function validatePasswordChange({ current_password = "", new_password = "", confirm_password = "" }) {
+  const errors = {};
+  if (!new_password) errors.new_password = "กรุณากรอกรหัสผ่านใหม่";
+  else if (utf8Length(new_password) < PASSWORD_MIN || utf8Length(new_password) > PASSWORD_MAX)
+    errors.new_password = `รหัสผ่านต้องมีความยาว ${PASSWORD_MIN}-${PASSWORD_MAX} ตัวอักษร`;
+  else if (!/\p{L}/u.test(new_password) || !/\p{N}/u.test(new_password))
+    errors.new_password = "รหัสผ่านต้องมีทั้งตัวอักษรและตัวเลข";
+  else if (current_password && current_password === new_password)
+    errors.new_password = "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม";
+  if (!confirm_password) errors.confirm_password = "กรุณายืนยันรหัสผ่านใหม่";
+  else if (confirm_password !== new_password) errors.confirm_password = "รหัสผ่านยืนยันไม่ตรงกัน";
+  return errors;
+}

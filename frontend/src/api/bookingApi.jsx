@@ -6,3 +6,8 @@ import { apiClient } from "./client";
 export function getBooking(bookingId, signal) {
   return apiClient.get(`/bookings/${encodeURIComponent(bookingId)}`, { signal });
 }
+
+// GET /api/v1/bookings -> BookingPage { data: Booking[], meta } · ใบจองของตัวเอง (member เท่านั้น — role อื่น 403)
+export function listMyBookings({ page, page_size, status, stay_type } = {}, signal) {
+  return apiClient.get("/bookings", { params: { page, page_size, status, stay_type }, signal });
+}

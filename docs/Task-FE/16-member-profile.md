@@ -10,6 +10,10 @@
 > ภาพ 27 (หน้า 19 ล่าง) = หน้าประวัติการจอง (`/bookings`) **ไม่อยู่ในไฟล์นี้** แต่ใช้การ์ดโปรไฟล์ซ้ายตัวเดียวกัน
 > จึงให้ทำการ์ดเป็น component แยก (FE-82) เพื่อใช้ซ้ำตอนแตก task หน้าประวัติการจอง
 
+> ✅ **implement แล้ว 2026-12-08**: Gap ทุกข้อใช้ค่าที่แนะนำ · โค้ดอยู่ที่ `frontend/src/front-office/profile/`
+> ตรวจแล้ว: `npm test` 66/66, `npm run build` ไม่มี warning, `eslint` สะอาด, curl กับ backend จริง (บัญชี `member.3`) — shape ของ `GET /me`, `GET /bookings` meta, 422 ของ `PUT /me` และ `POST /me/password` ตรงกับที่โค้ดรองรับ
+> ยังไม่ได้ตรวจในเบราว์เซอร์จริง (visual / responsive ของ FE-85) และไม่ได้ลองบันทึกโปรไฟล์สำเร็จกับบัญชี seed (เบอร์ว่างเดิมจะคืนค่าไม่ได้)
+
 **Frontend only:** ใช้ endpoint ที่ backend มีอยู่แล้วเท่านั้น ไม่สร้าง/แก้อะไรใน `backend/`
 ข้อมูลไหนที่ prototype มีแต่ backend ไม่มี field รองรับ → ดู Gap ห้าม mock หรือเก็บใน localStorage แทน
 

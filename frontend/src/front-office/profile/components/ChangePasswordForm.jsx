@@ -1,0 +1,114 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { changePassword } from "../../../api/meApi";
+import { ApiError } from "../../../api/client";
+import { clearTokens } from "../../../utils/authStorage";
+import { apiErrorText } from "../../shared/utils/apiErrorText";
+import { AuthInput } from "../../../components/auth/AuthInput";
+import { IconLockClosed } from "../../../components/icons/index";
+import { validatePasswordChange } from "../utils/profileValidation";
+
+const EMPTY = { current_password: "", new_password: "", confirm_password: "" };
+
+// แท็บเปลี่ยนรหัสผ่าน (ภาพ 26, FE-84)
+// - เพิ่มช่อง "รหัสผ่านปัจจุบัน" เพราะ backend บังคับ (Gap 3) · คำแนะนำใช้กฎจริงของ backend (Gap 4)
+// - สำเร็จ: backend เพิกถอน refresh token ทุกใบ → ออกจากระบบทันทีแล้วพาไป login พร้อมข้อความ (Gap 5)
+export function ChangePasswordForm() {
+  const navigate = useNavigate();
+  const [values, setValues] = useState(EMPTY);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  function updateField(key, value) {
+    setValues((v) => ({ ...v, [key]: value }));
+    setFieldErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (submitting) return;
+    const errors = validatePasswordChange(values);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setFormError("");
+    setSubmitting(true);
+    try {
+      const res = await changePassword(values);
+      const notice = res?.data?.message || "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่";
+      // navigate ก่อน clearTokens ใน tick เดียวกัน (React batch) — ไม่งั้น RequireRole จะพาไป /login เองโดยไม่มีข้อความ
+      navigate("/login", { replace: true, state: { notice } });
+      clearTokens();
+    } catch (err) {
+      if (err instanceof ApiError && err.fields) {
+        setFieldErrors(err.fields);
+        setFormError("");
+      } else {
+        setFormError(apiErrorText(err, {}, "เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่"));
+      }
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form className="profile-panel profile-form" onSubmit={handleSubmit} noValidate>
+      <div className="profile-form__heading">
+        <h2>เปลี่ยนรหัสผ่าน</h2>
+        <p>เพื่อความปลอดภัย กรุณาเลือกรหัสผ่านที่คาดเดายาก</p>
+      </div>
+
+      <AuthInput
+        label="รหัสผ่านปัจจุบัน"
+        type="password"
+        icon={<IconLockClosed width={18} height={18} />}
+        placeholder="รหัสผ่านที่ใช้อยู่ตอนนี้"
+        autoComplete="current-password"
+        value={values.current_password}
+        onChange={(e) => updateField("current_password", e.target.value)}
+        error={fieldErrors.current_password}
+      />
+      <AuthInput
+        label="รหัสผ่านใหม่"
+        type="password"
+        icon={<IconLockClosed width={18} height={18} />}
+        placeholder="อย่างน้อย 8 ตัวอักษร"
+        autoComplete="new-password"
+        value={values.new_password}
+        onChange={(e) => updateField("new_password", e.target.value)}
+        error={fieldErrors.new_password}
+      />
+      <AuthInput
+        label="ยืนยันรหัสผ่านใหม่"
+        type="password"
+        icon={<IconLockClosed width={18} height={18} />}
+        placeholder="••••••••"
+        autoComplete="new-password"
+        value={values.confirm_password}
+        onChange={(e) => updateField("confirm_password", e.target.value)}
+        error={fieldErrors.confirm_password}
+      />
+
+      <div className="profile-form__hint">
+        <p>รหัสผ่านที่ดีควร:</p>
+        <ul>
+          <li>มีความยาวอย่างน้อย 8 ตัวอักษร</li>
+          <li>มีทั้งตัวอักษรและตัวเลข</li>
+          <li>ไม่ซ้ำกับรหัสผ่านเดิม</li>
+        </ul>
+      </div>
+
+      {formError && (
+        <p className="profile-form__banner profile-form__banner--error" role="alert">
+          {formError}
+        </p>
+      )}
+
+      <div className="profile-form__actions">
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? "กำลังเปลี่ยนรหัสผ่าน..." : "เปลี่ยนรหัสผ่าน"}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -22,6 +22,7 @@ import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
 import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
 import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
 import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
+import { ProfilePage } from "../front-office/profile/ProfilePage";
 import { ComingSoonPage } from "../front-office/shared/components/ComingSoonPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
@@ -41,11 +42,11 @@ export function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — หน้าสมาชิกยังไม่อยู่ในขอบเขต (docs/c.md ข้อ 5) เป็น placeholder กันพัง
-            ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login */}
+        {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — เฉพาะสมาชิก · ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login
+            /profile ทำจริงแล้ว (16-member-profile.md) · /bookings ยังเป็น placeholder */}
         <Route element={<RequireRole roles={["member"]} redirectTo="/login" />}>
           <Route path="/bookings" element={<ComingSoonPage title="ประวัติการจอง" />} />
-          <Route path="/profile" element={<ComingSoonPage title="ข้อมูลส่วนตัว" />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

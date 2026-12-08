@@ -9,6 +9,7 @@
 | `rooms/` | `/rooms`, `/rooms/:id` | `RoomsPage`, `RoomDetailPage` (placeholder) + `components/` (filter bar, การ์ดห้อง, modal จอง) + `hooks/useRoomSearch` + `utils/` |
 | `contact/` | `/contact` | `ContactPage` + `components/ContactBranchCard` |
 | `auth/` | `/login`, `/register` | `LoginPage` (รับเฉพาะสมาชิก), `RegisterPage` |
+| `profile/` | `/profile` (member) | `ProfilePage` + `components/` (การ์ดโปรไฟล์ — ใช้ซ้ำได้ในหน้าประวัติการจอง, ฟอร์มข้อมูลส่วนตัว, ฟอร์มเปลี่ยนรหัสผ่าน) + `hooks/useProfile` + `utils/` |
 | `layout/` | ทุกหน้า | `GuestLayout`, `Header`, `Footer`, `UserMenu`, `NotificationBell`, `LogoutConfirmModal` |
 | `shared/` | — | ใช้ข้ามโมดูลหน้าบ้าน: `hooks/useBranches`, `hooks/useCarousel`, `assets/branchPhotos`, `components/ComingSoonPage` |
 
