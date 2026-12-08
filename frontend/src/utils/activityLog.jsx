@@ -1,6 +1,7 @@
 import { getBookingStatus, getStayTypeLabel } from "./bookingFormat";
 import { formatPrice } from "./formatPrice";
 import { getRoomStatusLabel } from "./roomAdmin";
+import { namePrefixLabel } from "./namePrefix";
 
 // แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทย — ใช้ทั้งกล่อง "กิจกรรมล่าสุด" และหน้า Activity Log
 // ครบ 32 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12)
@@ -198,6 +199,7 @@ const CHANGE_FIELDS = {
   image_url: { label: "รูป" },
   description: { label: "รายละเอียด" },
   // บัญชีผู้ใช้
+  name_prefix: { label: "คำนำหน้าชื่อ", show: true, fmt: namePrefixLabel },
   first_name: { label: "ชื่อ", show: true },
   last_name: { label: "นามสกุล", show: true },
   phone: { label: "เบอร์โทร", show: true },
@@ -241,12 +243,18 @@ export function getActionChanges(activity) {
 }
 
 // ประกอบข้อความหนึ่งบรรทัดตามรูปแบบใน prototype ภาพ 52: "Admin ประชาอุทิศ 45 อนุมัติการจอง"
+// เพิ่มชื่อผู้ทำ (actor_name) ต่อจากบทบาท: "สมาชิก อรุณ ดีใจ ออกจากระบบ" — log ที่ไม่มีชื่อ (เช่น login ด้วยอีเมลที่ไม่มีในระบบ) ข้ามไป
 // branch_name อาจไม่มี (เช่น superadmin ที่ไม่ได้ผูกกับสาขาไหน) — ข้ามไปเฉย ๆ ไม่ต้องเว้นช่องว่างค้าง
 //
 // หมายเหตุ: prototype มีคำว่า "รายวัน" ต่อท้ายด้วย แต่ ActivityLog ไม่มี field ประเภทการเข้าพักเลย
 // (ดู Gap ใน docs/task/frontend/07-superadmin-dashboard.md) จึงไม่ใส่ ห้ามเดาหรือไปยิง API หาเพิ่มรายใบ
 export function formatActivityText(activity, branchName) {
-  return [getRoleLabel(activity.actor_role), activity.branch_name, formatActionWithDetail(activity, branchName)]
+  return [
+    getRoleLabel(activity.actor_role),
+    activity.actor_name,
+    activity.branch_name,
+    formatActionWithDetail(activity, branchName),
+  ]
     .filter(Boolean)
     .join(" ");
 }

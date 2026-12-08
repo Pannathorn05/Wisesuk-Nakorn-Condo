@@ -82,6 +82,15 @@
   overflow-wrap: break-word;
 }
 
+.activity-box__changes {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  opacity: 0.8;
+  overflow-wrap: break-word;
+}
+
 .activity-box__time {
   display: block;
   margin-top: 2px;

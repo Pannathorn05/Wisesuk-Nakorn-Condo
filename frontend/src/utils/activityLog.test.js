@@ -132,3 +132,18 @@ describe("action ใหม่", () => {
     expect(formatActionWithDetail({ action: "auth.logout", detail: {} })).toBe("ออกจากระบบ");
   });
 });
+
+describe("ชื่อผู้ทำและคำนำหน้าชื่อ", () => {
+  test("แสดงชื่อผู้ทำต่อจากบทบาท", () => {
+    expect(formatActivityText({ actor_role: "member", actor_name: "อรุณ ดีใจ", action: "auth.logout", detail: {} })).toBe(
+      "สมาชิก อรุณ ดีใจ ออกจากระบบ"
+    );
+  });
+  test("แก้ข้อมูลส่วนตัวบอกว่าแก้อะไร รวมคำนำหน้าชื่อเป็นภาษาไทย", () => {
+    const log = {
+      action: "user.update_profile",
+      detail: { changes: { name_prefix: { from: "", to: "mr" }, first_name: { from: "อรุณ", to: "อรุณี" } } },
+    };
+    expect(getActionChanges(log)).toBe("คำนำหน้าชื่อ - → นาย · ชื่อ อรุณ → อรุณี");
+  });
+});

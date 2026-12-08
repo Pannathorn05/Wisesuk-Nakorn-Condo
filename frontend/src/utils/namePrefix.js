@@ -9,6 +9,11 @@ export const NAME_PREFIX_OPTIONS = [
 
 export const NAME_PREFIX_ERROR = "กรุณาเลือกคำนำหน้าชื่อ";
 
+// "mr" → "นาย" · ค่าว่าง/ไม่รู้จัก → ""
+export function namePrefixLabel(value) {
+  return NAME_PREFIX_OPTIONS.find((o) => o.value === value)?.label || "";
+}
+
 export function isValidNamePrefix(value) {
   return NAME_PREFIX_OPTIONS.some((o) => o.value === value);
 }

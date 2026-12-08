@@ -2,7 +2,7 @@ import { useAdminDashboard } from "../../../hooks/useAdminDashboard";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { ErrorState } from "../../../components/common/ErrorState";
 import { EmptyState } from "../../../components/common/EmptyState";
-import { formatActivityText, formatActivityTime, makeBranchNamer } from "../../../utils/activityLog";
+import { formatActivityText, formatActivityTime, getActionChanges, makeBranchNamer } from "../../../utils/activityLog";
 import { StatTile } from "../../../components/admin/StatTile";
 import { todayThai } from "../../../utils/todayThai";
 import { IconDoor, IconClipboardClock } from "../../../components/icons/index";
@@ -78,6 +78,8 @@ export function SuperAdminDashboardPage() {
               {recentActivities.map((a) => (
                 <li key={a.id}>
                   <span className="activity-box__text">{formatActivityText(a, branchName)}</span>
+                  {/* แก้อะไรบ้าง เช่น "ชื่อ อรุณ → อรุณี · เบอร์โทร" — เหมือนบรรทัดรองในหน้า Activity Log */}
+                  {getActionChanges(a) && <span className="activity-box__changes">{getActionChanges(a)}</span>}
                   <time className="activity-box__time" dateTime={a.created_at}>
                     {formatActivityTime(a.created_at)}
                   </time>
