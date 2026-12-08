@@ -176,7 +176,7 @@ func assertStatusCode(t *testing.T, rec *httptest.ResponseRecorder, wantStatus i
 	return fields, hasFields
 }
 
-const validRegisterBody = `{"email":"newuser@wisetsuk.test","password":"Passw0rd123","first_name":"ทดสอบ","last_name":"ระบบ","phone":"0800000001"}`
+const validRegisterBody = `{"email":"newuser@wisetsuk.test","password":"Passw0rd123","name_prefix":"mr","first_name":"ทดสอบ","last_name":"ระบบ","phone":"0800000001"}`
 
 // ---------------------------------------------------------------- AC-21 บรรทัดที่ 1
 
