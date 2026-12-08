@@ -49,6 +49,19 @@ type Config struct {
 	// FrontendOAuthCallbackURL คือหน้าเว็บฝั่ง frontend ที่ผู้ใช้จะถูกส่งกลับไปหลัง
 	// ยืนยันตัวตนเสร็จ พร้อม code หรือ error ใน query string
 	FrontendOAuthCallbackURL string
+
+	// ส่งอีเมล (ใช้ส่งรหัสลืมรหัสผ่าน AC-23) — dev เว้น SMTPHost ว่างได้ ระบบพิมพ์อีเมลลง log แทน
+	// production ต้องตั้ง SMTPHost และ SMTPFrom ไม่งั้น Load ไม่ผ่าน
+	SMTPHost     string
+	SMTPPort     int
+	SMTPUsername string
+	SMTPPassword string
+	SMTPFrom     string
+	SMTPTLS      string // starttls (ค่าตั้งต้น) · tls · none
+
+	// PasswordResetSecret คือกุญแจ HMAC ของรหัส OTP ที่เก็บในฐานข้อมูล แยกจาก JWT_SECRET
+	// เพื่อให้เปลี่ยนกุญแจหนึ่งได้โดยไม่กระทบอีกอัน · dev ไม่ตั้ง = ยืม JWT_SECRET · production ต้องตั้งเอง
+	PasswordResetSecret string
 }
 
 // Load อ่านค่าจาก .env (ถ้ามี) แล้วทับด้วย environment variable จริง
@@ -81,6 +94,14 @@ func Load() (*Config, error) {
 		FacebookClientSecret: getEnv("FACEBOOK_CLIENT_SECRET", ""),
 		FrontendOAuthCallbackURL: getEnv("FRONTEND_OAUTH_CALLBACK_URL",
 			"http://localhost:3000/auth/callback"),
+
+		SMTPHost:            getEnv("SMTP_HOST", ""),
+		SMTPPort:            getEnvInt("SMTP_PORT", 587),
+		SMTPUsername:        getEnv("SMTP_USERNAME", ""),
+		SMTPPassword:        getEnv("SMTP_PASSWORD", ""),
+		SMTPFrom:            getEnv("SMTP_FROM", "วิเศษสุขนครคอนโด <no-reply@wisetsuk.local>"),
+		SMTPTLS:             strings.ToLower(getEnv("SMTP_TLS", "starttls")),
+		PasswordResetSecret: getEnv("PASSWORD_RESET_SECRET", ""),
 	}
 
 	if cfg.DatabaseURL == "" {
@@ -94,7 +115,38 @@ func Load() (*Config, error) {
 			return nil, fmt.Errorf("config: TRUSTED_PROXIES ต้องเป็น IP หรือ CIDR คั่นด้วยจุลภาค (ค่าที่ผิด: %q)", p)
 		}
 	}
+	if err := cfg.validateMail(); err != nil {
+		return nil, err
+	}
 	return cfg, nil
+}
+
+// validateMail ตรวจค่าส่งอีเมลและกุญแจรหัสรีเซ็ต (AC-23)
+// production ที่ส่งอีเมลไม่ได้ = member ขอรหัสแล้วไม่มีวันได้ จึงต้องล้มตั้งแต่ตอน start
+func (c *Config) validateMail() error {
+	switch c.SMTPTLS {
+	case "starttls", "tls", "none":
+	default:
+		return fmt.Errorf("config: SMTP_TLS ต้องเป็น starttls, tls หรือ none (ค่าที่ผิด: %q)", c.SMTPTLS)
+	}
+
+	if c.IsProduction() {
+		if c.SMTPHost == "" {
+			return fmt.Errorf("config: production ต้องกำหนด SMTP_HOST (ใช้ส่งรหัสลืมรหัสผ่าน)")
+		}
+		if os.Getenv("SMTP_FROM") == "" {
+			return fmt.Errorf("config: production ต้องกำหนด SMTP_FROM เป็นที่อยู่ที่ผู้ให้บริการ SMTP ยอมให้ส่ง")
+		}
+		if len(c.PasswordResetSecret) < 32 {
+			return fmt.Errorf("config: production ต้องกำหนด PASSWORD_RESET_SECRET ความยาวอย่างน้อย 32 ตัวอักษร")
+		}
+		return nil
+	}
+
+	if c.PasswordResetSecret == "" {
+		c.PasswordResetSecret = c.JWTSecret
+	}
+	return nil
 }
 
 func isIPOrCIDR(s string) bool {
