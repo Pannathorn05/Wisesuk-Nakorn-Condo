@@ -13,6 +13,12 @@
 | 45 | 34 | modal ยืนยันการชำระเงิน | รายเดือน |
 | 46 | 35 | modal ชำระเงินสำเร็จ | รายเดือน |
 
+> ✅ **implement แล้ว 2026-12-08**: Gap ทุกข้อใช้ค่าที่แนะนำ · โค้ดอยู่ที่ `frontend/src/front-office/booking/` (`BookRoomPage`, `PaymentPage`)
+> ย้าย `DateFilterDropdown` / `calendar` / `roomChips` ไป `front-office/shared/` (ใช้ทั้งหน้าค้นหาและหน้าจอง) · เพิ่ม prop `minDate`/`placeholder` ให้ปฏิทิน
+> บัญชีโอนเงินอ่านจาก `REACT_APP_BANK_*` ใน `frontend/.env` (ตัวอย่างใน `.env.example`) — **ยังไม่ได้ตั้งค่า หน้าชำระเงินจึงบอกให้ติดต่อสาขา**
+> ตรวจแล้ว: `npm test` 95/95 (util 21 ข้อ + component test 8 ข้อ), `npm run build` ไม่มี warning, `eslint` สะอาด, curl กับ backend จริงเฉพาะเคสที่ไม่สร้างข้อมูล (422 ของ `POST /bookings` คีย์ field ตรง, 404 ห้องไม่มี, 400 สลิปผิดชนิด)
+> **ยังไม่ได้**: ตรวจในเบราว์เซอร์ (visual / responsive) และจองจริง + ส่งสลิปจริงกับ backend (Gap 14 — ต้องคืนค่า DB หลังเทส)
+
 **Frontend only:** ใช้ endpoint ที่ backend มีอยู่แล้วเท่านั้น ไม่สร้าง/แก้อะไรใน `backend/`
 
 DoD ของทุก task ที่ดึงข้อมูลจาก API ต้องผ่าน **E2E checklist ครบ 4 สถานะ: loading / empty / error (มีปุ่มลองใหม่) / success**

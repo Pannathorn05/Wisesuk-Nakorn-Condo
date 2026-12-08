@@ -1,6 +1,6 @@
 import { BranchFilterDropdown } from "./BranchFilterDropdown";
 import { SelectFilterDropdown } from "./SelectFilterDropdown";
-import { DateFilterDropdown } from "./DateFilterDropdown";
+import { DateFilterDropdown } from "../../shared/components/DateFilterDropdown";
 import { IconBed } from "../../../components/icons/index";
 import "./FilterBar.css";
 

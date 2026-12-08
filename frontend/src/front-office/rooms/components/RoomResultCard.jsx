@@ -1,6 +1,6 @@
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { getRoomImage } from "../../shared/assets/branchPhotos";
-import { getRoomChips } from "../utils/roomChips";
+import { getRoomChips } from "../../shared/utils/roomChips";
 import { formatPrice } from "../../../utils/formatPrice";
 import "./RoomResultCard.css";
 

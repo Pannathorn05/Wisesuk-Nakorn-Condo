@@ -10,9 +10,10 @@
 | `contact/` | `/contact` | `ContactPage` + `components/ContactBranchCard` |
 | `auth/` | `/login`, `/register` | `LoginPage` (รับเฉพาะสมาชิก), `RegisterPage` |
 | `profile/` | `/profile` (member) | `ProfilePage` + `components/` (ฟอร์มข้อมูลส่วนตัว, ฟอร์มเปลี่ยนรหัสผ่าน) + `utils/` |
+| `booking/` | `/rooms/:id/book`, `/bookings/:id/payment` (member) | `BookRoomPage`, `PaymentPage` + `components/` (การ์ดห้อง, กล่องสรุปยอด, modal, อัปโหลดสลิป) + `utils/` (กฎฟอร์มจอง/ชำระเงิน) |
 | `bookings/` | `/bookings` (member) | `MyBookingsPage` + `hooks/useMyBookings` (รายการ, รายละเอียดใบรอชำระ, อาคาร/ชั้น) + `utils/` · การ์ดใบจองใช้ `components/booking/BookingCard` (ส่วนกลาง ใช้ร่วมกับ admin) |
 | `layout/` | ทุกหน้า | `GuestLayout`, `Header`, `Footer`, `UserMenu`, `NotificationBell`, `LogoutConfirmModal` |
-| `shared/` | — | ใช้ข้ามโมดูลหน้าบ้าน: `hooks/useBranches`, `hooks/useCarousel`, `hooks/useProfile`, `assets/branchPhotos`, `components/ComingSoonPage`, `components/AccountLayout` + `ProfileSummaryCard` (หน้าบัญชีสมาชิก), `utils/profileFormat` |
+| `shared/` | — | ใช้ข้ามโมดูลหน้าบ้าน: `hooks/useBranches`, `hooks/useCarousel`, `hooks/useProfile`, `assets/branchPhotos`, `components/ComingSoonPage`, `components/AccountLayout` + `ProfileSummaryCard` (หน้าบัญชีสมาชิก), `components/DateFilterDropdown` + `utils/calendar` (ปฏิทิน — หน้าค้นหาและหน้าจอง), `utils/roomChips`, `utils/profileFormat` |
 
 ## กติกาการวางไฟล์
 

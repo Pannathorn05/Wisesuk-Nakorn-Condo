@@ -13,7 +13,7 @@ import { getMemberBookingView, parsePage } from "./utils/memberBookingStatus";
 import "./MyBookingsPage.css";
 
 // หน้าประวัติการจองห้องพักของสมาชิก (docs/task/frontend/17-member-bookings.md, prototype ภาพ 27)
-// อ่านอย่างเดียวตาม prototype — ยังไม่มีปุ่มยกเลิก/แจ้งชำระ (Gap 8 รอ booking flow)
+// ใบรอชำระ/ถูกปฏิเสธมีปุ่ม "แจ้งชำระเงิน" ไปหน้าชำระเงิน (18-member-booking-payment.md FE-96) · ยังไม่มีปุ่มยกเลิก
 export function MyBookingsPage() {
   const [params, setParams] = useSearchParams();
   const page = parsePage(params.get("page"));
@@ -66,6 +66,13 @@ export function MyBookingsPage() {
                 room={rooms[b.room_id]}
                 statusOverride={view.status}
                 noAppointmentText="รอผู้ดูแลนัดหมาย"
+                actions={
+                  b.status === "pending_payment" && (
+                    <Link to={`/bookings/${b.id}/payment`} className="btn btn-primary my-bookings__pay">
+                      {view.rejected ? "ส่งหลักฐานใหม่" : "แจ้งชำระเงิน"}
+                    </Link>
+                  )
+                }
                 note={
                   (view.rejected || view.note) && (
                     <>

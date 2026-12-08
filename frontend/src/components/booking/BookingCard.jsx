@@ -12,6 +12,7 @@ import "./BookingCard.css";
 // ย้ายมาจาก pages/admin/Members/MemberBookingsModal.jsx (docs/task/frontend/17-member-bookings.md, FE-86)
 // - statusOverride: { label, tone } แทน badge จาก status (เช่น "ปฏิเสธ" ที่ไม่มีใน BookingStatus)
 // - note: ข้อความใต้ข้อมูล (เช่นเหตุผลที่ถูกปฏิเสธ) · onSlip ไม่ส่ง = ไม่มีปุ่ม "ดูสลิป"
+// - actions: ปุ่มเพิ่มเติมด้านขวา (เช่น "แจ้งชำระเงิน" ของสมาชิก — FE-96) ไม่ส่ง = ไม่มี
 // - room: { building, floor } ของห้อง (Booking ไม่มี 2 field นี้) ไม่มี → "-"
 const fullName = (first, last) => [first, last].filter(Boolean).join(" ") || "-";
 
@@ -33,6 +34,7 @@ export function BookingCard({
   note,
   noAppointmentText = "ยังไม่ได้นัด",
   className = "",
+  actions,
 }) {
   const status = statusOverride || getBookingStatus(b.status);
   const monthly = b.stay_type === "monthly";
@@ -77,6 +79,7 @@ export function BookingCard({
             ดูสลิป
           </button>
         )}
+        {actions && <div className="mbk-card__actions">{actions}</div>}
         <div className="mbk-pay">
           <span className="mbk-pay__title">ยอดชำระ:</span>
           <div className="mbk-pay__line">
