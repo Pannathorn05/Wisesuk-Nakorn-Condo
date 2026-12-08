@@ -16,6 +16,7 @@ docker compose run --rm seed  # ใส่ข้อมูลตั้งต้น
 
 ตรวจว่าใช้งานได้: <http://localhost:8080/health>
 pgAdmin (จัดการฐานข้อมูล): <http://localhost:5050>
+Mailpit (กล่องจดหมายปลอมสำหรับ dev — อีเมลที่ API ส่งทุกฉบับตกที่นี่): <http://localhost:8025>
 
 **บัญชีตั้งต้น** (รหัสผ่านมาจาก `SEED_DEFAULT_PASSWORD` — เปลี่ยนทันทีหลัง login ครั้งแรก)
 
@@ -116,8 +117,8 @@ backend/
 │   │
 │   ├── database/             connection pool, migrate, transaction manager
 │   │   └── migrations/       schema (.sql ฝังไว้ใน binary)
-│   ├── auth/                 JWT + bcrypt + refresh token + reset token
-│   ├── mailer/               ส่งอีเมลผ่าน SMTP (ใช้เฉพาะอีเมลรีเซ็ตรหัสผ่าน)
+│   ├── auth/                 JWT + bcrypt + refresh token
+│   ├── notify/               ส่งอีเมลผ่าน SMTP (ใช้เฉพาะรหัสลืมรหัสผ่าน) · dev ไม่ตั้ง SMTP_HOST = พิมพ์ลง log
 │   ├── middleware/           ตรวจ token, จำกัดสิทธิ์, logging, recover
 │   ├── config/               อ่าน env + ตรวจค่าที่จำเป็น
 │   ├── httpx/                รูปแบบ response/error + ตัวช่วยอ่าน query
@@ -212,8 +213,8 @@ Base URL: `/api/v1` — ทุก response ห่อด้วย `{"data": ...}`
 | POST | `/auth/login` | เข้าสู่ระบบ (ใช้ร่วมกันทุกสิทธิ์) |
 | POST | `/auth/refresh` | ขอ access token ใบใหม่ |
 | POST | `/auth/logout` | ออกจากระบบ |
-| POST | `/auth/forgot-password` | ขอลิงก์รีเซ็ตรหัสผ่านทางอีเมล — ตอบ 204 เสมอ |
-| POST | `/auth/reset-password` | ตั้งรหัสผ่านใหม่ด้วย token จากอีเมล (เตะทุก session ออก) |
+| POST | `/auth/forgot-password` | ขอรหัส OTP 6 หลักทางอีเมลเพื่อตั้งรหัสผ่านใหม่ (member เท่านั้น) — ตอบ 204 เสมอ · **ยังไม่มีในโค้ด (T-22)** |
+| POST | `/auth/reset-password` | ตั้งรหัสผ่านใหม่ด้วยอีเมล + รหัส OTP (เตะทุก session ออก) · **ยังไม่มีในโค้ด (T-22)** |
 | GET | `/branches` | สาขาในเครือทั้งหมด |
 | GET | `/branches/{id}` | รายละเอียดสาขา + รูป + สิ่งอำนวยความสะดวก + สถานที่ใกล้เคียง |
 | GET | `/amenities` | รายการสิ่งอำนวยความสะดวกทั้งหมด |
@@ -355,8 +356,9 @@ approved  หรือ  rejected
 - **Rate limit ที่ `/auth/login`** — ผิด 5 ครั้ง/15 นาทีต่อ (อีเมล, IP) หรือ 20 ครั้ง/15 นาทีต่อ IP → 429 + `Retry-After` (นับที่ DB)
 - **IP ของผู้เรียกปลอมไม่ได้** — เชื่อ `X-Forwarded-For` เฉพาะคำขอที่มาจาก `TRUSTED_PROXIES`
 - ข้อความ login ผิดเหมือนกันทุกกรณี + เผาเวลาเท่ากันเมื่อไม่พบอีเมล (กัน user enumeration)
-- **Token รีเซ็ตรหัสผ่าน** — เก็บเฉพาะ SHA-256 hash ลง DB เหมือน refresh token, อายุ 15 นาที,
-  ใช้ได้ครั้งเดียว, ขอใบใหม่แล้วใบเก่าถูกเพิกถอนทันที, จำกัด 5 ครั้ง/ชม./อีเมล (นับที่ DB)
+- **รหัส OTP รีเซ็ตรหัสผ่าน** (ยังไม่มีในโค้ด — T-20–T-22) — 6 หลัก เก็บเฉพาะ HMAC-SHA256 ลง DB, อายุ 15 นาที,
+  ใช้ได้ครั้งเดียว, ขอใหม่แล้วใบเก่าใช้ไม่ได้ทันที (partial unique index), กรอกผิดได้ 5 ครั้งต่อรหัส (CHECK ที่ DB),
+  จำกัด 5 ครั้ง/ชม./บัญชี และ 20 ครั้ง/ชม./IP (นับที่ DB) · ส่งผ่าน SMTP (dev ใช้ Mailpit) · เฉพาะ member
 - `/auth/forgot-password` ตอบ **204 เหมือนกันทุกกรณี** ไม่ว่าอีเมลจะมีบัญชีหรือไม่
   และส่งอีเมลแบบไม่บล็อก response เพื่อไม่ให้จับเวลาเดาได้ว่าอีเมลใดมีบัญชี
 - **จำกัดสิทธิ์รายสาขาที่ระดับ query** — คำสั่ง UPDATE/DELETE ของแอดมินมี `AND branch_id = ...` เสมอ
