@@ -14,7 +14,7 @@ function toValues(user) {
   // เบอร์เดิมที่มี - หรือช่องว่าง (ข้อมูลก่อนมีกฎ 10 หลัก) แสดงเป็นตัวเลขล้วน
   return {
     name_prefix: user?.name_prefix || "",
-    first_name: user?.first_name || "", 
+    first_name: user?.first_name || "",
     last_name: user?.last_name || "",
     phone: sanitizePhone(user?.phone),
   };
@@ -83,18 +83,16 @@ export function ProfileInfoForm({ user, onSaved }) {
   return (
     <form className="profile-panel profile-form" onSubmit={handleSubmit} noValidate>
       {/* บัญชีเดิม / Google / Facebook ยังไม่มีคำนำหน้า → เลือกได้ที่นี่ (AC-29) · ยังไม่เลือกก็บันทึกได้ */}
-      <AuthSelect
-        label="คำนำหน้าชื่อ"
-        icon={<IconUser width={18} height={18} />}
-        placeholder={editing ? "เลือกคำนำหน้าชื่อ" : "-"}
-        options={NAME_PREFIX_OPTIONS}
-        value={values.name_prefix}
-        readOnly={readOnly}
-        onChange={(e) => updateField("name_prefix", e.target.value)}
-        error={fieldErrors.name_prefix}
-      />
-
-      <div className="profile-form__row">
+      <div className="profile-form__row profile-form__row--name">
+        <AuthSelect
+          label="คำนำหน้าชื่อ"
+          placeholder={editing ? "เลือก" : "-"}
+          options={NAME_PREFIX_OPTIONS}
+          value={values.name_prefix}
+          readOnly={readOnly}
+          onChange={(e) => updateField("name_prefix", e.target.value)}
+          error={fieldErrors.name_prefix}
+        />
         <AuthInput
           label="ชื่อ"
           icon={<IconUser width={18} height={18} />}
