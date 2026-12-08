@@ -23,10 +23,38 @@ import (
 	"backend/internal/shared/types"
 )
 
+// defaultTimeout คือเวลาสูงสุดของ seed ทั้งรอบ
+// seed ส่งคำสั่งทีละคำสั่งราว 1,500 ครั้ง (485 ห้อง × 3) ฐานข้อมูลที่อยู่ไกล เช่น
+// Railway สิงคโปร์ → Supabase โตเกียว ใช้ 2–3 นาที ค่าเดิม 2 นาทีจึงล้มทุกครั้ง
+const defaultTimeout = 10 * time.Minute
+
+type options struct {
+	password string
+	uploads  string
+	timeout  time.Duration
+}
+
+func parseFlags(args []string) (options, error) {
+	var o options
+	fs := flag.NewFlagSet("seed", flag.ContinueOnError)
+	fs.StringVar(&o.password, "password", "", "รหัสผ่านตั้งต้นของบัญชีผู้ดูแล (ค่าเริ่มต้นอ่านจาก SEED_DEFAULT_PASSWORD)")
+	fs.StringVar(&o.uploads, "uploads", "", "โฟลเดอร์รูปเดโม uploads/<slug>/ (ค่าเริ่มต้นอ่านจาก UPLOAD_DIR)")
+	fs.DurationVar(&o.timeout, "timeout", defaultTimeout, "เวลาสูงสุดของ seed ทั้งรอบ เช่น 10m")
+	if err := fs.Parse(args); err != nil {
+		return options{}, err
+	}
+	if o.timeout <= 0 {
+		return options{}, fmt.Errorf("-timeout ต้องมากกว่า 0 (ได้ %v)", o.timeout)
+	}
+	return o, nil
+}
+
 func main() {
-	password := flag.String("password", "", "รหัสผ่านตั้งต้นของบัญชีผู้ดูแล (ค่าเริ่มต้นอ่านจาก SEED_DEFAULT_PASSWORD)")
-	uploads := flag.String("uploads", "", "โฟลเดอร์รูปเดโม uploads/<slug>/ (ค่าเริ่มต้นอ่านจาก UPLOAD_DIR)")
-	flag.Parse()
+	opts, err := parseFlags(os.Args[1:])
+	if err != nil {
+		log.Fatalf("ตัวเลือกไม่ถูกต้อง: %v", err)
+	}
+	password, uploads := &opts.password, &opts.uploads
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -47,7 +75,7 @@ func main() {
 		imgs = nil
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), opts.timeout)
 	defer cancel()
 
 	pool, err := database.Connect(ctx, cfg.DatabaseURL, cfg.DBMaxConns, cfg.DBMinConns, cfg.DBConnectTimout)

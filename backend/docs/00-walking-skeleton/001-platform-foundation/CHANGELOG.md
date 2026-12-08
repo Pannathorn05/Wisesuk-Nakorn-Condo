@@ -2,6 +2,11 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/TASKS.md` (ส่วน "เสร็จแล้ว") และ `docs/BUG-AUDIT-2026-10-15.md` · ฝั่งหน้าเว็บอยู่ที่ [frontend/docs](../../../../frontend/docs/00-walking-skeleton/001-platform-foundation/CHANGELOG.md)
 
+## 2026-12-08 — deploy บน Railway + Supabase: seed เกินเวลา และรูปเดโมไม่ขึ้น
+- seed ล็อกเวลาไว้ 2 นาที แต่ Railway (สิงคโปร์) → Supabase (โตเกียว) ต้องส่งคำสั่งราว 1,500 ครั้ง ใช้ 2–3 นาที จึงล้มทุกครั้ง (`context deadline exceeded`) → เพิ่ม `-timeout` ค่าตั้งต้น 10 นาที (`cmd/seed/main.go` + เทส `flags_test.go`)
+- `.dockerignore` เดิมกัน `uploads/` ทั้งโฟลเดอร์ image จึงไม่มีรูปเดโม ทั้งที่ seed เขียน URL ชี้ `/uploads/<slug>/` และ Dockerfile สร้าง `/app/uploads` ว่างไว้ ทำให้ `/app/seed` ล้มที่รูปปกห้อง → กันเฉพาะ `uploads/slips/` และ Dockerfile copy `uploads/` เข้า `/app/uploads/` · ตรวจแล้ว: image มีรูป 3 สาขา ไม่มีสลิป · seed ใน image ผ่าน · API เสิร์ฟรูปได้ 200
+- ข้อควรระวัง: ห้าม mount volume ทับ `/app/uploads` ทั้งโฟลเดอร์ ถ้าจะเก็บสลิปให้รอด deploy ให้ mount `/app/uploads/slips`
+
 ## 2026-12-05 — seed ห้องพักประชาอุทิศ 45 เต็มสองตึก
 - ประชาอุทิศ 45 จาก 4 ห้องตัวอย่างเป็น 173 ห้อง (`prachauthitRooms()` ใน `cmd/seed/rooms.go` + เทส `TestPrachauthitRooms`) · ห้อง 201, 302, 409, 511 เดิมอยู่ในชุดใหม่ราคาเดิม · 409 และ 511 ย้ายจากอาคาร 2 เป็นอาคาร 1 ตามลำดับเลขใหม่ · ห้อง 3,400 ได้เฟอร์นิเจอร์เพิ่ม
 - เอาโค้ดที่ลบห้อง 210 และ 502 (ห้องตัวอย่างชุดเก่า) ออก เพราะสองเลขนี้เป็นห้องจริงในชุดใหม่ ถ้าไม่เอาออกจะถูกลบแล้วสร้างใหม่ทุกครั้งที่รัน seed
