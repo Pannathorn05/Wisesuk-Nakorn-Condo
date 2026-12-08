@@ -490,6 +490,15 @@ export function IconUpload(props) {
   );
 }
 
+export function IconClock(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15.5 14" />
+    </svg>
+  );
+}
+
 export function IconSearch(props) {
   return (
     <svg {...base} {...props}>

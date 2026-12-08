@@ -1,7 +1,8 @@
 import "./AuthCard.css";
 
 // การ์ดฟอร์มลอยกลางพื้นหลังครีม ใช้ร่วมกันทั้งหน้า Login/Register (docs/task/frontend/05-login-register.md)
-export function AuthCard({ title, subtitle, error, children, footer }) {
+// notice = ข้อความแจ้ง (สีเขียว) เช่น "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่" · error มาก่อนถ้ามีทั้งคู่
+export function AuthCard({ title, subtitle, error, notice, children, footer }) {
   return (
     <section className="section auth-page">
       <div className="container auth-page__container">
@@ -14,6 +15,12 @@ export function AuthCard({ title, subtitle, error, children, footer }) {
           {error && (
             <p className="auth-card__banner" role="alert">
               {error}
+            </p>
+          )}
+
+          {!error && notice && (
+            <p className="auth-card__banner auth-card__banner--notice" role="status">
+              {notice}
             </p>
           )}
 

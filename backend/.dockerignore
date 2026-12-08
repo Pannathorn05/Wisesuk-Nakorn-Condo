@@ -1,7 +1,9 @@
 .env
 .env.*
 !.env.example
-uploads/
+# รูปเดโม uploads/<slug>/ ต้องติดไปกับ image (seed เขียน URL ชี้ /uploads/<slug>/... ไว้)
+# กันเฉพาะสลิปโอนเงินที่อาจค้างอยู่บนเครื่อง dev (LocalStore เขียนไว้ที่ uploads/slips/)
+uploads/slips/
 *.exe
 *.log
 .git/

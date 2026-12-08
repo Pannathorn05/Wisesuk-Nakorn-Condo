@@ -136,6 +136,8 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
   }
 
   let body;
+  // ปุ่มอนุมัติ/ปฏิเสธอยู่นอกส่วนที่เลื่อน — กดได้เสมอโดยไม่ต้องเลื่อนลงไปหา
+  let actions = null;
   if (loading) {
     body = (
       <div className="booking-modal__skeleton">
@@ -160,6 +162,46 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
     const payment = booking.latest_payment;
     const canReview = booking.status === "awaiting_review";
     const canAppoint = booking.stay_type === "monthly" && booking.status !== "cancelled";
+
+    if (canReview) {
+      actions = (
+        <div className="staff-modal__actions">
+          {mode === null && (
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setMode("reject")}>
+                ปฏิเสธ
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => setMode("approve")}>
+                อนุมัติ
+              </button>
+            </>
+          )}
+          {mode !== null && (
+            <>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setMode(null);
+                  setFieldErrors({});
+                  setActionError("");
+                }}
+                disabled={submitting}
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={mode === "approve" ? handleApprove : handleReject}
+                disabled={submitting}
+              >
+                {submitting ? "กำลังบันทึก..." : mode === "approve" ? "ยืนยันอนุมัติ" : "ยืนยันปฏิเสธ"}
+              </button>
+            </>
+          )}
+        </div>);
+    }
 
     body = (
       <>
@@ -292,61 +334,27 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
           </p>
         )}
 
-        {canReview && (
-          <div className="staff-modal__actions">
-            {mode === null && (
-              <>
-                <button type="button" className="btn btn-outline" onClick={() => setMode("reject")}>
-                  ปฏิเสธ
-                </button>
-                <button type="button" className="btn btn-primary" onClick={() => setMode("approve")}>
-                  อนุมัติ
-                </button>
-              </>
-            )}
-            {mode !== null && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setMode(null);
-                    setFieldErrors({});
-                    setActionError("");
-                  }}
-                  disabled={submitting}
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={mode === "approve" ? handleApprove : handleReject}
-                  disabled={submitting}
-                >
-                  {submitting ? "กำลังบันทึก..." : mode === "approve" ? "ยืนยันอนุมัติ" : "ยืนยันปฏิเสธ"}
-                </button>
-              </>
-            )}
-          </div>
-        )}
       </>
     );
   }
 
   return (
     <div className="staff-modal__backdrop" role="dialog" aria-modal="true" aria-label="จัดการการจอง">
-      <div className="staff-modal__box booking-modal" ref={boxRef}>
+      <div className="staff-modal__box booking-modal booking-modal--scroll" ref={boxRef}>
         <button type="button" className="staff-modal__close" onClick={safeClose} aria-label="ปิด">
           <IconClose width={20} height={20} />
         </button>
         <h2>จัดการการจอง {booking?.code || ""}</h2>
-        {actionError && (
-          <p className="staff-modal__banner" role="alert">
-            {actionError}
-          </p>
-        )}
-        {body}
+        {/* เลื่อนเฉพาะส่วนนี้ — scrollbar ไม่ตัดมุมโค้งของกล่อง (แบบเดียวกับ room-modal / slip-modal) */}
+        <div className="booking-modal__scroll">
+          {actionError && (
+            <p className="staff-modal__banner" role="alert">
+              {actionError}
+            </p>
+          )}
+          {body}
+        </div>
+        {actions}
       </div>
     </div>
   );

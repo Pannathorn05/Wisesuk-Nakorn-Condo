@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { IconBuilding, IconMenu, IconClose } from "../../components/icons/index";
-import { useAuthState } from "../../hooks/useAuthState";
+import { useAuthState, useCurrentUser } from "../../hooks/useAuthState";
 import { logout as logoutRequest } from "../../api/authApi";
-import { clearTokens, getCurrentUser, getRefreshToken } from "../../utils/authStorage";
+import { clearTokens, getRefreshToken } from "../../utils/authStorage";
 import { UserMenu, userMenuLinks, displayName } from "./UserMenu";
 import { NotificationBell } from "./NotificationBell";
 import { LogoutConfirmModal } from "./LogoutConfirmModal";
@@ -21,8 +21,8 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const loggedIn = useAuthState();
-  // useAuthState ทำให้ re-render ทุกครั้งที่ login/logout เปลี่ยน → อ่าน user ล่าสุดจาก authStorage ตรงนี้ได้เลย
-  const user = loggedIn ? getCurrentUser() : null;
+  // useCurrentUser re-render ทุก auth event (รวมตอนแก้ชื่อในหน้าข้อมูลส่วนตัว) ชื่อบน Header จึงเปลี่ยนทันที
+  const user = useCurrentUser();
   const navigate = useNavigate();
 
   // best-effort — backend ตอบ 204 เสมอไม่ว่า token จะใช้ได้หรือไม่ (docs/openapi.yaml) เลยไม่ต้องรอ/

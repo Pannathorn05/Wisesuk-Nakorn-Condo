@@ -50,6 +50,15 @@ services:
       FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
       FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
       FRONTEND_OAUTH_CALLBACK_URL: ${FRONTEND_OAUTH_CALLBACK_URL:-http://localhost:3000/auth/callback}
+      # ส่งอีเมล (รหัสลืมรหัสผ่าน AC-23) — ค่าตั้งต้นชี้ไป mailpit ข้างล่าง ใช้ตอน dev เท่านั้น
+      # production ต้องตั้ง SMTP_* ของผู้ให้บริการจริง และ PASSWORD_RESET_SECRET ใน .env
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_TLS: ${SMTP_TLS:-none}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      PASSWORD_RESET_SECRET: ${PASSWORD_RESET_SECRET:-}
     ports:
       - "${PORT:-8080}:8080"
     volumes:
@@ -77,6 +86,17 @@ services:
     ports:
       # ผูกกับ localhost เท่านั้น — เครื่องมือจัดการ DB ต้องไม่โผล่สู่เครือข่ายภายนอก
       - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+
+  # กล่องจดหมายปลอมสำหรับ dev — อีเมลทุกฉบับที่ API ส่งไปตกที่นี่ ไม่ออกไปถึงผู้รับจริง
+  # เปิดอ่านที่ http://localhost:8025 · SMTP รับที่พอร์ต 1025 (ใช้ทดสอบจากเครื่องได้)
+  mailpit:
+    image: axllent/mailpit:v1.21.0
+    container_name: wisetsuk-mailpit
+    restart: unless-stopped
+    ports:
+      # ผูกกับ localhost เท่านั้น — อีเมลมีรหัส OTP ต้องไม่โผล่สู่เครือข่ายภายนอก
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
 
   # รันครั้งเดียวเพื่อใส่ข้อมูลตั้งต้น:  docker compose run --rm seed
   seed:

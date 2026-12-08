@@ -29,8 +29,12 @@ WORKDIR /app
 COPY --from=builder /out/api  /app/api
 COPY --from=builder /out/seed /app/seed
 
-# โฟลเดอร์เก็บสลิป/รูปภาพ ควร mount volume ทับใน production
-RUN mkdir -p /app/uploads && chown -R appuser:appuser /app
+# รูปเดโมของแต่ละสาขา (uploads/<slug>/) ติดไปกับ image เพราะ seed เขียน URL ชี้มาที่นี่
+# ห้าม mount volume ทับ /app/uploads ทั้งโฟลเดอร์ ไม่งั้นรูปเดโมหาย
+# ถ้าต้องเก็บสลิปให้รอด deploy ให้ mount เฉพาะ /app/uploads/slips
+COPY uploads/ /app/uploads/
+
+RUN mkdir -p /app/uploads/slips && chown -R appuser:appuser /app
 
 USER appuser
 EXPOSE 8080

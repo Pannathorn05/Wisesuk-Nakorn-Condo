@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useBranches } from "../shared/hooks/useBranches";
 import { useRoomSearch } from "./hooks/useRoomSearch";
-import { isLoggedIn } from "../../utils/authStorage";
+import { isLoggedIn, getCurrentRole } from "../../utils/authStorage";
 import { apiErrorText } from "../shared/utils/apiErrorText";
 import { Skeleton } from "../../components/common/Skeleton";
 import { ErrorState } from "../../components/common/ErrorState";
@@ -27,7 +27,7 @@ export function RoomsPage() {
     dateTo: searchParams.get("date_to") || "",
   });
   const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false); // false | "guest" | "staff"
 
   const { activeBranches, loading: branchesLoading, error: branchesError, refetch: refetchBranches } = useBranches();
   const { rooms, meta, loading, error, refetch } = useRoomSearch(filters, page);
@@ -56,12 +56,28 @@ export function RoomsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // จองเลย (18-member-booking-payment.md Gap 1, 13): สมาชิก → หน้าจองพร้อมวันที่จาก filter
+  // guest → modal ให้ login · ผู้ดูแล → modal บอกว่าจองไม่ได้ (backend ตอบ 403)
   function handleBook(room) {
-    if (isLoggedIn()) {
-      navigate(`/rooms/${room.id}`);
-    } else {
-      setModalOpen(true);
+    if (!isLoggedIn()) {
+      setModalOpen("guest");
+      return;
     }
+    if (getCurrentRole() !== "member") {
+      setModalOpen("staff");
+      return;
+    }
+    const q = new URLSearchParams();
+    if (room.stay_type === filters.stayType && filters.dateFrom) {
+      if (room.stay_type === "daily") {
+        q.set("check_in", filters.dateFrom);
+        if (filters.dateTo) q.set("check_out", filters.dateTo);
+      } else {
+        q.set("move_in_date", filters.dateFrom);
+      }
+    }
+    const qs = q.toString();
+    navigate(`/rooms/${room.id}/book${qs ? `?${qs}` : ""}`);
   }
 
   return (
@@ -113,7 +129,7 @@ export function RoomsPage() {
         )}
       </div>
 
-      <GuestBookingModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <GuestBookingModal open={Boolean(modalOpen)} variant={modalOpen} onClose={() => setModalOpen(false)} />
     </section>
   );
 }

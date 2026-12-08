@@ -18,6 +18,26 @@
   max-width: 620px;
 }
 
+/* กล่องไม่เลื่อนทั้งก้อน (scrollbar จะตัดมุมโค้ง) — หัว + ปุ่มอยู่กับที่ เลื่อนเฉพาะ .booking-modal__scroll */
+.staff-modal__box.booking-modal--scroll {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.booking-modal__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* เผื่อขอบให้กรอบ focus ของช่องกรอกไม่โดนตัด */
+  padding: 2px;
+  margin: -2px;
+}
+
+.booking-modal--scroll > .staff-modal__actions {
+  flex-shrink: 0;
+}
+
 .booking-modal__status {
   display: flex;
   align-items: center;
@@ -115,6 +135,23 @@
 .booking-modal__confirm {
   margin-top: var(--space-4);
   font-size: var(--font-size-sm);
+}
+
+/* modal ดูสลิป: กล่องไม่เลื่อนทั้งก้อน (scrollbar จะตัดมุมโค้ง) — เลื่อนเฉพาะ .slip-modal__body */
+.staff-modal__box.slip-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.slip-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.slip-modal .staff-modal__actions {
+  flex-shrink: 0;
 }
 
 .slip-modal__image {

@@ -55,3 +55,8 @@
   color: var(--color-primary);
   font-weight: 600;
 }
+
+.auth-card__banner--notice {
+  background: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+}

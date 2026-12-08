@@ -22,11 +22,14 @@ import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
 import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
 import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
 import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
-import { ComingSoonPage } from "../front-office/shared/components/ComingSoonPage";
+import { ProfilePage } from "../front-office/profile/ProfilePage";
+import { MyBookingsPage } from "../front-office/bookings/MyBookingsPage";
+import { BookRoomPage } from "../front-office/booking/BookRoomPage";
+import { PaymentPage } from "../front-office/booking/PaymentPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
 // เส้นทางฝั่ง Guest ตาม docs/c.md ข้อ 9 + โซนผู้ดูแล (docs/task/frontend/06-admin-login.md)
-// หน้าที่ยังไม่ implement ใช้ ComingSoonPage กันพัง (แตก task ทีละหน้าใน docs/task/frontend/) — โซน admin ไม่มี placeholder เหลือแล้ว
+// แตก task ทีละหน้าใน docs/Task-FE/ — ตอนนี้ไม่มี route ไหนเป็น placeholder แล้ว (ComingSoonPage ยังใช้ใน RoomDetailPage)
 export function AppRoutes() {
   return (
     <Routes>
@@ -41,11 +44,14 @@ export function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — หน้าสมาชิกยังไม่อยู่ในขอบเขต (docs/c.md ข้อ 5) เป็น placeholder กันพัง
-            ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login */}
+        {/* ปลายทางของเมนูชื่อผู้ใช้ (ภาพ 23) — เฉพาะสมาชิก · ยังไม่ login → ไปหน้า login ของสมาชิก ไม่ใช่ /admin/login
+            /profile (16-member-profile.md) และ /bookings (17-member-bookings.md) ทำจริงแล้ว */}
         <Route element={<RequireRole roles={["member"]} redirectTo="/login" />}>
-          <Route path="/bookings" element={<ComingSoonPage title="ประวัติการจอง" />} />
-          <Route path="/profile" element={<ComingSoonPage title="ข้อมูลส่วนตัว" />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
+          {/* booking flow (18-member-booking-payment.md): จอง → ชำระเงิน/อัปโหลดสลิป */}
+          <Route path="/rooms/:roomId/book" element={<BookRoomPage />} />
+          <Route path="/bookings/:bookingId/payment" element={<PaymentPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
