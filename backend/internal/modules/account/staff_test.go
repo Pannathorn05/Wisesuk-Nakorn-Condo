@@ -48,11 +48,12 @@ func newBranch(t *testing.T, e env, slug, name string) types.BranchID {
 func createStaff(t *testing.T, e env, email string, branch types.BranchID) *account.User {
 	t.Helper()
 	user, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email:     email,
-		FirstName: "ทดสอบ",
-		LastName:  "ผู้ดูแล",
-		Phone:     "0891112222",
-		BranchID:  branch,
+		Email:      email,
+		NamePrefix: "mr",
+		FirstName:  "ทดสอบ",
+		LastName:   "ผู้ดูแล",
+		Phone:      "0891112222",
+		BranchID:   branch,
 	}, "127.0.0.1")
 	if err != nil {
 		t.Fatalf("CreateAdmin คืน error: %v", err)
@@ -119,10 +120,11 @@ func TestCreateStaffRejectsMissingBranch(t *testing.T) {
 	e := newEnv(t)
 
 	_, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email:     "nobranch@wisetsuk.test",
-		FirstName: "ทดสอบ",
-		LastName:  "ไม่มีสาขา",
-		Phone:     "0891112222",
+		Email:      "nobranch@wisetsuk.test",
+		NamePrefix: "mr",
+		FirstName:  "ทดสอบ",
+		LastName:   "ไม่มีสาขา",
+		Phone:      "0891112222",
 	}, "127.0.0.1")
 
 	assertFieldError(t, err, "branch_id")
@@ -132,11 +134,12 @@ func TestCreateStaffRejectsUnknownBranch(t *testing.T) {
 	e := newEnv(t)
 
 	_, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email:     "ghost@wisetsuk.test",
-		FirstName: "ทดสอบ",
-		LastName:  "สาขาผี",
-		Phone:     "0891112222",
-		BranchID:  999999,
+		Email:      "ghost@wisetsuk.test",
+		NamePrefix: "mr",
+		FirstName:  "ทดสอบ",
+		LastName:   "สาขาผี",
+		Phone:      "0891112222",
+		BranchID:   999999,
 	}, "127.0.0.1")
 
 	assertFieldError(t, err, "branch_id")
@@ -147,11 +150,12 @@ func TestCreateStaffRejectsBranchThatAlreadyHasAdmin(t *testing.T) {
 	e := newEnv(t)
 
 	_, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email:     "second@wisetsuk.test",
-		FirstName: "ทดสอบ",
-		LastName:  "คนที่สอง",
-		Phone:     "0891112222",
-		BranchID:  e.fixture.BranchAID, // สาขานี้มี admin.a ดูแลอยู่แล้วตั้งแต่ fixture
+		Email:      "second@wisetsuk.test",
+		NamePrefix: "mr",
+		FirstName:  "ทดสอบ",
+		LastName:   "คนที่สอง",
+		Phone:      "0891112222",
+		BranchID:   e.fixture.BranchAID, // สาขานี้มี admin.a ดูแลอยู่แล้วตั้งแต่ fixture
 	}, "127.0.0.1")
 
 	assertFieldError(t, err, "branch_id")

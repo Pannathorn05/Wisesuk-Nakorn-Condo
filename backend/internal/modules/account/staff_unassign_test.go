@@ -149,7 +149,7 @@ func TestOccupiedBranchErrorNamesCurrentAdmin(t *testing.T) {
 	e := newEnv(t)
 
 	_, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email: "second@wisetsuk.test", FirstName: "ทดสอบ", LastName: "คนที่สอง",
+		Email: "second@wisetsuk.test", NamePrefix: "mr", FirstName: "ทดสอบ", LastName: "คนที่สอง",
 		BranchID: e.fixture.BranchAID,
 	}, "127.0.0.1")
 
@@ -165,7 +165,7 @@ func TestCreateStaffReplaceCurrentAdmin(t *testing.T) {
 	refreshA := loginRefresh(t, e, "admin.a@wisetsuk.test", testsupport.TestPassword)
 
 	user, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
-		Email: "replacement@wisetsuk.test", FirstName: "ทดสอบ", LastName: "คนแทน",
+		Email: "replacement@wisetsuk.test", NamePrefix: "mr", FirstName: "ทดสอบ", LastName: "คนแทน",
 		BranchID: e.fixture.BranchAID, ReplaceCurrentAdmin: true,
 	}, "127.0.0.1")
 	if err != nil {

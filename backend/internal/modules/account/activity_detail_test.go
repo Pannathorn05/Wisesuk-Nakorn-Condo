@@ -40,7 +40,7 @@ func TestAccountActivityDetail(t *testing.T) {
 	var user *account.User
 	t.Run("register", func(t *testing.T) {
 		tokens, err := e.svc.Register(ctx, account.RegisterInput{
-			Email: "new.member@wisetsuk.test", Password: password,
+			Email: "new.member@wisetsuk.test", Password: password, NamePrefix: "miss",
 			FirstName: "สมาชิก", LastName: "ใหม่", Phone: "0812345678",
 		}, "127.0.0.1")
 		if err != nil {

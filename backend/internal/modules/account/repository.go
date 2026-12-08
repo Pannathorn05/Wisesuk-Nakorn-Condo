@@ -14,7 +14,7 @@ type Repository struct{ db *database.TxManager }
 func NewRepository(db *database.TxManager) *Repository { return &Repository{db: db} }
 
 const userColumns = `
-	u.id, u.email, u.password_hash, u.first_name, u.last_name, u.phone,
+	u.id, u.email, u.password_hash, u.name_prefix, u.first_name, u.last_name, u.phone,
 	u.role, u.branch_id, u.avatar_url, u.is_active, u.must_change_password,
 	u.last_login_at, u.created_at, u.updated_at, COALESCE(b.name, '')`
 
@@ -27,7 +27,7 @@ const notDeleted = ` AND u.deleted_at IS NULL`
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	err := row.Scan(
-		&u.ID, &u.Email, &u.PasswordHash, &u.FirstName, &u.LastName, &u.Phone,
+		&u.ID, &u.Email, &u.PasswordHash, &u.NamePrefix, &u.FirstName, &u.LastName, &u.Phone,
 		&u.Role, &u.BranchID, &u.AvatarURL, &u.IsActive, &u.MustChangePassword,
 		&u.LastLoginAt, &u.CreatedAt, &u.UpdatedAt, &u.BranchName,
 	)
@@ -40,6 +40,7 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 type CreateUserParams struct {
 	Email              string
 	PasswordHash       string
+	NamePrefix         NamePrefix // ค่าว่าง = ยังไม่ได้เลือก (เฉพาะบัญชี OAuth)
 	FirstName          string
 	LastName           string
 	Phone              string
@@ -50,12 +51,12 @@ type CreateUserParams struct {
 
 func (r *Repository) Create(ctx context.Context, p CreateUserParams) (*User, error) {
 	const q = `
-		INSERT INTO users (email, password_hash, first_name, last_name, phone, role, branch_id, must_change_password)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO users (email, password_hash, name_prefix, first_name, last_name, phone, role, branch_id, must_change_password)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING id`
 	var id types.UserID
 	err := r.db.Executor(ctx).QueryRow(ctx, q,
-		normalizeEmail(p.Email), p.PasswordHash,
+		normalizeEmail(p.Email), p.PasswordHash, p.NamePrefix,
 		p.FirstName, p.LastName, p.Phone, p.Role, p.BranchID, p.MustChangePassword,
 	).Scan(&id)
 	if err != nil {
@@ -82,20 +83,22 @@ func (r *Repository) EmailExists(ctx context.Context, email string) (bool, error
 }
 
 type UpdateProfileParams struct {
-	FirstName string
-	LastName  string
-	Phone     string
-	AvatarURL *string
+	NamePrefix *NamePrefix // nil = คงค่าเดิม
+	FirstName  string
+	LastName   string
+	Phone      string
+	AvatarURL  *string
 }
 
 func (r *Repository) UpdateProfile(ctx context.Context, id types.UserID, p UpdateProfileParams) (*User, error) {
 	const q = `
 		UPDATE users SET
 			first_name = $2, last_name = $3, phone = $4,
-			avatar_url = COALESCE($5, avatar_url),
+			avatar_url  = COALESCE($5, avatar_url),
+			name_prefix = COALESCE($6, name_prefix),
 			updated_at = now()
 		WHERE id = $1`
-	tag, err := r.db.Executor(ctx).Exec(ctx, q, id, p.FirstName, p.LastName, p.Phone, p.AvatarURL)
+	tag, err := r.db.Executor(ctx).Exec(ctx, q, id, p.FirstName, p.LastName, p.Phone, p.AvatarURL, p.NamePrefix)
 	if err != nil {
 		return nil, err
 	}
@@ -172,11 +175,12 @@ func (r *Repository) ListStaff(ctx context.Context) ([]User, error) {
 }
 
 type UpdateStaffParams struct {
-	FirstName string
-	LastName  string
-	Phone     string
-	BranchID  *types.BranchID
-	IsActive  bool
+	NamePrefix *NamePrefix // nil = คงค่าเดิม
+	FirstName  string
+	LastName   string
+	Phone      string
+	BranchID   *types.BranchID
+	IsActive   bool
 }
 
 func (r *Repository) UpdateStaff(ctx context.Context, id types.UserID, p UpdateStaffParams) (*User, error) {
@@ -186,9 +190,10 @@ func (r *Repository) UpdateStaff(ctx context.Context, id types.UserID, p UpdateS
 			first_name = $2, last_name = $3, phone = $4,
 			branch_id  = CASE WHEN role = 'admin' THEN $5::bigint ELSE NULL END,
 			is_active  = $6,
+			name_prefix = COALESCE($7, name_prefix),
 			updated_at = now()
 		WHERE id = $1 AND role IN ('admin', 'superadmin')`
-	tag, err := r.db.Executor(ctx).Exec(ctx, q, id, p.FirstName, p.LastName, p.Phone, p.BranchID, p.IsActive)
+	tag, err := r.db.Executor(ctx).Exec(ctx, q, id, p.FirstName, p.LastName, p.Phone, p.BranchID, p.IsActive, p.NamePrefix)
 	if err != nil {
 		return nil, err
 	}

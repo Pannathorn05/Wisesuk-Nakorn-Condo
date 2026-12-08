@@ -119,7 +119,7 @@ func TestActivityLogIgnoresSpoofedForwardedFor(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			app := testsupport.NewApp(t, func(cfg *config.Config) { cfg.TrustedProxies = tc.trusted })
 
-			body := `{"email":"ip@wisetsuk.test","password":"Passw0rd1","first_name":"ไอพี",` +
+			body := `{"email":"ip@wisetsuk.test","password":"Passw0rd1","name_prefix":"mr","first_name":"ไอพี",` +
 				`"last_name":"ทดสอบ","phone":"0800000000"}`
 			req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/register", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")

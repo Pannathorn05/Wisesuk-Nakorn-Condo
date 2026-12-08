@@ -2,6 +2,9 @@
 
 ใหม่สุดอยู่บน · ฝั่งหน้าเว็บอยู่ที่ [frontend/docs](../../../../frontend/docs/01-user/004-staff-management/CHANGELOG.md)
 
+## 2026-12-08 — คำนำหน้าชื่อของผู้ดูแล (AC-18)
+- เพิ่มผู้ดูแลบังคับ `name_prefix` · แก้ผู้ดูแลไม่ส่ง = คงเดิม · รายละเอียดดู [CHANGELOG ของ authentication](../002-authentication/CHANGELOG.md)
+
 ## 2026-10-22 — T-78, T-79: ผู้ดูแลไม่มีสาขาได้ + แทนที่ผู้ดูแลเดิม (AC-53)
 - migration `0009_admin_unassigned.sql`: แทน CHECK `admin_requires_branch` ด้วย `users_branch_only_for_admin`
 - `PUT /superadmin/staff/{id}` ไม่ส่งหรือส่ง `branch_id` เป็น null = ปลดสาขา + เพิกถอน refresh token

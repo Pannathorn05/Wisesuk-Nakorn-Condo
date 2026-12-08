@@ -49,17 +49,36 @@ var errInvalidCredentials = httpx.ErrInvalidCredentials
 // ---------------------------------------------------------------- auth
 
 type RegisterInput struct {
-	Email     string `json:"email"`
-	Password  string `json:"password"`
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
-	Phone     string `json:"phone"`
+	Email      string `json:"email"`
+	Password   string `json:"password"`
+	NamePrefix string `json:"name_prefix"`
+	FirstName  string `json:"first_name"`
+	LastName   string `json:"last_name"`
+	Phone      string `json:"phone"`
+}
+
+// requirePrefix ใช้ตอนสร้างบัญชี — ต้องเลือก 1 ใน 4 ค่า ค่าว่างไม่ผ่าน
+func requirePrefix(v *validate.Validator, value string) NamePrefix {
+	p := NamePrefix(value)
+	v.Check(p.Valid(), "name_prefix", msgNamePrefix)
+	return p
+}
+
+// optionalPrefix ใช้ตอนแก้ไข — ไม่ส่งมา (nil) = คงค่าเดิม ส่งมาต้องเป็น 1 ใน 4 ค่า
+// หน้าเว็บที่ยังไม่มีช่องนี้จึงไม่ล้างค่าที่ผู้ใช้เลือกไว้ทิ้ง
+func optionalPrefix(v *validate.Validator, value *string) *NamePrefix {
+	if value == nil {
+		return nil
+	}
+	p := requirePrefix(v, *value)
+	return &p
 }
 
 func (s *Service) Register(ctx context.Context, in RegisterInput, ip string) (*TokenPair, error) {
 	v := validate.New()
 	email := v.Email("email", in.Email)
 	v.Password("password", in.Password)
+	prefix := requirePrefix(v, in.NamePrefix)
 	firstName := v.Required("first_name", in.FirstName)
 	lastName := v.Required("last_name", in.LastName)
 	phone := v.Phone("phone", in.Phone, true)
@@ -83,7 +102,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ip string) (*T
 	}
 
 	user, err := s.repo.Create(ctx, CreateUserParams{
-		Email: email, PasswordHash: hash,
+		Email: email, PasswordHash: hash, NamePrefix: prefix,
 		FirstName: firstName, LastName: lastName, Phone: phone,
 		Role: types.RoleMember,
 	})
@@ -440,14 +459,16 @@ func (s *Service) Me(ctx context.Context, userID types.UserID) (*User, error) {
 }
 
 type UpdateProfileInput struct {
-	FirstName string  `json:"first_name"`
-	LastName  string  `json:"last_name"`
-	Phone     string  `json:"phone"`
-	AvatarURL *string `json:"avatar_url"`
+	NamePrefix *string `json:"name_prefix"` // ไม่ส่ง = คงค่าเดิม
+	FirstName  string  `json:"first_name"`
+	LastName   string  `json:"last_name"`
+	Phone      string  `json:"phone"`
+	AvatarURL  *string `json:"avatar_url"`
 }
 
 func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identity, in UpdateProfileInput, ip string) (*User, error) {
 	v := validate.New()
+	prefix := optionalPrefix(v, in.NamePrefix)
 	firstName := v.Required("first_name", in.FirstName)
 	lastName := v.Required("last_name", in.LastName)
 	phone := v.Phone("phone", in.Phone, true)
@@ -462,7 +483,7 @@ func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identit
 		return nil, access.MapErr(err)
 	}
 	user, err := s.repo.UpdateProfile(ctx, identity.UserID, UpdateProfileParams{
-		FirstName: firstName, LastName: lastName, Phone: phone, AvatarURL: in.AvatarURL,
+		NamePrefix: prefix, FirstName: firstName, LastName: lastName, Phone: phone, AvatarURL: in.AvatarURL,
 	})
 	if err != nil {
 		return nil, access.MapErr(err)
@@ -477,7 +498,8 @@ func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identit
 // profileFields คือฟิลด์ที่เจ้าของบัญชีแก้เองได้ ใช้ทำ detail.changes
 func profileFields(u *User) map[string]any {
 	return map[string]any{
-		"first_name": u.FirstName, "last_name": u.LastName, "phone": u.Phone, "avatar_url": u.AvatarURL,
+		"name_prefix": string(u.NamePrefix),
+		"first_name":  u.FirstName, "last_name": u.LastName, "phone": u.Phone, "avatar_url": u.AvatarURL,
 	}
 }
 
@@ -560,11 +582,12 @@ func (s *Service) ListStaff(ctx context.Context) ([]User, error) {
 }
 
 type CreateAdminInput struct {
-	Email     string         `json:"email"`
-	FirstName string         `json:"first_name"`
-	LastName  string         `json:"last_name"`
-	Phone     string         `json:"phone"`
-	BranchID  types.BranchID `json:"branch_id"`
+	Email      string         `json:"email"`
+	NamePrefix string         `json:"name_prefix"`
+	FirstName  string         `json:"first_name"`
+	LastName   string         `json:"last_name"`
+	Phone      string         `json:"phone"`
+	BranchID   types.BranchID `json:"branch_id"`
 	// ReplaceCurrentAdmin = ยืนยันให้ปลดผู้ดูแลที่ดูแลสาขานี้อยู่ออกก่อน (AC-53)
 	ReplaceCurrentAdmin bool `json:"replace_current_admin"`
 }
@@ -576,6 +599,7 @@ type CreateAdminInput struct {
 func (s *Service) CreateAdmin(ctx context.Context, identity middleware.Identity, in CreateAdminInput, ip string) (*User, error) {
 	v := validate.New()
 	email := v.Email("email", in.Email)
+	prefix := requirePrefix(v, in.NamePrefix)
 	firstName := v.Required("first_name", in.FirstName)
 	lastName := v.Required("last_name", in.LastName)
 	phone := v.Phone("phone", in.Phone, false)
@@ -617,7 +641,7 @@ func (s *Service) CreateAdmin(ctx context.Context, identity middleware.Identity,
 		}
 		var err error
 		user, err = s.repo.Create(ctx, CreateUserParams{
-			Email: email, PasswordHash: hash,
+			Email: email, PasswordHash: hash, NamePrefix: prefix,
 			FirstName: firstName, LastName: lastName, Phone: phone,
 			Role: types.RoleAdmin, BranchID: &branchID, MustChangePassword: true,
 		})
@@ -695,9 +719,11 @@ func branchString(id *types.BranchID) string {
 }
 
 type UpdateAdminInput struct {
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
-	Phone     string `json:"phone"`
+	// NamePrefix ไม่ส่ง = คงค่าเดิม (ข้อยกเว้นเดียวของ "แก้ผู้ดูแลเป็นการแทนที่ทั้งชุด" ใน AC-18)
+	NamePrefix *string `json:"name_prefix"`
+	FirstName  string  `json:"first_name"`
+	LastName   string  `json:"last_name"`
+	Phone      string  `json:"phone"`
 	// BranchID คือสาขาที่รับผิดชอบ · เป้าหมาย admin ไม่ส่งหรือ null = ปลดออกจากสาขา (AC-53)
 	BranchID *types.BranchID `json:"branch_id"`
 	IsActive *bool           `json:"is_active"`
@@ -716,6 +742,7 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 	}
 
 	v := validate.New()
+	prefix := optionalPrefix(v, in.NamePrefix)
 	firstName := v.Required("first_name", in.FirstName)
 	lastName := v.Required("last_name", in.LastName)
 	phone := v.Phone("phone", in.Phone, false)
@@ -752,7 +779,7 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 		}
 		var err error
 		updated, err = s.repo.UpdateStaff(ctx, adminID, UpdateStaffParams{
-			FirstName: firstName, LastName: lastName, Phone: phone,
+			NamePrefix: prefix, FirstName: firstName, LastName: lastName, Phone: phone,
 			BranchID: in.BranchID, IsActive: isActive,
 		})
 		if err != nil {
@@ -799,7 +826,8 @@ func (s *Service) UpdateAdmin(ctx context.Context, identity middleware.Identity,
 // staffFields คือฟิลด์ของบัญชีผู้ดูแลที่หัวหน้าผู้ดูแลแก้ได้ ใช้ทำ detail.changes
 func staffFields(u *User) map[string]any {
 	return map[string]any{
-		"first_name": u.FirstName, "last_name": u.LastName, "phone": u.Phone,
+		"name_prefix": string(u.NamePrefix),
+		"first_name":  u.FirstName, "last_name": u.LastName, "phone": u.Phone,
 		"branch_id": branchString(u.BranchID), "is_active": u.IsActive,
 	}
 }
