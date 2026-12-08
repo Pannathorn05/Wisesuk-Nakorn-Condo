@@ -64,7 +64,10 @@
   margin-top: var(--space-4);
   font-size: var(--font-size-xl);
   font-weight: 700;
-  overflow-wrap: anywhere;
+  /* บรรทัดเดียวเสมอ — useFitText ย่อตัวอักษรตามความยาวชื่อ · ยาวมากจนถึงขนาดต่ำสุดแล้วตัดด้วย … */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .profile-card__email {

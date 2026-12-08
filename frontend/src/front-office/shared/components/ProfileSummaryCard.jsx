@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useFitText } from "../../../hooks/useFitText";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { IconCalendar, IconCheck } from "../../../components/icons/index";
 import { displayName } from "../../layout/UserMenu";
@@ -9,6 +10,9 @@ import { avatarInitial, formatBookingCount, formatMemberSince } from "../utils/p
 export function ProfileSummaryCard({ user, bookingCount, bookingCountLoading }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(user?.avatar_url) && !imgFailed;
+  const nameRef = useRef(null);
+  const name = displayName(user);
+  useFitText(nameRef, name);
 
   return (
     <aside className="profile-card">
@@ -19,7 +23,9 @@ export function ProfileSummaryCard({ user, bookingCount, bookingCountLoading }) 
           avatarInitial(user)
         )}
       </div>
-      <h2 className="profile-card__name">{displayName(user)}</h2>
+      <h2 className="profile-card__name" ref={nameRef} title={name}>
+        {name}
+      </h2>
       <p className="profile-card__email">{user?.email}</p>
 
       <dl className="profile-card__stats">
