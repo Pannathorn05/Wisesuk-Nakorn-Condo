@@ -1,8 +1,8 @@
 // กฎของฟอร์มจองห้องพัก (docs/task/frontend/18-member-booking-payment.md) — mirror CreateBookingRequest ของ backend
 // คีย์ errors ตรงกับชื่อ field ของ backend เพื่อ merge กับ error.fields ของ 422 ได้ตรง ๆ
 import { formatPrice } from "../../../utils/formatPrice";
+import { isValidPhone, PHONE_ERROR } from "../../../utils/phone";
 
-export const PHONE_PATTERN = /^[0-9\-\s()+]{8,20}$/;
 
 // backend เป็น string อิสระ ไม่มี enum (Gap 5)
 export const RELATION_OPTIONS = ["บิดา", "มารดา", "คู่สมรส", "พี่น้อง", "ญาติ", "เพื่อน", "อื่น ๆ"];
@@ -41,10 +41,10 @@ export function validateBooking(values, stayType, todayKey) {
 
   const phone = v.guest_phone.trim();
   if (!phone) errors.guest_phone = "กรุณากรอกเบอร์โทรศัพท์";
-  else if (!PHONE_PATTERN.test(phone)) errors.guest_phone = "เบอร์โทรศัพท์ไม่ถูกต้อง (ตัวเลข 8-20 หลัก)";
+  else if (!isValidPhone(phone)) errors.guest_phone = PHONE_ERROR;
 
   const emergency = v.emergency_phone.trim();
-  if (emergency && !PHONE_PATTERN.test(emergency)) errors.emergency_phone = "เบอร์ติดต่อฉุกเฉินไม่ถูกต้อง";
+  if (emergency && !isValidPhone(emergency)) errors.emergency_phone = "เบอร์ติดต่อฉุกเฉินต้องเป็นตัวเลข 10 หลัก";
   if (emergency && !v.emergency_relation) errors.emergency_relation = "กรุณาเลือกความสัมพันธ์";
 
   if (stayType === "daily") {

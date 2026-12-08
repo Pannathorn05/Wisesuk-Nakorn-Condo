@@ -3,7 +3,7 @@ import { formatMemberSince, avatarInitial, formatBookingCount } from "../../shar
 
 describe("validateProfile", () => {
   test("ผ่านเมื่อครบและเบอร์ถูกรูป", () => {
-    expect(validateProfile({ first_name: "เพราะใจ", last_name: "ใจดี", phone: "080-000-0000" })).toEqual({});
+    expect(validateProfile({ first_name: "เพราะใจ", last_name: "ใจดี", phone: "0800000000" })).toEqual({});
   });
   test("ช่องว่าง (รวมช่องที่มีแต่ space) ไม่ผ่าน", () => {
     expect(validateProfile({ first_name: "  ", last_name: "", phone: "" })).toEqual({
@@ -15,7 +15,9 @@ describe("validateProfile", () => {
   test("เบอร์ผิดรูป / สั้นเกิน", () => {
     expect(validateProfile({ first_name: "a", last_name: "b", phone: "abc" }).phone).toBeTruthy();
     expect(validateProfile({ first_name: "a", last_name: "b", phone: "1234567" }).phone).toBeTruthy();
-    expect(validateProfile({ first_name: "a", last_name: "b", phone: "+66 (80) 000 0000" }).phone).toBeUndefined();
+    expect(validateProfile({ first_name: "a", last_name: "b", phone: "080-000-0000" }).phone).toBeTruthy(); // ต้องเป็นตัวเลขล้วน
+    expect(validateProfile({ first_name: "a", last_name: "b", phone: "08000000001" }).phone).toBeTruthy(); // เกิน 10 หลัก
+    expect(validateProfile({ first_name: "a", last_name: "b", phone: "0971509194" }).phone).toBeUndefined();
   });
   test("ชื่อยาวเกิน 100", () => {
     expect(validateProfile({ first_name: "ก".repeat(101), last_name: "b", phone: "0800000000" }).first_name).toBeTruthy();

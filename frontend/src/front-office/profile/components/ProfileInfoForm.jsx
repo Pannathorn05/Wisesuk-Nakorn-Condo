@@ -6,9 +6,11 @@ import { apiErrorText } from "../../shared/utils/apiErrorText";
 import { AuthInput } from "../../../components/auth/AuthInput";
 import { IconUser, IconPhone, IconMail } from "../../../components/icons/index";
 import { validateProfile, isProfileChanged, normalizeProfile } from "../utils/profileValidation";
+import { sanitizePhone, PHONE_INPUT_PROPS } from "../../../utils/phone";
 
 function toValues(user) {
-  return { first_name: user?.first_name || "", last_name: user?.last_name || "", phone: user?.phone || "" };
+  // เบอร์เดิมที่มี - หรือช่องว่าง (ข้อมูลก่อนมีกฎ 10 หลัก) แสดงเป็นตัวเลขล้วน
+  return { first_name: user?.first_name || "", last_name: user?.last_name || "", phone: sanitizePhone(user?.phone) };
 }
 
 // แท็บข้อมูลส่วนตัว (ภาพ 25, FE-83) — แสดงเฉพาะช่องที่ backend บันทึกได้จริง (Gap 1)
@@ -96,13 +98,13 @@ export function ProfileInfoForm({ user, onSaved }) {
 
       <AuthInput
         label="เบอร์โทรศัพท์"
-        type="tel"
+        {...PHONE_INPUT_PROPS}
         icon={<IconPhone width={18} height={18} />}
         autoComplete="tel"
-        placeholder={editing ? "080-000-0000" : "-"}
+        placeholder={editing ? "0800000000" : "-"}
         value={values.phone}
         readOnly={readOnly}
-        onChange={(e) => updateField("phone", e.target.value)}
+        onChange={(e) => updateField("phone", sanitizePhone(e.target.value))}
         error={fieldErrors.phone}
       />
 

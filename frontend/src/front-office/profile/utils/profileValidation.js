@@ -1,7 +1,8 @@
+import { isValidPhone, PHONE_ERROR } from "../../../utils/phone";
+
 // กฎ validate ของหน้าข้อมูลส่วนตัว mirror backend (docs/openapi.yaml UpdateProfileRequest / ChangePasswordRequest
 // + backend/internal/validate) — เช็คก่อนยิงเพื่อลด round-trip · backend ยังเป็นคนตัดสินสุดท้าย (422 fields ต้องแสดงได้เสมอ)
 // คีย์ของ errors ตรงกับชื่อ field ของ backend เพื่อ merge กับ error.fields ได้ตรง ๆ
-export const PHONE_PATTERN = /^[0-9\-\s()+]{8,20}$/;
 const NAME_MAX = 100;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
@@ -28,7 +29,7 @@ export function validateProfile(values) {
   if (!last_name) errors.last_name = "กรุณากรอกนามสกุล";
   else if ([...last_name].length > NAME_MAX) errors.last_name = `นามสกุลต้องไม่เกิน ${NAME_MAX} ตัวอักษร`;
   if (!phone) errors.phone = "กรุณากรอกเบอร์โทรศัพท์";
-  else if (!PHONE_PATTERN.test(phone)) errors.phone = "เบอร์โทรศัพท์ไม่ถูกต้อง (ตัวเลข 8-20 หลัก)";
+  else if (!isValidPhone(phone)) errors.phone = PHONE_ERROR;
   return errors;
 }
 

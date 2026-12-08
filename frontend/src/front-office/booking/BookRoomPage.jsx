@@ -24,6 +24,7 @@ import {
 } from "./utils/bookingForm";
 import "../../components/auth/AuthForm.css";
 import "./BookingFlow.css";
+import { sanitizePhone, PHONE_INPUT_PROPS } from "../../utils/phone";
 
 const STAY_TYPE_TEXT = { daily: "รายวัน", monthly: "รายเดือน" };
 const BLOCKED_STATUS = { occupied: "ห้องนี้มีผู้เช่าอยู่แล้ว", maintenance: "ห้องนี้อยู่ระหว่างปรับปรุง" };
@@ -73,7 +74,7 @@ export function BookRoomPage() {
       ...v,
       guest_first_name: v.guest_first_name || user.first_name || "",
       guest_last_name: v.guest_last_name || user.last_name || "",
-      guest_phone: v.guest_phone || user.phone || "",
+      guest_phone: v.guest_phone || sanitizePhone(user.phone),
     }));
   }, [user]);
 
@@ -238,21 +239,21 @@ export function BookRoomPage() {
           <div className="bk-grid bk-grid--contact">
             <AuthInput
               label="เบอร์โทรศัพท์"
-              type="tel"
+              {...PHONE_INPUT_PROPS}
               icon={<IconPhone width={18} height={18} />}
-              placeholder="080-000-0000"
+              placeholder="0800000000"
               value={values.guest_phone}
-              onChange={(e) => update({ guest_phone: e.target.value })}
+              onChange={(e) => update({ guest_phone: sanitizePhone(e.target.value) })}
               error={fieldErrors.guest_phone}
               autoComplete="tel"
             />
             <AuthInput
               label="เบอร์ติดต่อฉุกเฉิน"
-              type="tel"
+              {...PHONE_INPUT_PROPS}
               icon={<IconPhone width={18} height={18} />}
               placeholder="-"
               value={values.emergency_phone}
-              onChange={(e) => update({ emergency_phone: e.target.value })}
+              onChange={(e) => update({ emergency_phone: sanitizePhone(e.target.value) })}
               error={fieldErrors.emergency_phone}
             />
             <BookingField label="ความสัมพันธ์" error={fieldErrors.emergency_relation}>

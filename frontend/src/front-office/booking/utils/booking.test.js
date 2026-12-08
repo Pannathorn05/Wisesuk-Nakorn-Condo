@@ -10,7 +10,7 @@ import { validatePayment, validateSlip, buildTransferredAt, initialPaymentValues
 import { getPaymentAccount } from "../../../config/paymentAccount";
 
 const TODAY = "2026-12-08";
-const guest = { ...emptyBookingValues(), guest_first_name: "อรุณ", guest_last_name: "ดีใจ", guest_phone: "080-000-0000" };
+const guest = { ...emptyBookingValues(), guest_first_name: "อรุณ", guest_last_name: "ดีใจ", guest_phone: "0800000000" };
 
 test("nightsBetween", () => {
   expect(nightsBetween("2026-12-08", "2026-12-10")).toBe(2);

@@ -7,6 +7,7 @@ import { AuthCard } from "../../components/auth/AuthCard";
 import { AuthInput } from "../../components/auth/AuthInput";
 import { IconUser, IconPhone, IconMail, IconLockClosed } from "../../components/icons/index";
 import "../../components/auth/AuthForm.css";
+import { sanitizePhone, PHONE_INPUT_PROPS } from "../../utils/phone";
 
 const INITIAL_FORM = {
   first_name: "",
@@ -96,12 +97,12 @@ export function RegisterPage() {
 
         <AuthInput
           label="เบอร์โทรศัพท์"
-          type="tel"
+          {...PHONE_INPUT_PROPS}
           icon={<IconPhone width={18} height={18} />}
           placeholder="08xxxxxxxx"
           autoComplete="tel"
           value={form.phone}
-          onChange={(e) => updateField("phone", e.target.value)}
+          onChange={(e) => updateField("phone", sanitizePhone(e.target.value))}
           error={fieldErrors.phone}
         />
 
