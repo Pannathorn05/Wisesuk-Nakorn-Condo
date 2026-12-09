@@ -65,7 +65,7 @@ func New(cfg *config.Config, pool *pgxpool.Pool, files *storage.LocalStore) *Ser
 	}
 
 	branchMod := branch.New(db, rec, assets)
-	accountMod := account.New(db, authMgr, rec, branchMod.Service, oauthMgr, web, cfg.StaffDefaultPassword)
+	accountMod := account.New(db, authMgr, rec, branchMod.Service, oauthMgr, web, cfg.StaffDefaultPassword, assets)
 	roomMod := room.New(db, rec, assets)
 	bookingMod := booking.New(db, roomMod.Service, branchMod.Service, accountMod.Service, rec, files)
 	reportingMod := reporting.New(db, roomMod.Service, bookingMod.Service)

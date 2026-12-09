@@ -108,6 +108,19 @@ func (r *Repository) UpdateProfile(ctx context.Context, id types.UserID, p Updat
 	return r.GetByID(ctx, id)
 }
 
+// UpdateAvatar ตั้งรูปโปรไฟล์เป็น URL ของไฟล์ที่เพิ่งอัปโหลด
+func (r *Repository) UpdateAvatar(ctx context.Context, id types.UserID, url string) (*User, error) {
+	tag, err := r.db.Executor(ctx).Exec(ctx,
+		`UPDATE users SET avatar_url = $2, updated_at = now() WHERE id = $1`, id, url)
+	if err != nil {
+		return nil, err
+	}
+	if tag.RowsAffected() == 0 {
+		return nil, database.ErrNotFound
+	}
+	return r.GetByID(ctx, id)
+}
+
 // UpdatePassword ตั้งรหัสผ่านใหม่
 //
 // mustChange บอกว่ารหัสที่ตั้งนี้เป็นรหัสตั้งต้นที่คนอื่นตั้งให้หรือไม่ —

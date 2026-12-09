@@ -6,6 +6,7 @@ import (
 	"backend/internal/auth"
 	"backend/internal/database"
 	"backend/internal/shared/audit"
+	"backend/internal/storage"
 )
 
 // Module รวมทุกชั้นของเรื่อง "บัญชีผู้ใช้" ไว้ด้วยกัน:
@@ -17,10 +18,10 @@ type Module struct {
 }
 
 func New(db *database.TxManager, authMgr *auth.Manager, rec *audit.Recorder, branches BranchChecker,
-	provider OAuthProvider, web WebConfig, staffDefaultPassword string) *Module {
+	provider OAuthProvider, web WebConfig, staffDefaultPassword string, files *storage.DBStore) *Module {
 	repo := NewRepository(db)
 	svc := NewService(repo, db, authMgr, rec, branches, staffDefaultPassword)
-	return &Module{Repo: repo, Service: svc, Handler: NewHandler(svc, provider, web)}
+	return &Module{Repo: repo, Service: svc, Handler: NewHandler(svc, provider, web, files)}
 }
 
 // PublicRoutes — ไม่ต้องเข้าสู่ระบบ
@@ -42,6 +43,7 @@ func (m *Module) PublicRoutes(r gin.IRoutes) {
 func (m *Module) AuthedRoutes(r gin.IRoutes) {
 	r.GET("/me", m.Handler.Me)
 	r.PUT("/me", m.Handler.UpdateMe)
+	r.POST("/me/avatar", m.Handler.UploadAvatar)
 	r.POST("/me/password", m.Handler.ChangePassword)
 	r.GET("/me/notifications", m.Handler.ListNotifications)
 	r.POST("/me/notifications/read", m.Handler.MarkNotificationsRead)
