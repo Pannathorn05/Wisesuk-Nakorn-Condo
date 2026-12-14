@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { createStaff, updateStaff } from "../../../api/superadminApi";
 import { IconClose } from "../../../components/icons/index";
+import { NAME_PREFIX_OPTIONS, NAME_PREFIX_ERROR, isValidNamePrefix, namePrefixField } from "../../../utils/namePrefix";
 import "./StaffModal.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,6 +12,7 @@ const PHONE_RE = /^[0-9\-\s()+]{8,20}$/;
 
 function initialForm(staff) {
   return {
+    name_prefix: staff?.name_prefix || "",
     first_name: staff?.first_name || "",
     last_name: staff?.last_name || "",
     email: staff?.email || "",
@@ -60,6 +62,8 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
   // mirror กฎของ backend ไว้ฝั่ง client เพื่อลด round-trip ที่ต้อง fail จริง
   function validate() {
     const errors = {};
+    // ตอนเพิ่มบังคับ · ตอนแก้บัญชีเดิมที่ยังว่างอยู่ ปล่อยว่างได้ (ไม่ส่ง = คงค่าเดิม)
+    if (!isEdit && !isValidNamePrefix(form.name_prefix)) errors.name_prefix = NAME_PREFIX_ERROR;
     if (!form.first_name.trim()) errors.first_name = "กรุณากรอกชื่อ";
     if (!form.last_name.trim()) errors.last_name = "กรุณากรอกนามสกุล";
     // เบอร์ของผู้ดูแลเว้นว่างได้ (backend: v.Phone(..., false)) — admin ใน seed ไม่มีเบอร์ทั้ง 3 คน
@@ -100,6 +104,7 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
     try {
       if (isEdit) {
         const body = {
+          ...namePrefixField(form.name_prefix),
           first_name: form.first_name.trim(),
           last_name: form.last_name.trim(),
           phone: form.phone.trim(),
@@ -112,6 +117,7 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
       } else {
         await createStaff({
           email: form.email.trim(),
+          name_prefix: form.name_prefix,
           first_name: form.first_name.trim(),
           last_name: form.last_name.trim(),
           phone: form.phone.trim(),
@@ -145,6 +151,21 @@ export function StaffFormModal({ open, staff, branchOptions, onClose, onSaved })
         )}
 
         <form onSubmit={handleSubmit} noValidate>
+          <label className="staff-field">
+            คำนำหน้าชื่อ
+            <select value={form.name_prefix} onChange={(e) => updateField("name_prefix", e.target.value)}>
+              <option value="" disabled>
+                เลือกคำนำหน้าชื่อ
+              </option>
+              {NAME_PREFIX_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            {fieldErrors.name_prefix && <span className="staff-field__error">{fieldErrors.name_prefix}</span>}
+          </label>
+
           <div className="staff-modal__row">
             <label className="staff-field">
               ชื่อ

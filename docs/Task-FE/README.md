@@ -1,5 +1,7 @@
 # Frontend Guest — แผนงานทีละหน้า
 
+> **ย้ายไป `frontend/docs/` ครบแล้ว** (01–15 เมื่อ 2026-10-16 · 16–18 เมื่อ 2026-12-09) — โฟลเดอร์นี้เป็นต้นฉบับอ้างอิงเท่านั้น งานใหม่เขียนที่ [frontend/docs](../../frontend/docs/README.md)
+
 แตก task จาก `frontend/prototype/ตัวอย่าง Website v2.pdf` ทีละหน้าจอ ตามขอบเขต Guest ที่กำหนดใน `docs/c.md` และ `.claude/CLAUDE.md`
 อ้างอิง API จริงจาก `docs/openapi.yaml` เท่านั้น — ไม่เดา ไม่สร้าง endpoint ใหม่ ไม่ mock แทนของจริง
 

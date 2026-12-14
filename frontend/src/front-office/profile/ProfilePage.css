@@ -52,6 +52,11 @@
   gap: var(--space-5);
 }
 
+/* คำนำหน้าชื่อ (กล่องเล็ก) | ชื่อ | นามสกุล */
+.profile-form__row--name {
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr);
+}
+
 /* ช่องอ่านอย่างเดียว (โหมดดู / อีเมล) — ไม่ต้องมีกรอบ focus เหมือนช่องที่แก้ได้ */
 .profile-form .auth-input__field:has(input[readonly]) {
   border-color: transparent;

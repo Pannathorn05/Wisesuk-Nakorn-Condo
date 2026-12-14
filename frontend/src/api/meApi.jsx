@@ -20,8 +20,9 @@ export function getMe(signal) {
 // PUT /api/v1/me -> { data: User } · first_name/last_name/phone บังคับทุกครั้ง
 // UpdateProfileRequest เป็น additionalProperties: false → ส่งได้เฉพาะ field ใน schema (ส่งเกิน = 400)
 // ไม่ส่ง avatar_url = คงค่าเดิม (สมาชิกยังไม่มี endpoint อัปโหลดรูป — Gap 2)
-export function updateMe({ first_name, last_name, phone }) {
-  return apiClient.put("/me", { first_name, last_name, phone });
+// name_prefix ส่งเฉพาะเมื่อเลือกแล้ว (ไม่ส่ง = คงค่าเดิม · ส่ง '' = 422) — normalizeProfile ตัดค่าว่างออกให้แล้ว
+export function updateMe({ name_prefix, first_name, last_name, phone }) {
+  return apiClient.put("/me", { ...(name_prefix ? { name_prefix } : {}), first_name, last_name, phone });
 }
 
 // POST /api/v1/me/password -> { data: { message } } · สำเร็จแล้ว backend เพิกถอน refresh token ทุกใบ

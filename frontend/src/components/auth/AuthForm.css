@@ -10,6 +10,11 @@
   gap: var(--space-4);
 }
 
+/* คำนำหน้าชื่อ (กล่องเล็ก) | ชื่อ | นามสกุล */
+.auth-form__row--name {
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr);
+}
+
 .auth-form__meta {
   display: flex;
   align-items: center;

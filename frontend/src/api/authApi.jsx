@@ -1,7 +1,7 @@
 import { apiClient } from "./client";
 
 // POST /api/v1/auth/register -> AuthResult { access_token, refresh_token, user }
-// body ต้องมีแค่ email/password/first_name/last_name/phone (additionalProperties: false — ห้ามส่ง role)
+// body ต้องมีแค่ email/password/name_prefix/first_name/last_name/phone · name_prefix บังคับ (mr/mrs/miss/unspecified) (additionalProperties: false — ห้ามส่ง role)
 export function register(body) {
   return apiClient.post("/auth/register", body);
 }

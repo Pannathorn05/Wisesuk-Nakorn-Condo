@@ -11,7 +11,9 @@
 - FE-37 · Implement · Modal แก้ไขผู้ดูแล · AC-39 · FE-36 · ✅ เสร็จ 2026-09-22 · [FRONTEND](tasks/FRONTEND.md)
 - FE-38 · Implement · ลบผู้ดูแล · AC-39 · FE-35 · ✅ เสร็จ 2026-09-22 (ข้อความยืนยันยังผิด ดู backlog) · [FRONTEND](tasks/FRONTEND.md)
 - FE-39 · Implement · Responsive + Visual QA · AC-39 · FE-35–FE-38 · ✅ เสร็จ 2026-09-22 · [FRONTEND](tasks/FRONTEND.md)
+- FE-99 · Implement · ช่องคำนำหน้าชื่อใน modal เพิ่ม (บังคับ) / แก้ไข (ไม่บังคับ ส่งเมื่อเลือก) · AC-39 · FE-36, FE-37, FE-98 · ✅ เสร็จ 2026-12-08 · [CHANGELOG](CHANGELOG.md)
 
 ## ตรวจความครบถ้วนกับ spec
+- AC-39 ข้อคำนำหน้าชื่อ → FE-99
 - AC-39 [ช่องว่าง] ระงับบัญชีและตั้งรหัสใหม่ → ยังไม่มี task (backlog)
 - AC-39 [ช่องว่าง] ข้อความลบถาวร → ยังไม่มี task (backlog · ตรวจ 2026-10-16 ยังผิดอยู่)

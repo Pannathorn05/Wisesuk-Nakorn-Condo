@@ -2,6 +2,12 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/01-user/002-authentication/CHANGELOG.md)
 
+## 2026-12-08 — FE-98 คำนำหน้าชื่อในหน้าสมัครสมาชิก
+- ระบบหลังบ้าน (commit 6a7a612, migration 0012) บังคับ `name_prefix` ตอนสมัคร → ไม่ส่ง = 422 · เป็น breaking change ที่หน้าเว็บรู้ตอนจะ merge เข้า `main`
+- `utils/namePrefix.js` (ตัวเลือก 4 ค่า, ตรวจค่า, แปลงเป็นภาษาไทย) + `components/auth/AuthSelect.jsx` (dropdown หน้าตาเดียวกับ `AuthInput`) + `utils/namePrefix.test.js`
+- `RegisterPage` ช่องคำนำหน้าชื่อหน้าสุดแถวเดียวกับชื่อ-นามสกุล กว้าง 110px · จอ ≤480px ยุบเป็นแถวเดียว · `validateRegister` บังคับเลือก
+- ตรวจ: test 101/101 · `CI=true` build ผ่าน · ยังไม่ได้สมัครจริงในเบราว์เซอร์กับระบบหลังบ้านที่มี migration 0012
+
 ## 2026-10-16 — ย้ายเอกสารมา frontend/docs
 - spec AC-36, 37, 43, 44 และ FE-21–FE-29 ย้ายมาจาก `docs/SPEC.md`, `docs/Task-FE/05-login-register.md`, `06-admin-login.md`
 
