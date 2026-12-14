@@ -495,6 +495,26 @@ func (s *Service) UpdateProfile(ctx context.Context, identity middleware.Identit
 	return user, nil
 }
 
+// SetAvatar ตั้งรูปโปรไฟล์จากไฟล์ที่อัปโหลดผ่าน POST /me/avatar (url คือ /files/:id ที่เก็บแล้ว)
+//
+// บันทึกเป็น user.update_profile เหมือนแก้โปรไฟล์ เพราะเป็นการแก้ฟิลด์เดียวกัน (avatar_url)
+// รูปเก่าไม่ถูกลบจากตาราง assets — แถวหนึ่งถูกใช้ร่วมได้หลายที่ (dedup ด้วย checksum) ลบเองไม่ปลอดภัย
+func (s *Service) SetAvatar(ctx context.Context, identity middleware.Identity, url, ip string) (*User, error) {
+	before, err := s.repo.GetByID(ctx, identity.UserID)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+	user, err := s.repo.UpdateAvatar(ctx, identity.UserID, url)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+
+	s.record(ctx, identity, "user.update_profile", "user", user.ID.String(), map[string]any{
+		"changes": audit.Changes(profileFields(before), profileFields(user)),
+	}, ip)
+	return user, nil
+}
+
 // profileFields คือฟิลด์ที่เจ้าของบัญชีแก้เองได้ ใช้ทำ detail.changes
 func profileFields(u *User) map[string]any {
 	return map[string]any{

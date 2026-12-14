@@ -13,6 +13,7 @@ import (
 	"backend/internal/middleware"
 	"backend/internal/oauth"
 	"backend/internal/shared/types"
+	"backend/internal/storage"
 )
 
 // OAuthProvider คือสิ่งเดียวที่ module นี้ต้องรู้เกี่ยวกับ package oauth
@@ -37,10 +38,12 @@ type Handler struct {
 	svc   *Service
 	oauth OAuthProvider
 	web   WebConfig
+	// files เก็บรูปโปรไฟล์ลงตาราง assets เหมือนรูปสาขา/ห้อง — ไม่พึ่งดิสก์ จึงไม่หายตอน deploy ใหม่
+	files *storage.DBStore
 }
 
-func NewHandler(svc *Service, provider OAuthProvider, web WebConfig) *Handler {
-	return &Handler{svc: svc, oauth: provider, web: web}
+func NewHandler(svc *Service, provider OAuthProvider, web WebConfig, files *storage.DBStore) *Handler {
+	return &Handler{svc: svc, oauth: provider, web: web, files: files}
 }
 
 // ---------------------------------------------------------------- auth
@@ -301,6 +304,25 @@ func (h *Handler) UpdateMe(c *gin.Context) {
 		return
 	}
 	user, err := h.svc.UpdateProfile(c.Request.Context(), identity, in, middleware.ClientIP(c))
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	httpx.OK(c, user)
+}
+
+// POST /api/v1/me/avatar — multipart: image (JPG/PNG/WEBP ไม่เกิน MAX_UPLOAD_BYTES)
+//
+// อัปโหลดรูปโปรไฟล์ของตัวเอง ตัวไฟล์ถูกเก็บลงตาราง assets แล้วบันทึกเป็น URL /files/:id
+func (h *Handler) UploadAvatar(c *gin.Context) {
+	identity := middleware.MustIdentity(c)
+
+	avatarURL, err := h.files.SaveFromRequest(c, "image")
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	user, err := h.svc.SetAvatar(c.Request.Context(), identity, avatarURL, middleware.ClientIP(c))
 	if err != nil {
 		httpx.Error(c, err)
 		return

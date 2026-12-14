@@ -238,6 +238,7 @@ Base URL: `/api/v1` — ทุก response ห่อด้วย `{"data": ...}`
 |---|---|---|
 | GET | `/me` | ข้อมูลผู้ใช้ปัจจุบัน |
 | PUT | `/me` | แก้ไขข้อมูลส่วนตัว |
+| POST | `/me/avatar` | อัปโหลดรูปโปรไฟล์ (multipart: `image` JPG/PNG/WEBP) เก็บใน DB เป็น `/files/:id` |
 | POST | `/me/password` | เปลี่ยนรหัสผ่าน (เตะ session อื่นออกทั้งหมด) |
 | GET | `/me/notifications` | รายการแจ้งเตือน + จำนวนที่ยังไม่อ่าน |
 | POST | `/me/notifications/read` | ทำเครื่องหมายว่าอ่านแล้ว |
