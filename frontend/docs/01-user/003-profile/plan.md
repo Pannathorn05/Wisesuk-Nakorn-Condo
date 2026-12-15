@@ -7,4 +7,5 @@
 - แท็บข้อมูลส่วนตัว `components/ProfileInfoForm.jsx` · แท็บรหัสผ่าน `components/ChangePasswordForm.jsx` · กฎ validate `utils/profileValidation.js` (+ `profile.test.js`)
 - API: `api/meApi.jsx` (`getMe`, `updateMe`, `changePassword`) · จำนวนการจองจาก `meta.total_items` ของ `GET /bookings?page_size=1`
 - คำนำหน้าชื่อ: `utils/namePrefix.js` + `components/auth/AuthSelect.jsx` (ใช้ร่วมกับหน้าสมัครสมาชิกและฟอร์มผู้ดูแล)
+- รูปโปรไฟล์: `front-office/shared/components/ProfileAvatar.jsx` (แสดงรูป + ปุ่มกล้องเมื่อส่ง `onChanged`) · `api/meApi.jsx` `uploadAvatar` (`POST /me/avatar` field `image`) · กฎไฟล์ `utils/imageUpload.js` · ส่ง `onAvatarChanged` ผ่าน `AccountLayout` → `ProfileSummaryCard` เฉพาะหน้า `/profile`
 - ชื่อในการ์ดอยู่บรรทัดเดียว: `hooks/useFitText.jsx` ย่อขนาดตัวอักษรตามความกว้าง ต่ำสุด 14px แล้วตัดด้วย …

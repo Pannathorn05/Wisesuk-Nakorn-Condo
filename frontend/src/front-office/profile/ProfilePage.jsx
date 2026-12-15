@@ -56,6 +56,7 @@ export function ProfilePage() {
       userError={error}
       bookingCount={count}
       bookingCountLoading={countLoading}
+      onAvatarChanged={setUser}
     >
       <div className="profile-tabs" role="tablist" aria-label="หมวดข้อมูลส่วนตัว">
         {TABS.map((t) => (

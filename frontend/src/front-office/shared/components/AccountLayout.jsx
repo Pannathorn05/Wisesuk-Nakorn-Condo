@@ -13,6 +13,7 @@ export function AccountLayout({
   onRetryUser,
   bookingCount,
   bookingCountLoading,
+  onAvatarChanged,
   children,
 }) {
   let card;
@@ -30,7 +31,15 @@ export function AccountLayout({
         </div>
       </aside>
     );
-  else card = <ProfileSummaryCard user={user} bookingCount={bookingCount} bookingCountLoading={bookingCountLoading} />;
+  else
+    card = (
+      <ProfileSummaryCard
+        user={user}
+        bookingCount={bookingCount}
+        bookingCountLoading={bookingCountLoading}
+        onAvatarChanged={onAvatarChanged}
+      />
+    );
 
   return (
     <section className="section account-page">

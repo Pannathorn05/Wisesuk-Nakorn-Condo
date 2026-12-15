@@ -19,10 +19,18 @@ export function getMe(signal) {
 
 // PUT /api/v1/me -> { data: User } · first_name/last_name/phone บังคับทุกครั้ง
 // UpdateProfileRequest เป็น additionalProperties: false → ส่งได้เฉพาะ field ใน schema (ส่งเกิน = 400)
-// ไม่ส่ง avatar_url = คงค่าเดิม (สมาชิกยังไม่มี endpoint อัปโหลดรูป — Gap 2)
+// ไม่ส่ง avatar_url = คงค่าเดิม (เปลี่ยนรูปใช้ uploadAvatar ข้างล่าง)
 // name_prefix ส่งเฉพาะเมื่อเลือกแล้ว (ไม่ส่ง = คงค่าเดิม · ส่ง '' = 422) — normalizeProfile ตัดค่าว่างออกให้แล้ว
 export function updateMe({ name_prefix, first_name, last_name, phone }) {
   return apiClient.put("/me", { ...(name_prefix ? { name_prefix } : {}), first_name, last_name, phone });
+}
+
+// POST /api/v1/me/avatar (multipart field "image" · JPG/PNG/WEBP ≤ 5MB) -> { data: User } ที่ avatar_url เป็นรูปใหม่
+// ทุก role ใช้ได้ · 400 = ไม่แนบไฟล์ / ชนิดไฟล์ผิด / ใหญ่เกิน (ข้อความไทยจาก backend)
+export function uploadAvatar(file) {
+  const form = new FormData();
+  form.append("image", file);
+  return apiClient.post("/me/avatar", form);
 }
 
 // POST /api/v1/me/password -> { data: { message } } · สำเร็จแล้ว backend เพิกถอน refresh token ทุกใบ
