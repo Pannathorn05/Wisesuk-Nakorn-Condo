@@ -2,6 +2,11 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-15 — รูปโปรไฟล์ในปุ่มชื่อผู้ใช้ (header)
+- ผู้ใช้สั่ง: ปุ่มชื่อมุมขวาบน (`front-office/layout/UserMenu.jsx`) ใช้รูปโปรไฟล์วงกลม 24px แทนไอคอนคน · ไม่มี `avatar_url` หรือโหลดรูปไม่ได้ → ไอคอนคนแบบเดิม
+- เปลี่ยนรูปที่ `/profile` แล้ว header เปลี่ยนตามทันที (`setTokens({ user })` → `useCurrentUser`)
+- ตรวจ: test 110/110 · `CI=true` build ผ่าน · eslint สะอาด · ยังไม่ได้ตรวจในเบราว์เซอร์
+
 ## 2026-12-14 — FE-103 ปุ่มเปลี่ยนรูปโปรไฟล์
 - ระบบหลังบ้านเพิ่ม `POST /me/avatar` แล้ว (commit e04e2c6 · multipart field `image` · JPG/PNG/WEBP ≤ 5MB · ตอบ `User` ที่มี `avatar_url` ใหม่เป็น URL เต็ม `/files/:id`)
 - `ProfileAvatar.jsx` (ใหม่) แยกรูปวงกลมออกจาก `ProfileSummaryCard` · ปุ่มกล้องมุมขวาล่างตามภาพ 25 · พรีวิวด้วย object URL ระหว่างอัปโหลด (รูปจางลง + "กำลังอัปโหลดรูป...") · สำเร็จ → `setUser` + `setTokens({ user })` · พัง → รูปเดิม + ข้อความใต้รูป · เลือกไฟล์เดิมซ้ำได้

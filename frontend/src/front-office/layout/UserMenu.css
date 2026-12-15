@@ -31,6 +31,17 @@
   white-space: nowrap;
 }
 
+/* รูปโปรไฟล์แทนไอคอนคน — ใหญ่กว่าไอคอนเล็กน้อยให้เห็นหน้า แต่ไม่ดันความสูงปุ่ม */
+.user-menu__avatar {
+  width: 24px;
+  height: 24px;
+  margin-block: -3px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-border);
+}
+
 .user-menu__btn svg {
   flex-shrink: 0;
 }

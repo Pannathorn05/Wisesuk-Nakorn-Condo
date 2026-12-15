@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { getHomePathForRole, isAdminRole } from "../../utils/roleRoutes";
@@ -18,6 +18,23 @@ export function displayName(user) {
   return [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "สมาชิก";
 }
 
+// รูปโปรไฟล์วงกลมเล็กในปุ่มชื่อ — มี avatar_url และโหลดได้ → รูป · ไม่มี / โหลดไม่ได้ → ไอคอนคนแบบเดิม
+function UserMenuAvatar({ url }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [url]);
+
+  if (!url || failed) return <IconUser width={18} height={18} />;
+  return (
+    <img
+      src={url}
+      alt=""
+      className="user-menu__avatar"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 // ปุ่มชื่อผู้ใช้ + dropdown (ภาพ 23): ไอคอนคน · ชื่อ · ลูกศร (ชี้ขึ้นตอนเปิด) → ประวัติการจอง / ข้อมูลส่วนตัว / ── / ออกจากระบบ (แดง)
 export function UserMenu({ user, onLogout }) {
   const ref = useRef(null);
@@ -33,7 +50,7 @@ export function UserMenu({ user, onLogout }) {
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <IconUser width={18} height={18} />
+        <UserMenuAvatar url={user?.avatar_url} />
         <span className="user-menu__name">{displayName(user)}</span>
         <IconChevronDown width={16} height={16} className="user-menu__chevron" />
       </button>
