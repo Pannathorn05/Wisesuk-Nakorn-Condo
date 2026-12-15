@@ -2,10 +2,15 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-15 — ลบรูปโปรไฟล์ `DELETE /me/avatar` (AC-29, คำขอจากทีมหน้าเว็บ)
+- ทุกบทบาท · `avatar_url` เป็นค่าว่าง · บันทึก `user.update_profile` + `changes.avatar_url`
+- ค่าไม่เปลี่ยน (ลบตอนไม่มีรูป หรืออัปโหลดไฟล์เดิมซ้ำ) → 200 ไม่บันทึกประวัติ
+- เทส: `TestDeleteAvatar`, `TestDeleteAvatarRequiresLogin` แดง 405 ก่อน implement แล้วเขียว · ALL เขียว · CHECK สะอาด
+
 ## 2026-12-08 — อัปโหลดรูปโปรไฟล์ `POST /me/avatar` (AC-29)
 - multipart ช่อง `image` → เก็บลงตาราง `assets` ผ่าน `storage.DBStore` ตัวเดียวกับรูปสาขา/ห้อง → `avatar_url` = `/files/:id` · ไม่พึ่งดิสก์ รูปไม่หายตอน deploy ใหม่
 - ใช้ได้ทุกบทบาท · บันทึก `user.update_profile` + `changes.avatar_url` (ไม่เพิ่ม action ใหม่) · `PUT /me` ยังรับ `avatar_url` เป็นลิงก์เหมือนเดิม
-- ไม่มีลบรูปโปรไฟล์ (ผู้ใช้ไม่ได้เลือก) · รูปเก่าค้างใน `assets` → backlog
+- ยังไม่มีลบรูปโปรไฟล์ (เพิ่มภายหลัง 2026-12-15) · รูปเก่าค้างใน `assets` → backlog
 - เทส: `account/avatar_test.go` 3 เทส (ยิง HTTP ผ่าน router จริง) แดง 404 ก่อน implement แล้วเขียว · ALL เขียว · CHECK สะอาด
 - `docs/openapi.yaml` ยังไม่ได้เพิ่มช่องทางนี้ (permission ห้ามเขียนโฟลเดอร์ `docs/`)
 

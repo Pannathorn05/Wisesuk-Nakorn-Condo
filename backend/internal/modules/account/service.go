@@ -504,6 +504,10 @@ func (s *Service) SetAvatar(ctx context.Context, identity middleware.Identity, u
 	if err != nil {
 		return nil, access.MapErr(err)
 	}
+	// ค่าเดิมอยู่แล้ว (ลบตอนไม่มีรูป หรืออัปโหลดไฟล์เดิมซ้ำ) → ไม่มีอะไรเปลี่ยน ไม่ต้องบันทึกประวัติ
+	if before.AvatarURL == url {
+		return before, nil
+	}
 	user, err := s.repo.UpdateAvatar(ctx, identity.UserID, url)
 	if err != nil {
 		return nil, access.MapErr(err)
@@ -513,6 +517,12 @@ func (s *Service) SetAvatar(ctx context.Context, identity middleware.Identity, u
 		"changes": audit.Changes(profileFields(before), profileFields(user)),
 	}, ip)
 	return user, nil
+}
+
+// RemoveAvatar ลบรูปโปรไฟล์ (DELETE /me/avatar) → avatar_url เป็นค่าว่าง
+// ไฟล์ใน assets ไม่ถูกลบด้วยเหตุผลเดียวกับ SetAvatar
+func (s *Service) RemoveAvatar(ctx context.Context, identity middleware.Identity, ip string) (*User, error) {
+	return s.SetAvatar(ctx, identity, "", ip)
 }
 
 // profileFields คือฟิลด์ที่เจ้าของบัญชีแก้เองได้ ใช้ทำ detail.changes
@@ -725,8 +735,11 @@ func (s *Service) claimBranch(ctx context.Context, identity middleware.Identity,
 	if err := s.repo.RevokeAllRefreshTokens(ctx, current.ID); err != nil {
 		return err
 	}
-	s.record(ctx, identity, "admin.unassign", "user", current.ID.String(),
-		map[string]any{"from_branch_id": branchID.String(), "reason": "replaced"}, ip)
+	// email/name บอกว่าใครถูกปลด หน้าประวัติไม่ต้องแปลงรหัสผู้ใช้เอง (เหมือน admin.delete)
+	s.record(ctx, identity, "admin.unassign", "user", current.ID.String(), map[string]any{
+		"email": current.Email, "name": current.FullName(),
+		"from_branch_id": branchID.String(), "reason": "replaced",
+	}, ip)
 	return nil
 }
 

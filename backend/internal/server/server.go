@@ -37,12 +37,13 @@ type Server struct {
 	Reporting *reporting.Module
 }
 
-func New(cfg *config.Config, pool *pgxpool.Pool, files *storage.LocalStore) *Server {
+func New(cfg *config.Config, pool *pgxpool.Pool, _ *storage.LocalStore) *Server {
 	db := database.NewTxManager(pool)
 	rec := audit.NewRecorder(db)
 	authMgr := auth.NewManager(cfg.JWTSecret, cfg.AccessTokenTTL, cfg.RefreshTokenTTL, cfg.BcryptCost)
 
-	// รูปสาขา/ห้องเก็บในฐานข้อมูล ส่วนสลิปโอนเงินยังเป็นไฟล์บนดิสก์ (files)
+	// รูปสาขา/ห้อง/โปรไฟล์เก็บใน assets (สาธารณะ) ส่วนสลิปโอนเงินอยู่ใน payment_slips ของ booking (ตรวจสิทธิ์)
+	// LocalStore (ดิสก์) ไม่มี module ไหนเขียนแล้ว · /uploads ยังเสิร์ฟรูปตัวอย่างเดิมจาก UPLOAD_DIR โดยตรง
 	assets := storage.NewDBStore(db, cfg.PublicBaseURL, cfg.MaxUploadBytes)
 
 	// ลำดับการสร้างคือลำดับการพึ่งพา:
@@ -67,7 +68,7 @@ func New(cfg *config.Config, pool *pgxpool.Pool, files *storage.LocalStore) *Ser
 	branchMod := branch.New(db, rec, assets)
 	accountMod := account.New(db, authMgr, rec, branchMod.Service, oauthMgr, web, cfg.StaffDefaultPassword, assets)
 	roomMod := room.New(db, rec, assets)
-	bookingMod := booking.New(db, roomMod.Service, branchMod.Service, accountMod.Service, rec, files)
+	bookingMod := booking.New(db, roomMod.Service, branchMod.Service, accountMod.Service, rec, cfg.PublicBaseURL, cfg.MaxUploadBytes)
 	reportingMod := reporting.New(db, roomMod.Service, bookingMod.Service)
 
 	return &Server{

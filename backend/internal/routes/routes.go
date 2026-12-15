@@ -7,6 +7,8 @@ package routes
 
 import (
 	"net/http"
+	"path"
+	"strings"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -112,14 +114,24 @@ func New(s *server.Server) http.Handler {
 }
 
 // serveUpload เสิร์ฟไฟล์ใน uploadDir แบบ read-only และกันไม่ให้ไล่ดูรายชื่อไฟล์ทั้งโฟลเดอร์
+//
+// โฟลเดอร์ slips/ ไม่เสิร์ฟเด็ดขาด: สลิปเก่าที่ค้างบนดิสก์มีชื่อและเลขบัญชีจริงของลูกค้า
+// สลิปปัจจุบันอยู่ในตาราง payment_slips และเปิดผ่านช่องทางที่ตรวจสิทธิ์เท่านั้น (AC-17)
 func serveUpload(uploadDir string) gin.HandlerFunc {
 	fileServer := http.StripPrefix("/uploads/", http.FileServer(http.Dir(uploadDir)))
 	return func(c *gin.Context) {
 		p := c.Param("filepath")
-		if p == "" || p == "/" || p[len(p)-1] == '/' {
+		if p == "" || p == "/" || p[len(p)-1] == '/' || isPrivateUpload(p) {
 			httpx.Error(c, httpx.ErrNotFound)
 			return
 		}
 		fileServer.ServeHTTP(c.Writer, c.Request)
 	}
+}
+
+// isPrivateUpload ตรวจจากพาธที่ clean แล้ว กันการอ้อมด้วย ../ หรือ // และไม่สนตัวพิมพ์
+// เพราะดิสก์บางระบบ (Windows, macOS) มองว่า SLIPS กับ slips คือโฟลเดอร์เดียวกัน
+func isPrivateUpload(p string) bool {
+	clean := strings.ToLower(path.Clean("/" + p))
+	return clean == "/slips" || strings.HasPrefix(clean, "/slips/")
 }

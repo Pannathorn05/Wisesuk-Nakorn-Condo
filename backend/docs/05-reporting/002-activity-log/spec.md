@@ -42,11 +42,11 @@
 | `auth.login_failed` | `email`, `reason` = `unknown_email` · `wrong_password` · `no_password` · `rate_limited` · `account_disabled` |
 | `auth.logout` | — |
 | `auth.oauth_login` · `auth.oauth_link` · `auth.oauth_register` | `provider`, `email` |
-| `user.update_profile` | `changes` (`name_prefix`, `first_name`, `last_name`, `phone`, `avatar_url`) · มาจาก `PUT /me` หรือ `POST /me/avatar` |
+| `user.update_profile` | `changes` (`name_prefix`, `first_name`, `last_name`, `phone`, `avatar_url`) · มาจาก `PUT /me`, `POST /me/avatar` หรือ `DELETE /me/avatar` |
 | `user.change_password` | `first_set` (true = บัญชี OAuth ตั้งรหัสครั้งแรก) |
 | `admin.create` | `email`, `name`, `branch_id` |
 | `admin.update` | `email`, `is_active`, `from_branch_id`, `to_branch_id`, `password_reset`, `changes` |
-| `admin.unassign` | `from_branch_id`, `reason` |
+| `admin.unassign` | `email`, `name` (ของผู้ดูแลที่ถูกปลด), `from_branch_id`, `reason` |
 | `admin.delete` | `email`, `name`, `branch_id` |
 
 - ล็อกอินผิด (รวมถูกจำกัดจำนวนครั้งและบัญชีใช้งานไม่ได้) → บันทึก `auth.login_failed` · อีเมลตรงกับบัญชี → ผู้กระทำคือบัญชีนั้น สาขาของบันทึกคือสาขาของบัญชีนั้น · ไม่ตรง → `actor_id` และ `actor_role` เป็น null

@@ -2,6 +2,10 @@
 
 ใหม่สุดอยู่บน · ฝั่งหน้าเว็บอยู่ที่ [frontend/docs](../../../../frontend/docs/01-user/004-staff-management/CHANGELOG.md)
 
+## 2026-12-15 — `admin.unassign` บอกว่าใครถูกปลด (AC-53, คำขอจากทีมหน้าเว็บ)
+- detail เพิ่ม `email` และ `name` ของผู้ดูแลที่ถูกปลด (เดิมมีแค่ `from_branch_id`, `reason`) · รายการเก่าที่บันทึกไปแล้วไม่ถูกเติมย้อนหลัง
+- เทส: `TestUnassignActivityDetail` แดงก่อนแก้แล้วเขียว
+
 ## 2026-12-08 — คำนำหน้าชื่อของผู้ดูแล (AC-18)
 - เพิ่มผู้ดูแลบังคับ `name_prefix` · แก้ผู้ดูแลไม่ส่ง = คงเดิม · รายละเอียดดู [CHANGELOG ของ authentication](../002-authentication/CHANGELOG.md)
 

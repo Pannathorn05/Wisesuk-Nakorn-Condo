@@ -44,6 +44,7 @@ func (m *Module) AuthedRoutes(r gin.IRoutes) {
 	r.GET("/me", m.Handler.Me)
 	r.PUT("/me", m.Handler.UpdateMe)
 	r.POST("/me/avatar", m.Handler.UploadAvatar)
+	r.DELETE("/me/avatar", m.Handler.DeleteAvatar)
 	r.POST("/me/password", m.Handler.ChangePassword)
 	r.GET("/me/notifications", m.Handler.ListNotifications)
 	r.POST("/me/notifications/read", m.Handler.MarkNotificationsRead)
