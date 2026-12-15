@@ -8,7 +8,7 @@ export function GuestLayout() {
   return (
     <>
       <Header />
-      <main>
+      <main className="guest-main">
         <Outlet />
       </main>
       <Footer />
