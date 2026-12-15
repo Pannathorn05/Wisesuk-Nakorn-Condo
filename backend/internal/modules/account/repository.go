@@ -469,6 +469,51 @@ func (r *Repository) ClearLoginFailures(ctx context.Context, email, ip string) e
 	return err
 }
 
+// ---------------------------------------------------------------- change password limit
+
+// CountPasswordChangeFailures นับครั้งที่กรอกรหัสเดิมผิดของบัญชีนี้ภายใน window
+// พร้อมวินาทีจนครั้งเก่าสุดหลุดหน้าต่าง (ใช้ตอบ Retry-After) · เวลาคำนวณที่ DB เหมือน CountLoginFailures
+func (r *Repository) CountPasswordChangeFailures(ctx context.Context, userID types.UserID, window time.Duration) (count, retryAfter int, err error) {
+	const q = `
+		SELECT count(*),
+		       COALESCE(ceil(extract(epoch FROM min(created_at) + make_interval(secs => $2) - now())), 0)::int
+		FROM password_change_attempts
+		WHERE user_id = $1 AND created_at > now() - make_interval(secs => $2)`
+	err = r.db.Executor(ctx).QueryRow(ctx, q, userID, window.Seconds()).Scan(&count, &retryAfter)
+	return count, retryAfter, err
+}
+
+// RecordPasswordChangeFailure บันทึกการกรอกรหัสเดิมผิดหนึ่งครั้ง คืนจำนวนครั้งในหน้าต่างรวมครั้งนี้
+// แล้วลบแถวที่หลุดหน้าต่างไปแล้วทิ้ง
+func (r *Repository) RecordPasswordChangeFailure(ctx context.Context, userID types.UserID, ip string, window time.Duration) (int, error) {
+	exec := r.db.Executor(ctx)
+	if _, err := exec.Exec(ctx,
+		`INSERT INTO password_change_attempts (user_id, ip) VALUES ($1, $2)`, userID, ip); err != nil {
+		return 0, err
+	}
+	if _, err := exec.Exec(ctx,
+		`DELETE FROM password_change_attempts WHERE created_at < now() - make_interval(secs => $1)`, window.Seconds()); err != nil {
+		return 0, err
+	}
+	n, _, err := r.CountPasswordChangeFailures(ctx, userID, window)
+	return n, err
+}
+
+// LockForPasswordChange ล็อกแถวบัญชีจนจบธุรกรรม ให้การเปลี่ยนรหัสของบัญชีเดียวกันทำทีละคำขอ
+// ไม่งั้นยิงพร้อมกันหลายคำขอจะผ่านการนับเพดานไปพร้อมกันก่อนที่ใครจะบันทึกความผิด
+func (r *Repository) LockForPasswordChange(ctx context.Context, userID types.UserID) error {
+	var one int
+	err := r.db.Executor(ctx).QueryRow(ctx, `SELECT 1 FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&one)
+	return database.NormalizeErr(err)
+}
+
+// ClearPasswordChangeFailures ล้างตัวนับของบัญชีหลังเปลี่ยนรหัสสำเร็จ
+func (r *Repository) ClearPasswordChangeFailures(ctx context.Context, userID types.UserID) error {
+	_, err := r.db.Executor(ctx).Exec(ctx,
+		`DELETE FROM password_change_attempts WHERE user_id = $1`, userID)
+	return err
+}
+
 // ---------------------------------------------------------------- helpers
 
 func normalizeEmail(s string) string { return strings.ToLower(strings.TrimSpace(s)) }

@@ -2,6 +2,13 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-15 — จำกัดการกรอกรหัสเดิมผิดที่ `POST /me/password` (AC-29, T-80, T-81)
+- ผิด 5 ครั้งใน 15 นาที → 429 `too_many_requests` + `Retry-After` · นับต่อบัญชี · ครั้งที่ 5 เพิกถอน refresh token ทุกใบ · สำเร็จล้างตัวนับ
+- migration `0014_password_change_attempts.sql` · ล็อกแถวบัญชีกันยิงพร้อมกันหลุดเพดาน
+- action ใหม่ `user.change_password_failed` (`reason`, `sessions_revoked`)
+- หน้าเว็บ: ต้องรับมือ 429 ที่หน้าเปลี่ยนรหัส (แสดงข้อความจาก `error.message`) · ผิดครบ 5 ครั้ง refresh จะใช้ไม่ได้ ผู้ใช้จะถูกพาออกจากระบบเมื่อ access token หมดอายุ
+- เทส: `account/password_change_limit_test.go` 9 เทส แดงก่อน implement แล้วเขียว · ALL เขียว · CHECK สะอาด · ค้าง `docs/openapi.yaml`
+
 ## 2026-12-15 — ลบรูปโปรไฟล์ `DELETE /me/avatar` (AC-29, คำขอจากทีมหน้าเว็บ)
 - ทุกบทบาท · `avatar_url` เป็นค่าว่าง · บันทึก `user.update_profile` + `changes.avatar_url`
 - ค่าไม่เปลี่ยน (ลบตอนไม่มีรูป หรืออัปโหลดไฟล์เดิมซ้ำ) → 200 ไม่บันทึกประวัติ
