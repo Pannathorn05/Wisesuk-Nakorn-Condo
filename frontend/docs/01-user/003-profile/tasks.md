@@ -19,7 +19,7 @@
 - FE-105 · Implement · หน้าต่างดูตัวอย่างรูปโปรไฟล์ก่อนกดยืนยันเปลี่ยนรูป · ผู้ใช้สั่ง · FE-103 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
 - FE-106 · Implement · หน้าต่างยืนยันสรุปข้อมูลที่เปลี่ยนก่อนบันทึกข้อมูลส่วนตัว · ผู้ใช้สั่ง · FE-83, FE-105 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
 - FE-107 · Implement · คำเตือน "ออกจากระบบทุกอุปกรณ์" ในแท็บเปลี่ยนรหัสผ่าน · ผู้ใช้สั่ง · FE-84 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
-- FE-108 · Implement · ตัวกัน route: ธง `must_change_password` → พาไปหน้าเปลี่ยนรหัสของผู้ดูแล · AC-48, AC-37 · FE-104 · ⬜ ยังไม่เริ่ม · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
+- FE-108 · Implement · ตัวกัน route: ธง `must_change_password` → พาไปหน้าเปลี่ยนรหัสของผู้ดูแล · AC-48, AC-37 · FE-104 · ✅ เสร็จ 2026-12-15 (ยังไม่ได้ตรวจกับระบบหลังบ้านจริง — ทำใน FE-110) · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
 - FE-109 · Implement · หน้าตาโหมดบังคับเปลี่ยนรหัส (ซ่อนแท็บข้อมูล, กล่องข้อความ, เมนู sidebar กดไม่ได้) · AC-48 · FE-108 · ⬜ ยังไม่เริ่ม · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
 - FE-110 · QA · ตรวจกับระบบหลังบ้านจริง (รีเซ็ต → บังคับเปลี่ยน → คืนค่า DB) + เอกสาร · AC-48, AC-37 · FE-108, FE-109, FE-111 · ⬜ ยังไม่เริ่ม · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
 

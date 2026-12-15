@@ -35,10 +35,13 @@
 - อ่านจาก authStorage (reload แล้วยังกันได้) + re-render เมื่อ auth เปลี่ยน (`useCurrentUser`)
 
 **DoD**
-- [ ] ธง `true`: เปิด `/admin`, `/admin/bookings`, `/superadmin/staff` ฯลฯ → ไป `/{role}/profile?tab=password`
-- [ ] ธง `false` / ไม่มี field: ทุกหน้าเหมือนเดิม
-- [ ] หน้าบ้านสาธารณะไม่โดนกัน
-- [ ] unit test ครบ 3 ข้อบน · eslint · `CI=true` build ผ่าน
+- [x] ธง `true`: เปิด `/admin`, `/admin/bookings`, `/superadmin/staff` ฯลฯ → ไป `/{role}/profile?tab=password`
+- [x] ธง `false` / ไม่มี field: ทุกหน้าเหมือนเดิม
+- [x] หน้าบ้านสาธารณะไม่โดนกัน (ตัวกันอยู่แค่ใต้ `AdminShell`)
+- [x] unit test ครบ 3 ข้อบน · eslint · `CI=true` build ผ่าน
+
+> ✅ เสร็จ 2026-12-15: `components/auth/RequirePasswordChange.jsx` (`passwordChangeRedirect` + component) ซ้อนใต้ `AdminShell` ทั้ง admin และ superadmin ใน `routes/AppRoutes.jsx`
+> ระหว่างรอ FE-109 หน้าโปรไฟล์ยังเห็นแท็บ "ข้อมูลส่วนตัว" แต่กดแล้วถูกพากลับแท็บรหัสผ่าน และเมนู sidebar ยังกดได้แต่ถูกพากลับเช่นกัน
 
 ## FE-109 · หน้าตาโหมดบังคับเปลี่ยนรหัส
 ขึ้นกับ: FE-108 · AC-48

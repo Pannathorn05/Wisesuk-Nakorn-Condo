@@ -3,6 +3,7 @@ import { GuestLayout } from "../front-office/layout/GuestLayout";
 import { AdminAuthLayout } from "../components/layout/AdminAuthLayout";
 import { AdminShell } from "../components/layout/AdminShell";
 import { RequireRole } from "../components/auth/RequireRole";
+import { RequirePasswordChange } from "../components/auth/RequirePasswordChange";
 import { HomePage } from "../front-office/home/HomePage";
 import { BranchesPage } from "../front-office/branches/BranchesPage";
 import { BranchDetailPage } from "../front-office/branches/BranchDetailPage";
@@ -66,13 +67,16 @@ export function AppRoutes() {
           ทำจริงแล้ว: แดชบอร์ด (11-admin-dashboard.md) + จัดการการจอง (12-admin-bookings.md) + จัดการห้องพัก (13-admin-rooms.md) + รายละเอียดสาขา (14-admin-branch.md) + สมาชิก (15-admin-members.md) — ครบทั้ง 5 เมนูแล้ว */}
       <Route element={<RequireRole roles={["admin"]} />}>
         <Route element={<AdminShell />}>
-          <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="/admin/bookings" element={<AdminBookingsPage />} />
-          <Route path="/admin/rooms" element={<AdminRoomsPage />} />
-          <Route path="/admin/branch" element={<AdminBranchPage />} />
-          <Route path="/admin/members" element={<AdminMembersPage />} />
-          {/* ข้อมูลส่วนตัวผู้ดูแล (FE-104) — ไม่มีใน prototype ผู้ใช้สั่งเพิ่ม · หน้าเดียวกับ /superadmin/profile */}
-          <Route path="/admin/profile" element={<StaffProfilePage />} />
+          {/* ยังมีธง must_change_password → ทุกหน้าพาไป /admin/profile?tab=password (FE-108) */}
+          <Route element={<RequirePasswordChange />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+            <Route path="/admin/rooms" element={<AdminRoomsPage />} />
+            <Route path="/admin/branch" element={<AdminBranchPage />} />
+            <Route path="/admin/members" element={<AdminMembersPage />} />
+            {/* ข้อมูลส่วนตัวผู้ดูแล (FE-104) — ไม่มีใน prototype ผู้ใช้สั่งเพิ่ม · หน้าเดียวกับ /superadmin/profile */}
+            <Route path="/admin/profile" element={<StaffProfilePage />} />
+          </Route>
         </Route>
       </Route>
 
@@ -80,12 +84,14 @@ export function AppRoutes() {
           ครบทั้ง 4 เมนูแล้ว (docs/c.md ข้อ 5) */}
       <Route element={<RequireRole roles={["superadmin"]} />}>
         <Route element={<AdminShell />}>
-          <Route path="/superadmin" element={<SuperAdminDashboardPage />} />
-          <Route path="/superadmin/staff" element={<StaffPage />} />
-          <Route path="/superadmin/branches" element={<SuperAdminBranchesPage />} />
-          <Route path="/superadmin/branches/:branchId" element={<BranchEditPage />} />
-          <Route path="/superadmin/activity-logs" element={<ActivityLogsPage />} />
-          <Route path="/superadmin/profile" element={<StaffProfilePage />} />
+          <Route element={<RequirePasswordChange />}>
+            <Route path="/superadmin" element={<SuperAdminDashboardPage />} />
+            <Route path="/superadmin/staff" element={<StaffPage />} />
+            <Route path="/superadmin/branches" element={<SuperAdminBranchesPage />} />
+            <Route path="/superadmin/branches/:branchId" element={<BranchEditPage />} />
+            <Route path="/superadmin/activity-logs" element={<ActivityLogsPage />} />
+            <Route path="/superadmin/profile" element={<StaffProfilePage />} />
+          </Route>
         </Route>
       </Route>
     </Routes>
