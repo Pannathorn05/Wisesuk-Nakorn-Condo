@@ -330,6 +330,18 @@ func (h *Handler) UploadAvatar(c *gin.Context) {
 	httpx.OK(c, user)
 }
 
+// DELETE /api/v1/me/avatar — ลบรูปโปรไฟล์ของตัวเอง (ไม่มีรูปอยู่แล้ว = สำเร็จเหมือนกัน)
+func (h *Handler) DeleteAvatar(c *gin.Context) {
+	identity := middleware.MustIdentity(c)
+
+	user, err := h.svc.RemoveAvatar(c.Request.Context(), identity, middleware.ClientIP(c))
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	httpx.OK(c, user)
+}
+
 // POST /api/v1/me/password
 func (h *Handler) ChangePassword(c *gin.Context) {
 	identity := middleware.MustIdentity(c)
