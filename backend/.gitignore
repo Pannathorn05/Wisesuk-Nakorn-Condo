@@ -3,7 +3,10 @@
 .env.local
 .env.production
 
-# ไฟล์ที่ผู้ใช้อัปโหลด (สลิป / รูปภาพ)
+# สลิปโอนเงินเก่าที่ค้างบนดิสก์ — มีชื่อและเลขบัญชีจริงของลูกค้า ห้าม commit
+# (สลิปปัจจุบันเก็บในตาราง payment_slips ไม่ลงดิสก์แล้ว · รูปเดโมใน uploads/<slug>/ ยังต้อง commit)
+uploads/slips/
+
 scripts/postman/
 
 # binary
