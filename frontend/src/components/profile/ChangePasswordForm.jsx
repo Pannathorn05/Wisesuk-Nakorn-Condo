@@ -100,6 +100,11 @@ export function ChangePasswordForm({ loginPath = "/login" }) {
         </ul>
       </div>
 
+      {/* FE-107: บอกผลข้างเคียงก่อนกด — backend เพิกถอน refresh token ทุกใบเมื่อเปลี่ยนสำเร็จ */}
+      <p className="profile-form__warning">
+        เมื่อเปลี่ยนรหัสผ่านแล้ว ระบบจะออกจากระบบในทุกอุปกรณ์ รวมถึงเครื่องนี้ กรุณาเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่
+      </p>
+
       {formError && (
         <p className="profile-form__banner profile-form__banner--error" role="alert">
           {formError}

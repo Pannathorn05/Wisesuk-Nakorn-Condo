@@ -99,6 +99,16 @@
   padding-left: var(--space-5);
 }
 
+/* คำเตือนก่อนกดเปลี่ยนรหัสผ่าน (FE-107) — โทนเหลืองอ่อน ไม่ใช่ error */
+.profile-form__warning {
+  border-left: 3px solid #b7791f;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(183, 121, 31, 0.1);
+  color: #7a4f12;
+  font-size: var(--font-size-xs);
+}
+
 .profile-form__banner {
   border-radius: var(--radius-sm);
   padding: var(--space-3);
