@@ -122,7 +122,7 @@ backend/
 │   ├── middleware/           ตรวจ token, จำกัดสิทธิ์, logging, recover
 │   ├── config/               อ่าน env + ตรวจค่าที่จำเป็น
 │   ├── httpx/                รูปแบบ response/error + ตัวช่วยอ่าน query
-│   ├── storage/              รับไฟล์อัปโหลด — รูปเก็บในฐานข้อมูล, สลิปเก็บลงดิสก์
+│   ├── storage/              รับไฟล์อัปโหลด — ตรวจชนิดและขนาดรูป, รูปสาธารณะเก็บใน assets
 │   └── validate/             ตรวจข้อมูลเข้า พร้อมข้อความไทยรายฟิลด์
 │
 ├── docker/pgadmin/           ตั้งค่าเซิร์ฟเวอร์ให้ pgAdmin อัตโนมัติ
@@ -252,6 +252,7 @@ Base URL: `/api/v1` — ทุก response ห่อด้วย `{"data": ...}`
 | GET | `/bookings` | ประวัติการจองของตนเอง (กรอง `status`, `stay_type`) |
 | GET | `/bookings/{id}` | รายละเอียดการจอง + สลิปล่าสุด |
 | POST | `/bookings/{id}/payment` | แจ้งชำระเงิน + อัปโหลดสลิป (`multipart/form-data`) |
+| GET | `/bookings/{id}/payments/{paymentID}/slip` | เปิดไฟล์สลิป — เจ้าของใบ, Admin สาขาเดียวกัน, Super Admin (คนอื่นได้ 404) |
 | POST | `/bookings/{id}/cancel` | ยกเลิกการจอง |
 
 `POST /bookings/{id}/payment` รับเป็น multipart: `slip` (ไฟล์), `amount`, `transferred_at`, `note`
@@ -300,8 +301,14 @@ Base URL: `/api/v1` — ทุก response ห่อด้วย `{"data": ...}`
 - `POST /admin/branch/images` แบบ JSON ยังใช้ได้ สำหรับรูปที่โฮสต์ไว้ที่อื่นอยู่แล้ว —
   ตรวจแค่ว่าเป็น URL แบบ `http`/`https` ที่มี host จริง (กัน `javascript:` / `data:`)
 
-**สลิปโอนเงิน** ยังเก็บเป็นไฟล์บนดิสก์ที่ `UPLOAD_DIR` และเสิร์ฟผ่าน `/uploads/*` เหมือนเดิม
-เพราะเป็นหลักฐานการเงินที่ต้องคุมเองว่ามีจริงและไม่หาย
+**สลิปโอนเงิน** เก็บในฐานข้อมูลเช่นกัน แต่แยกไว้ในตาราง `payment_slips` ที่**ไม่เปิดสาธารณะ**
+เพราะมีชื่อและเลขบัญชีจริงของลูกค้า
+
+- `payment.slip_url` = `{PUBLIC_BASE_URL}/api/v1/bookings/{id}/payments/{paymentID}/slip`
+  ต้องส่ง `Authorization: Bearer <token>` ไปด้วย ใช้เป็น `src` ของ `<img>` ตรง ๆ ไม่ได้ —
+  หน้าเว็บต้อง fetch แล้วแสดงเป็น blob · ตอบ `Cache-Control: private, no-store`
+- สลิปถูกบันทึกหลังตรวจใบจองผ่าน ในธุรกรรมเดียวกับการแจ้งชำระ คำขอที่ถูกปฏิเสธจึงไม่ทิ้งสลิปค้าง
+- `/uploads/slips/...` ตอบ 404 เสมอ (`/uploads/*` เหลือไว้เสิร์ฟรูปเดโมเท่านั้น)
 
 ### หัวหน้าผู้ดูแลระบบ (Super Admin) เท่านั้น
 

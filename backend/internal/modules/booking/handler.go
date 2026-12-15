@@ -1,6 +1,7 @@
 package booking
 
 import (
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -13,12 +14,12 @@ import (
 )
 
 type Handler struct {
-	svc   *Service
-	files *storage.LocalStore
+	svc            *Service
+	maxUploadBytes int64
 }
 
-func NewHandler(svc *Service, files *storage.LocalStore) *Handler {
-	return &Handler{svc: svc, files: files}
+func NewHandler(svc *Service, maxUploadBytes int64) *Handler {
+	return &Handler{svc: svc, maxUploadBytes: maxUploadBytes}
 }
 
 // ---------------------------------------------------------------- member
@@ -95,7 +96,7 @@ func (h *Handler) SubmitPayment(c *gin.Context) {
 		httpx.Error(c, err)
 		return
 	}
-	if err := h.files.ParseMultipart(c); err != nil {
+	if err := storage.ParseMultipart(c, h.maxUploadBytes); err != nil {
 		httpx.Error(c, err)
 		return
 	}
@@ -120,7 +121,8 @@ func (h *Handler) SubmitPayment(c *gin.Context) {
 		return
 	}
 
-	slipURL, err := h.files.SaveFromRequest(c, "slip", "slips")
+	// อ่านสลิปเข้าหน่วยความจำเท่านั้น ยังไม่บันทึกจนกว่า service ตรวจใบจองผ่าน (AC-9)
+	slip, err := storage.ReadImage(c, "slip", h.maxUploadBytes)
 	if err != nil {
 		httpx.Error(c, err)
 		return
@@ -129,7 +131,7 @@ func (h *Handler) SubmitPayment(c *gin.Context) {
 	b, err := h.svc.SubmitPayment(c.Request.Context(), identity, bookingID, SubmitPaymentInput{
 		Amount:        amount,
 		TransferredAt: transferredAt,
-		SlipURL:       slipURL,
+		Slip:          slip,
 		Note:          note,
 	}, middleware.ClientIP(c))
 	if err != nil {
@@ -137,6 +139,32 @@ func (h *Handler) SubmitPayment(c *gin.Context) {
 		return
 	}
 	httpx.OK(c, b)
+}
+
+// GET /api/v1/bookings/:bookingID/payments/:paymentID/slip — เปิดสลิป (AC-17)
+// เจ้าของใบจอง แอดมินสาขาเดียวกัน หรือ super admin · คนอื่นได้ 404
+func (h *Handler) Slip(c *gin.Context) {
+	identity := middleware.MustIdentity(c)
+
+	bookingID, err := httpx.ParseID[types.Booking](c.Param("bookingID"))
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	paymentID, err := httpx.ParseID[types.Payment](c.Param("paymentID"))
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	img, err := h.svc.Slip(c.Request.Context(), identity, bookingID, paymentID)
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	// สลิปมีชื่อและเลขบัญชีจริง ห้าม proxy หรือเบราว์เซอร์เก็บสำเนาไว้
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	c.Data(http.StatusOK, img.ContentType, img.Data)
 }
 
 // POST /api/v1/bookings/:bookingID/cancel

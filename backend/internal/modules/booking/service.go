@@ -13,6 +13,7 @@ import (
 	"backend/internal/shared/access"
 	"backend/internal/shared/audit"
 	"backend/internal/shared/types"
+	"backend/internal/storage"
 	"backend/internal/timex"
 	"backend/internal/validate"
 )
@@ -42,10 +43,11 @@ type Service struct {
 	branches Branches
 	notifier Notifier
 	audit    *audit.Recorder
+	baseURL  string // PUBLIC_BASE_URL สำหรับประกอบ slip_url
 }
 
-func NewService(repo *Repository, tx *database.TxManager, rooms Rooms, branches Branches, notifier Notifier, rec *audit.Recorder) *Service {
-	return &Service{repo: repo, tx: tx, rooms: rooms, branches: branches, notifier: notifier, audit: rec}
+func NewService(repo *Repository, tx *database.TxManager, rooms Rooms, branches Branches, notifier Notifier, rec *audit.Recorder, publicBaseURL string) *Service {
+	return &Service{repo: repo, tx: tx, rooms: rooms, branches: branches, notifier: notifier, audit: rec, baseURL: publicBaseURL}
 }
 
 var errRoomTaken = httpx.ErrRoomUnavailable
@@ -250,8 +252,32 @@ func canAccess(identity middleware.Identity, b *Booking) error {
 type SubmitPaymentInput struct {
 	Amount        float64
 	TransferredAt time.Time
-	SlipURL       string
+	Slip          *storage.Image
 	Note          string
+}
+
+// SlipPath คือช่องทางที่ตรวจสิทธิ์สำหรับเปิดสลิป (AC-17) · payments.slip_url = PUBLIC_BASE_URL + SlipPath
+func SlipPath(bookingID types.BookingID, paymentID types.PaymentID) string {
+	return "/api/v1/bookings/" + bookingID.String() + "/payments/" + paymentID.String() + "/slip"
+}
+
+// Slip เปิดสลิปของการแจ้งชำระหนึ่งครั้ง: เจ้าของใบจอง แอดมินสาขาเดียวกัน หรือ super admin
+//
+// คนอื่นทุกกรณีได้ 404 เหมือนกัน (รวมแอดมินต่างสาขา) ไม่ให้ใช้ยืนยันว่ารหัสจองหรือรหัสชำระมีจริง
+// รหัสชำระที่ไม่ได้เป็นของใบจองนี้ก็ได้ 404 เช่นกัน
+func (s *Service) Slip(ctx context.Context, identity middleware.Identity, bookingID types.BookingID, paymentID types.PaymentID) (*storage.Image, error) {
+	b, err := s.repo.GetByID(ctx, bookingID)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+	if err := canAccess(identity, b); err != nil {
+		return nil, hideCrossBranch(err)
+	}
+	img, err := s.repo.GetSlip(ctx, b.ID, paymentID)
+	if err != nil {
+		return nil, access.MapErr(err)
+	}
+	return img, nil
 }
 
 // SubmitPayment รับสลิปจากสมาชิก แล้วเปลี่ยนสถานะการจองเป็น "รอตรวจสอบ"
@@ -271,23 +297,27 @@ func (s *Service) SubmitPayment(ctx context.Context, identity middleware.Identit
 	v.Positive("amount", in.Amount)
 	v.Check(!in.TransferredAt.IsZero(), "transferred_at", "กรุณาระบุวันและเวลาที่โอน")
 	v.Check(!in.TransferredAt.After(time.Now().Add(5*time.Minute)), "transferred_at", "วันเวลาที่โอนต้องไม่เป็นอนาคต")
-	v.Check(in.SlipURL != "", "slip", "กรุณาแนบหลักฐานการโอนเงิน")
+	v.Check(in.Slip != nil && len(in.Slip.Data) > 0, "slip", "กรุณาแนบหลักฐานการโอนเงิน")
 	if err := v.Err(); err != nil {
 		return nil, err
 	}
 
+	// สลิปถูกเขียนลงฐานข้อมูลในธุรกรรมเดียวกับแถว payments หลังตรวจใบจองผ่านแล้วเท่านั้น
+	// คำขอที่ถูกปฏิเสธหรือธุรกรรมที่ล้มจึงไม่ทิ้งสลิปกำพร้าไว้ (AC-9)
 	var updated *Booking
 	err = s.tx.WithTx(ctx, func(ctx context.Context) error {
-		if _, err := s.repo.CreatePayment(ctx, CreatePaymentParams{
+		p, err := s.repo.CreatePayment(ctx, CreatePaymentParams{
 			BookingID:     b.ID,
 			Amount:        in.Amount,
 			TransferredAt: in.TransferredAt,
-			SlipURL:       in.SlipURL,
 			Note:          in.Note,
-		}); err != nil {
+		})
+		if err != nil {
 			return access.MapErr(err)
 		}
-		var err error
+		if err := s.repo.SaveSlip(ctx, p.ID, in.Slip, s.baseURL+SlipPath(b.ID, p.ID)); err != nil {
+			return access.MapErr(err)
+		}
 		updated, err = s.repo.UpdateStatus(ctx, b.ID, nil, BookingAwaitingReview, nil)
 		return access.MapErr(err)
 	})
