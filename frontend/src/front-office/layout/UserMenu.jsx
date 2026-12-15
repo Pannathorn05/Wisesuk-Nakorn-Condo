@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { getHomePathForRole, isAdminRole } from "../../utils/roleRoutes";
-import { IconChevronDown, IconUser } from "../../components/icons/index";
-import { displayName } from "../../utils/userDisplay";
+import { IconChevronDown } from "../../components/icons/index";
+import { avatarInitial, displayName } from "../../utils/userDisplay";
 
 // รายการในเมนูชื่อผู้ใช้ (prototype ภาพ 23) — หน้าปลายทางของสมาชิกยังไม่อยู่ในขอบเขต (docs/c.md ข้อ 5) เป็น placeholder ไปก่อน
 // ผู้ดูแลที่เปิดหน้า Guest ทิ้งไว้ ไม่มีหน้าสมาชิก → แสดงทางกลับระบบผู้ดูแลแทน
@@ -21,12 +21,19 @@ export function userMenuLinks(role) {
   ];
 }
 
-// รูปโปรไฟล์วงกลมเล็กในปุ่มชื่อ — มี avatar_url และโหลดได้ → รูป · ไม่มี / โหลดไม่ได้ → ไอคอนคนแบบเดิม
-function UserMenuAvatar({ url }) {
+// รูปโปรไฟล์วงกลมเล็กในปุ่มชื่อ — มี avatar_url และโหลดได้ → รูป
+// ไม่มี / โหลดไม่ได้ → วงกลมน้ำตาล + ตัวอักษรแรกของชื่อ แบบเดียวกับการ์ดโปรไฟล์ (ผู้ใช้ขอ 2026-12-15 แทนไอคอนคน)
+function UserMenuAvatar({ user }) {
+  const url = user?.avatar_url;
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [url]);
 
-  if (!url || failed) return <IconUser width={18} height={18} />;
+  if (!url || failed)
+    return (
+      <span className="user-menu__avatar user-menu__avatar--initial" aria-hidden="true">
+        {avatarInitial(user)}
+      </span>
+    );
   return (
     <img
       src={url}
@@ -53,7 +60,7 @@ export function UserMenu({ user, onLogout }) {
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <UserMenuAvatar url={user?.avatar_url} />
+        <UserMenuAvatar user={user} />
         <span className="user-menu__name">{displayName(user)}</span>
         <IconChevronDown width={16} height={16} className="user-menu__chevron" />
       </button>
