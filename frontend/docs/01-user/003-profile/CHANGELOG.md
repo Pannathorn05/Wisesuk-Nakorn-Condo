@@ -2,6 +2,14 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-14 — FE-103 ปุ่มเปลี่ยนรูปโปรไฟล์
+- ระบบหลังบ้านเพิ่ม `POST /me/avatar` แล้ว (commit e04e2c6 · multipart field `image` · JPG/PNG/WEBP ≤ 5MB · ตอบ `User` ที่มี `avatar_url` ใหม่เป็น URL เต็ม `/files/:id`)
+- `ProfileAvatar.jsx` (ใหม่) แยกรูปวงกลมออกจาก `ProfileSummaryCard` · ปุ่มกล้องมุมขวาล่างตามภาพ 25 · พรีวิวด้วย object URL ระหว่างอัปโหลด (รูปจางลง + "กำลังอัปโหลดรูป...") · สำเร็จ → `setUser` + `setTokens({ user })` · พัง → รูปเดิม + ข้อความใต้รูป · เลือกไฟล์เดิมซ้ำได้
+- ปุ่มกล้องมีเฉพาะ `/profile` (`/bookings` ใช้การ์ดเดียวกันแต่ไม่ส่ง `onAvatarChanged`)
+- `utils/imageUpload.js` (ใหม่) กฎไฟล์รูปกลาง · ไม่ได้แก้ `validateSlip` ของหน้าแจ้งชำระ
+- ตรวจ: test 110/110 (เพิ่ม `imageUpload.test.js` 2 ข้อ + `ProfileAvatar.test.jsx` 5 ข้อ: ไม่มีปุ่มเมื่อไม่ส่ง onChanged, ชนิดผิด, ใหญ่เกิน, สำเร็จ, 400 จาก backend) · `CI=true` build ผ่าน
+- ยังไม่ได้: อัปโหลดจริงในเบราว์เซอร์ — backend ใน docker ของเครื่อง dev ต้อง build ใหม่ก่อน (`docker compose up -d --build api`)
+
 ## 2026-12-09 — ย้ายเอกสารเข้า frontend/docs
 - `docs/Task-FE/16-member-profile.md` → [tasks/FRONTEND.md](tasks/FRONTEND.md) · spec, plan, tasks แก้ให้ตรงโค้ดจริง
 

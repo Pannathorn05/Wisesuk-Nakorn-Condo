@@ -1,28 +1,21 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useFitText } from "../../../hooks/useFitText";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { IconCalendar, IconCheck } from "../../../components/icons/index";
 import { displayName } from "../../layout/UserMenu";
-import { avatarInitial, formatBookingCount, formatMemberSince } from "../utils/profileFormat";
+import { formatBookingCount, formatMemberSince } from "../utils/profileFormat";
+import { ProfileAvatar } from "./ProfileAvatar";
 
 // การ์ดโปรไฟล์ซ้าย (ภาพ 25–27, FE-82) — ใช้ร่วมกันระหว่างหน้าข้อมูลส่วนตัวและหน้าประวัติการจอง
-// ไม่มีปุ่มกล้อง: สมาชิกยังไม่มี endpoint อัปโหลดรูป (Gap 2) · มี avatar_url (เช่นบัญชี OAuth) ก็แสดงรูป ไม่มี/โหลดไม่ได้ใช้ตัวอักษรแรก
-export function ProfileSummaryCard({ user, bookingCount, bookingCountLoading }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const showImage = Boolean(user?.avatar_url) && !imgFailed;
+// onAvatarChanged ส่งมา = มีปุ่มกล้องเปลี่ยนรูป (FE-103 · ตอนนี้เฉพาะหน้า /profile ตามภาพ 25)
+export function ProfileSummaryCard({ user, bookingCount, bookingCountLoading, onAvatarChanged }) {
   const nameRef = useRef(null);
   const name = displayName(user);
   useFitText(nameRef, name);
 
   return (
     <aside className="profile-card">
-      <div className="profile-card__avatar" aria-hidden="true">
-        {showImage ? (
-          <img src={user.avatar_url} alt="" onError={() => setImgFailed(true)} referrerPolicy="no-referrer" />
-        ) : (
-          avatarInitial(user)
-        )}
-      </div>
+      <ProfileAvatar user={user} onChanged={onAvatarChanged} />
       <h2 className="profile-card__name" ref={nameRef} title={name}>
         {name}
       </h2>
