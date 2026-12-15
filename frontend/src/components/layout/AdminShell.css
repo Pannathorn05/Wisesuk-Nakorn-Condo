@@ -11,6 +11,13 @@
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   padding: var(--space-5) var(--space-4);
+  /* ล็อก sidebar สูงเท่าจอ — หน้ายาวแค่ฝั่งเนื้อหาเลื่อน ปุ่ม Logout อยู่ล่างจอตลอด
+     เมนูเยอะเกินจอ (จอเตี้ย) → เลื่อนภายใน sidebar เอง */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
 }
 
 .admin-shell__user {
@@ -105,6 +112,9 @@
   }
 
   .admin-shell__sidebar {
+    position: static;
+    height: auto;
+    overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
