@@ -1,4 +1,5 @@
 import { formatPrice } from "./formatPrice";
+import { formatPhone } from "./phone";
 
 // logic ล้วนของหน้าแก้ไขสาขา (docs/task/frontend/09-superadmin-branches.md FE-42/FE-44)
 // แยกออกจาก component เพื่อเขียน unit test ได้ — โดยเฉพาะ buildUpdateBranchPayload ที่ผิดนิดเดียวข้อมูลจริงหาย
@@ -49,7 +50,7 @@ export function branchDetailItems(b) {
     ["ค่าไฟ", `${b.electric_rate} บาท/ยูนิต`],
     ["จำนวนตึก", `${b.building_count} ตึก ${b.floor_count} ชั้น/ตึก`],
     ["Line", b.line_id || "-"],
-    ["เบอร์โทรศัพท์", (b.phones || []).join(", ") || "-"],
+    ["เบอร์โทรศัพท์", (b.phones || []).map(formatPhone).join(", ") || "-"],
   ];
 }
 

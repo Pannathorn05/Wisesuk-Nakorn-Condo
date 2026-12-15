@@ -22,6 +22,7 @@ import { StaffPage } from "../pages/superadmin/Staff/StaffPage";
 import { BranchesPage as SuperAdminBranchesPage } from "../pages/superadmin/Branches/BranchesPage";
 import { BranchEditPage } from "../pages/superadmin/BranchEdit/BranchEditPage";
 import { ActivityLogsPage } from "../pages/superadmin/ActivityLogs/ActivityLogsPage";
+import { StaffProfilePage } from "../pages/admin/Profile/StaffProfilePage";
 import { ProfilePage } from "../front-office/profile/ProfilePage";
 import { MyBookingsPage } from "../front-office/bookings/MyBookingsPage";
 import { BookRoomPage } from "../front-office/booking/BookRoomPage";
@@ -70,6 +71,8 @@ export function AppRoutes() {
           <Route path="/admin/rooms" element={<AdminRoomsPage />} />
           <Route path="/admin/branch" element={<AdminBranchPage />} />
           <Route path="/admin/members" element={<AdminMembersPage />} />
+          {/* ข้อมูลส่วนตัวผู้ดูแล (FE-104) — ไม่มีใน prototype ผู้ใช้สั่งเพิ่ม · หน้าเดียวกับ /superadmin/profile */}
+          <Route path="/admin/profile" element={<StaffProfilePage />} />
         </Route>
       </Route>
 
@@ -82,6 +85,7 @@ export function AppRoutes() {
           <Route path="/superadmin/branches" element={<SuperAdminBranchesPage />} />
           <Route path="/superadmin/branches/:branchId" element={<BranchEditPage />} />
           <Route path="/superadmin/activity-logs" element={<ActivityLogsPage />} />
+          <Route path="/superadmin/profile" element={<StaffProfilePage />} />
         </Route>
       </Route>
     </Routes>

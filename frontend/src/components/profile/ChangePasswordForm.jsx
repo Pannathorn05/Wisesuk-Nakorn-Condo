@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { changePassword } from "../../../api/meApi";
-import { ApiError } from "../../../api/client";
-import { clearTokens } from "../../../utils/authStorage";
-import { apiErrorText } from "../../shared/utils/apiErrorText";
-import { AuthInput } from "../../../components/auth/AuthInput";
-import { IconLockClosed } from "../../../components/icons/index";
-import { validatePasswordChange } from "../utils/profileValidation";
+import { changePassword } from "../../api/meApi";
+import { ApiError } from "../../api/client";
+import { clearTokens } from "../../utils/authStorage";
+import { apiErrorText } from "../../utils/apiErrorText";
+import { AuthInput } from "../auth/AuthInput";
+import { IconLockClosed } from "../icons/index";
+import { validatePasswordChange } from "./profileValidation";
+import "./ProfileForms.css";
 
 const EMPTY = { current_password: "", new_password: "", confirm_password: "" };
 
 // แท็บเปลี่ยนรหัสผ่าน (ภาพ 26, FE-84)
 // - เพิ่มช่อง "รหัสผ่านปัจจุบัน" เพราะ backend บังคับ (Gap 3) · คำแนะนำใช้กฎจริงของ backend (Gap 4)
 // - สำเร็จ: backend เพิกถอน refresh token ทุกใบ → ออกจากระบบทันทีแล้วพาไป login พร้อมข้อความ (Gap 5)
-export function ChangePasswordForm() {
+// - loginPath: สมาชิก /login · ผู้ดูแล /admin/login (FE-104)
+export function ChangePasswordForm({ loginPath = "/login" }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -38,7 +40,7 @@ export function ChangePasswordForm() {
       const res = await changePassword(values);
       const notice = res?.data?.message || "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่";
       // navigate ก่อน clearTokens ใน tick เดียวกัน (React batch) — ไม่งั้น RequireRole จะพาไป /login เองโดยไม่มีข้อความ
-      navigate("/login", { replace: true, state: { notice } });
+      navigate(loginPath, { replace: true, state: { notice } });
       clearTokens();
     } catch (err) {
       if (err instanceof ApiError && err.fields) {

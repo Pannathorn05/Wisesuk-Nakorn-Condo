@@ -1,4 +1,5 @@
-/* หน้าข้อมูลส่วนตัว (prototype ภาพ 25–26) — หัวข้อ/layout/การ์ดซ้ายอยู่ใน shared/components/AccountLayout.css */
+/* แท็บ + ฟอร์มข้อมูลส่วนตัว/เปลี่ยนรหัสผ่าน (prototype ภาพ 25–26) — ใช้ทั้ง /profile ของสมาชิกและหน้าโปรไฟล์ผู้ดูแล
+   layout/การ์ดซ้ายของสมาชิกอยู่ใน front-office/shared/components/AccountLayout.css */
 /* ===== แท็บ segmented ===== */
 .profile-tabs {
   align-self: flex-start;
@@ -73,6 +74,13 @@
 
 .profile-form__heading p {
   margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* ข้อความใต้ช่อง (เช่น เบอร์บริษัทของ superadmin แก้ไม่ได้) */
+.profile-form__note {
+  margin-top: calc(-1 * var(--space-2));
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }

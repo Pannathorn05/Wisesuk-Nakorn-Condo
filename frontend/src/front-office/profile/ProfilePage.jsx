@@ -1,23 +1,18 @@
 import { useSearchParams } from "react-router-dom";
 import { ErrorState } from "../../components/common/ErrorState";
 import { Skeleton } from "../../components/common/Skeleton";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import { useProfile, useMyBookingCount } from "../shared/hooks/useProfile";
 import { AccountLayout } from "../shared/components/AccountLayout";
-import { ProfileInfoForm } from "./components/ProfileInfoForm";
-import { ChangePasswordForm } from "./components/ChangePasswordForm";
-import "./ProfilePage.css";
-
-const TABS = [
-  { key: "info", label: "ข้อมูลส่วนตัว" },
-  { key: "password", label: "เปลี่ยนรหัสผ่าน" },
-];
+import { ProfileInfoForm } from "../../components/profile/ProfileInfoForm";
+import { ChangePasswordForm } from "../../components/profile/ChangePasswordForm";
+import { ProfileTabs, tabFromParams } from "../../components/profile/ProfileTabs";
 
 // หน้าข้อมูลส่วนตัวของสมาชิก (docs/task/frontend/16-member-profile.md, prototype ภาพ 25–26)
 // ไม่มีสถานะ empty: ผ่าน RequireRole(member) มาแล้ว GET /me ต้องมี user เสมอ — พังได้อย่างเดียวคือ error
 export function ProfilePage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "password" ? "password" : "info";
+  const tab = tabFromParams(params);
   const { user, loading, error, refetch, setUser } = useProfile();
   const { count, loading: countLoading } = useMyBookingCount();
 
@@ -58,20 +53,7 @@ export function ProfilePage() {
       bookingCountLoading={countLoading}
       onAvatarChanged={setUser}
     >
-      <div className="profile-tabs" role="tablist" aria-label="หมวดข้อมูลส่วนตัว">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            className={`profile-tabs__btn ${tab === t.key ? "is-active" : ""}`}
-            onClick={() => selectTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <ProfileTabs tab={tab} onSelect={selectTab} />
       {panel}
     </AccountLayout>
   );

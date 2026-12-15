@@ -1,8 +1,9 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { getCurrentUser, clearTokens, getRefreshToken } from "../../utils/authStorage";
+import { clearTokens, getRefreshToken } from "../../utils/authStorage";
+import { useCurrentUser } from "../../hooks/useAuthState";
 import { getRoleLabel } from "../../utils/activityLog";
 import { logout as logoutRequest } from "../../api/authApi";
-import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed } from "../icons/index";
+import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed, IconUser } from "../icons/index";
 import "./AdminShell.css";
 
 // โครงหน้าโซนผู้ดูแลแบบมี sidebar (prototype หน้า 39 ภาพ 52 / หน้า 46 ภาพ 60) — layout ที่ 3 ของโปรเจกต์
@@ -17,6 +18,7 @@ const MENU_BY_ROLE = {
     { to: "/superadmin/staff", label: "จัดการผู้ดูแลระบบ", Icon: IconUsers },
     { to: "/superadmin/branches", label: "จัดการสาขา", Icon: IconPin },
     { to: "/superadmin/activity-logs", label: "Activity Log", Icon: IconLogs },
+    { to: "/superadmin/profile", label: "ข้อมูลส่วนตัว", Icon: IconUser },
   ],
   admin: [
     { to: "/admin", label: "แดชบอร์ด", Icon: IconGrid, end: true },
@@ -24,6 +26,7 @@ const MENU_BY_ROLE = {
     { to: "/admin/rooms", label: "จัดการห้องพัก", Icon: IconBed },
     { to: "/admin/branch", label: "รายละเอียดสาขา", Icon: IconPin },
     { to: "/admin/members", label: "สมาชิก", Icon: IconUsers },
+    { to: "/admin/profile", label: "ข้อมูลส่วนตัว", Icon: IconUser },
   ],
 };
 
@@ -33,7 +36,8 @@ const SIDEBAR_ROLE_LABELS = { admin: "ผู้ดูแล" };
 
 export function AdminShell() {
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  // useCurrentUser: แก้ชื่อในหน้าข้อมูลส่วนตัวแล้วชื่อบน sidebar เปลี่ยนตามทันที
+  const user = useCurrentUser();
   const menu = MENU_BY_ROLE[user?.role] || [];
 
   // เหมือนปุ่ม logout ใน Header (FE-24): ยิงบอก backend แบบ best-effort แล้วเคลียร์ฝั่ง client เลย

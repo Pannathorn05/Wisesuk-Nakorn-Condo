@@ -1,5 +1,6 @@
-import { validateProfile, isProfileChanged, validatePasswordChange } from "./profileValidation";
-import { formatMemberSince, avatarInitial, formatBookingCount } from "../../shared/utils/profileFormat";
+import { validateProfile, isProfileChanged, validatePasswordChange } from "../../../components/profile/profileValidation";
+import { formatMemberSince, formatBookingCount } from "../../shared/utils/profileFormat";
+import { avatarInitial } from "../../../utils/userDisplay";
 
 describe("validateProfile", () => {
   test("ผ่านเมื่อครบและเบอร์ถูกรูป", () => {
@@ -62,4 +63,10 @@ describe("profileFormat", () => {
     expect(formatBookingCount(12)).toBe("12 รายการ");
     expect(formatBookingCount(null)).toBe("-");
   });
+});
+
+test("validateProfile: phoneLocked (superadmin) ไม่ตรวจกฎ 10 หลัก", () => {
+  const values = { first_name: "สมชาย", last_name: "วิเศษสุข", phone: "02-872-7800" };
+  expect(validateProfile(values).phone).toBeTruthy();
+  expect(validateProfile(values, { phoneLocked: true })).toEqual({});
 });

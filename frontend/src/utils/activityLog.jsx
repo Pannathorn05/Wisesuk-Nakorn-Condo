@@ -2,6 +2,7 @@ import { getBookingStatus, getStayTypeLabel } from "./bookingFormat";
 import { formatPrice } from "./formatPrice";
 import { getRoomStatusLabel } from "./roomAdmin";
 import { namePrefixLabel } from "./namePrefix";
+import { formatPhone } from "./phone";
 
 // แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทย — ใช้ทั้งกล่อง "กิจกรรมล่าสุด" และหน้า Activity Log
 // ครบ 32 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12)
@@ -202,7 +203,7 @@ const CHANGE_FIELDS = {
   name_prefix: { label: "คำนำหน้าชื่อ", show: true, fmt: namePrefixLabel },
   first_name: { label: "ชื่อ", show: true },
   last_name: { label: "นามสกุล", show: true },
-  phone: { label: "เบอร์โทร", show: true },
+  phone: { label: "เบอร์โทร", show: true, fmt: formatPhone },
   avatar_url: { label: "รูปโปรไฟล์" },
   is_active: { label: "สถานะบัญชี", show: true, fmt: (v) => (v ? "เปิดใช้งาน" : "ปิดใช้งาน") },
 };

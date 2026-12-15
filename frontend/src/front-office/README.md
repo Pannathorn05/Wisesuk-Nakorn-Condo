@@ -9,7 +9,7 @@
 | `rooms/` | `/rooms`, `/rooms/:id` | `RoomsPage`, `RoomDetailPage` (placeholder) + `components/` (filter bar, การ์ดห้อง, modal จอง) + `hooks/useRoomSearch` + `utils/` |
 | `contact/` | `/contact` | `ContactPage` + `components/ContactBranchCard` |
 | `auth/` | `/login`, `/register` | `LoginPage` (รับเฉพาะสมาชิก), `RegisterPage` |
-| `profile/` | `/profile` (member) | `ProfilePage` + `components/` (ฟอร์มข้อมูลส่วนตัว, ฟอร์มเปลี่ยนรหัสผ่าน) + `utils/` |
+| `profile/` | `/profile` (member) | `ProfilePage` + `utils/` (test) — ฟอร์ม/แท็บ/รูปโปรไฟล์ใช้ร่วมกับผู้ดูแล อยู่ที่ `src/components/profile/` (FE-104) |
 | `booking/` | `/rooms/:id/book`, `/bookings/:id/payment` (member) | `BookRoomPage`, `PaymentPage` + `components/` (การ์ดห้อง, กล่องสรุปยอด, modal, อัปโหลดสลิป) + `utils/` (กฎฟอร์มจอง/ชำระเงิน) |
 | `bookings/` | `/bookings` (member) | `MyBookingsPage` + `hooks/useMyBookings` (รายการ, รายละเอียดใบรอชำระ, อาคาร/ชั้น) + `utils/` · การ์ดใบจองใช้ `components/booking/BookingCard` (ส่วนกลาง ใช้ร่วมกับ admin) |
 | `layout/` | ทุกหน้า | `GuestLayout`, `Header`, `Footer`, `UserMenu`, `NotificationBell`, `LogoutConfirmModal` |

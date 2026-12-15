@@ -3,19 +3,22 @@ import { Link } from "react-router-dom";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { getHomePathForRole, isAdminRole } from "../../utils/roleRoutes";
 import { IconChevronDown, IconUser } from "../../components/icons/index";
+import { displayName } from "../../utils/userDisplay";
 
 // รายการในเมนูชื่อผู้ใช้ (prototype ภาพ 23) — หน้าปลายทางของสมาชิกยังไม่อยู่ในขอบเขต (docs/c.md ข้อ 5) เป็น placeholder ไปก่อน
 // ผู้ดูแลที่เปิดหน้า Guest ทิ้งไว้ ไม่มีหน้าสมาชิก → แสดงทางกลับระบบผู้ดูแลแทน
 export function userMenuLinks(role) {
-  if (isAdminRole(role)) return [{ to: getHomePathForRole(role), label: "ระบบผู้ดูแล" }];
+  if (isAdminRole(role)) {
+    const home = getHomePathForRole(role);
+    return [
+      { to: home, label: "ระบบผู้ดูแล" },
+      { to: `${home}/profile`, label: "ข้อมูลส่วนตัว" },
+    ];
+  }
   return [
     { to: "/bookings", label: "ประวัติการจอง" },
     { to: "/profile", label: "ข้อมูลส่วนตัว" },
   ];
-}
-
-export function displayName(user) {
-  return [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "สมาชิก";
 }
 
 // รูปโปรไฟล์วงกลมเล็กในปุ่มชื่อ — มี avatar_url และโหลดได้ → รูป · ไม่มี / โหลดไม่ได้ → ไอคอนคนแบบเดิม

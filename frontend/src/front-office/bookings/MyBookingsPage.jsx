@@ -5,7 +5,7 @@ import { EmptyState } from "../../components/common/EmptyState";
 import { Skeleton } from "../../components/common/Skeleton";
 import { Pagination } from "../../components/common/Pagination";
 import { BookingCard } from "../../components/booking/BookingCard";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import { useProfile } from "../shared/hooks/useProfile";
 import { AccountLayout } from "../shared/components/AccountLayout";
 import { useMyBookings, usePendingDetails, useRoomInfo } from "./hooks/useMyBookings";

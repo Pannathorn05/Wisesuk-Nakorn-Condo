@@ -1,6 +1,7 @@
 import { IconPin, IconPhone, IconLine } from "../../../components/icons/index";
 import { BranchMapPanel } from "./BranchMapPanel";
 import "./BranchContactCard.css";
+import { formatPhone } from "../../../utils/phone";
 
 // การ์ด "ติดต่อสาขานี้" ในหน้ารายละเอียดสาขา — Line/เบอร์โทรศัพท์ ย้ายมาจาก BranchInfoCard เดิม
 // (field เดียวกัน ไม่มีข้อมูลใหม่) reuse BranchMapPanel ตรง ๆ สำหรับกล่องแผนที่ย่อ เหมือนที่
@@ -23,7 +24,7 @@ export function BranchContactCard({ branch }) {
           <li>
             <IconPhone width={18} height={18} />
             <span>เบอร์โทรศัพท์</span>
-            <strong>{branch.phones.join(", ")}</strong>
+            <strong>{branch.phones.map(formatPhone).join(", ")}</strong>
           </li>
         )}
         {!branch.line_id && !branch.phones?.length && (

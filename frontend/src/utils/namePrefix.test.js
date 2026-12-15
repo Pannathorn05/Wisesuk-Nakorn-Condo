@@ -1,6 +1,6 @@
 import { isValidNamePrefix, namePrefixField } from "./namePrefix";
 import { validateRegister } from "./authValidation";
-import { normalizeProfile, isProfileChanged } from "../front-office/profile/utils/profileValidation";
+import { normalizeProfile, isProfileChanged } from "../components/profile/profileValidation";
 
 const register = {
   name_prefix: "miss",

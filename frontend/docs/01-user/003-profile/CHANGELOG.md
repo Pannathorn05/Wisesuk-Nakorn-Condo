@@ -2,6 +2,17 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-15 — FE-104 หน้าข้อมูลส่วนตัวของผู้ดูแล + รูปแบบเบอร์โทร
+- ย้ายของที่ใช้ร่วมกับผู้ดูแลไป `src/components/profile/`: `ProfileAvatar` (+ `.css`, test), `ProfileInfoForm`, `ChangePasswordForm`, `profileValidation`, `ProfileTabs` (ใหม่), `ProfileForms.css` (เดิม `front-office/profile/ProfilePage.css`) · `apiErrorText` → `src/utils/` · `displayName`, `avatarInitial` → `src/utils/userDisplay.js`
+- `pages/admin/Profile/StaffProfilePage.jsx` ใช้ทั้ง `/admin/profile` และ `/superadmin/profile` · การ์ดซ้าย: รูป + ปุ่มกล้อง, ชื่อ, อีเมล, บทบาท · สาขา (ไม่มีจำนวนการจอง เพราะ `GET /bookings` ใช้ได้เฉพาะสมาชิก)
+- `ProfileInfoForm` prop `phoneLocked` (superadmin): ช่องเบอร์อ่านอย่างเดียว + "เบอร์ติดต่อของบริษัท ไม่สามารถแก้ไขได้" · ส่งเบอร์เดิมกลับตามที่ `PUT /me` บังคับ · ไม่ตรวจกฎ 10 หลัก
+- `ChangePasswordForm` prop `loginPath` → ผู้ดูแลไป `/admin/login` · หน้า login ผู้ดูแลแสดงข้อความสีเขียวจาก `state.notice`
+- sidebar: เมนู "ข้อมูลส่วนตัว" ทั้ง 2 role · ชื่อใน sidebar ใช้ `useCurrentUser` เปลี่ยนตามทันทีหลังบันทึก · เมนูชื่อผู้ใช้บน header หน้าบ้านของผู้ดูแลมีลิงก์ "ข้อมูลส่วนตัว"
+- `formatPhone` ใน `utils/phone.jsx` (10 หลัก → `080-000-0001`, 9 หลักขึ้นต้น 0 → `02-872-7800`, อื่น ๆ คืนค่าเดิม) ใช้ที่: ฟอร์มโปรไฟล์ (โหมดดู), ตารางสมาชิกของ admin, การ์ดการจอง (สมาชิก/admin), modal จัดการการจอง, เบอร์สาขา (footer, ติดต่อ, รายการ/รายละเอียดสาขา, หน้าแก้สาขาโหมดดู), Activity Log ช่องเบอร์ · ลิงก์ `tel:` ยังใช้ค่าดิบ
+- แก้ lint ค้างจาก FE-103 ใน `ProfileAvatar.test.jsx` (input มี `aria-label`)
+- ตรวจ: test 115/115 · eslint ทั้ง `src` สะอาด · `CI=true` build ผ่าน · ไม่มีไฟล์ใน `backend/`
+- ยังไม่ได้: เปิดในเบราว์เซอร์ทั้ง 2 role · ลองบันทึก/อัปโหลดรูป/เปลี่ยนรหัสกับระบบหลังบ้านจริง (จะเปลี่ยนข้อมูลใน DB ต้องคืนค่าหลังเทส)
+
 ## 2026-12-15 — รูปโปรไฟล์ในปุ่มชื่อผู้ใช้ (header)
 - ผู้ใช้สั่ง: ปุ่มชื่อมุมขวาบน (`front-office/layout/UserMenu.jsx`) ใช้รูปโปรไฟล์วงกลม 24px แทนไอคอนคน · ไม่มี `avatar_url` หรือโหลดรูปไม่ได้ → ไอคอนคนแบบเดิม
 - เปลี่ยนรูปที่ `/profile` แล้ว header เปลี่ยนตามทันที (`setTokens({ user })` → `useCurrentUser`)

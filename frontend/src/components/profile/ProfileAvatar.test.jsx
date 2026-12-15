@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ProfileAvatar } from "./ProfileAvatar";
-import { uploadAvatar } from "../../../api/meApi";
-import { ApiError } from "../../../api/client";
+import { uploadAvatar } from "../../api/meApi";
+import { ApiError } from "../../api/client";
 
-jest.mock("../../../api/meApi");
+jest.mock("../../api/meApi");
 
 const user = { id: "usr-1", first_name: "อรุณ", last_name: "ดีใจ", avatar_url: "" };
 
@@ -13,8 +13,8 @@ beforeAll(() => {
 });
 afterEach(() => jest.clearAllMocks());
 
-function pick(container, file) {
-  fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [file] } });
+function pick(_container, file) {
+  fireEvent.change(screen.getByLabelText("เลือกไฟล์รูปโปรไฟล์"), { target: { files: [file] } });
 }
 const png = (size = 1000) => Object.defineProperty(new File(["x"], "me.png", { type: "image/png" }), "size", { value: size });
 
@@ -56,5 +56,7 @@ test("backend ตอบ 400 → แสดงข้อความจาก backe
   pick(container, png());
   expect(await screen.findByRole("alert")).toHaveTextContent("ไฟล์ต้องมีขนาดไม่เกิน 5 MB");
   expect(onChanged).not.toHaveBeenCalled();
+  // วงกลมรูปเป็น aria-hidden (รูปตกแต่ง) หาด้วย role ไม่ได้
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
   expect(container.querySelector("img")).toBeNull();
 });

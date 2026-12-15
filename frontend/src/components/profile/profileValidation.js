@@ -1,5 +1,5 @@
-import { isValidPhone, PHONE_ERROR } from "../../../utils/phone";
-import { namePrefixField } from "../../../utils/namePrefix";
+import { isValidPhone, PHONE_ERROR } from "../../utils/phone";
+import { namePrefixField } from "../../utils/namePrefix";
 
 // กฎ validate ของหน้าข้อมูลส่วนตัว mirror backend (docs/openapi.yaml UpdateProfileRequest / ChangePasswordRequest
 // + backend/internal/validate) — เช็คก่อนยิงเพื่อลด round-trip · backend ยังเป็นคนตัดสินสุดท้าย (422 fields ต้องแสดงได้เสมอ)
@@ -28,13 +28,15 @@ export function normalizeProfile({ name_prefix = "", first_name = "", last_name 
   };
 }
 
-export function validateProfile(values) {
+// phoneLocked: เบอร์แก้ไม่ได้ (เบอร์บริษัทของ superadmin) → ไม่ตรวจกฎ 10 หลัก ส่งค่าเดิมกลับไปตามที่ PUT /me บังคับ
+export function validateProfile(values, { phoneLocked = false } = {}) {
   const { first_name, last_name, phone } = normalizeProfile(values);
   const errors = {};
   if (!first_name) errors.first_name = "กรุณากรอกชื่อ";
   else if ([...first_name].length > NAME_MAX) errors.first_name = `ชื่อต้องไม่เกิน ${NAME_MAX} ตัวอักษร`;
   if (!last_name) errors.last_name = "กรุณากรอกนามสกุล";
   else if ([...last_name].length > NAME_MAX) errors.last_name = `นามสกุลต้องไม่เกิน ${NAME_MAX} ตัวอักษร`;
+  if (phoneLocked) return errors;
   if (!phone) errors.phone = "กรุณากรอกเบอร์โทรศัพท์";
   else if (!isValidPhone(phone)) errors.phone = PHONE_ERROR;
   return errors;

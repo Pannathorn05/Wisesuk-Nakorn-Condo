@@ -5,6 +5,7 @@ import { getBranchHighlightChips } from "../utils/branchChips";
 import { getBranchStayAvailabilityText } from "../utils/branchStay";
 import { IconPin, IconPhone, IconLine, IconBed } from "../../../components/icons/index";
 import "./BranchListRow.css";
+import { formatPhone } from "../../../utils/phone";
 
 export function BranchListRow({ branch }) {
   const chips = getBranchHighlightChips(branch);
@@ -24,7 +25,7 @@ export function BranchListRow({ branch }) {
           </p>
           {branch.phones?.length > 0 && (
             <p>
-              <IconPhone width={18} height={18} /> {branch.phones.join(", ")}
+              <IconPhone width={18} height={18} /> {branch.phones.map(formatPhone).join(", ")}
             </p>
           )}
           {branch.line_id && (

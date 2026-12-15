@@ -4,7 +4,8 @@ import { IconBuilding, IconMenu, IconClose } from "../../components/icons/index"
 import { useAuthState, useCurrentUser } from "../../hooks/useAuthState";
 import { logout as logoutRequest } from "../../api/authApi";
 import { clearTokens, getRefreshToken } from "../../utils/authStorage";
-import { UserMenu, userMenuLinks, displayName } from "./UserMenu";
+import { UserMenu, userMenuLinks } from "./UserMenu";
+import { displayName } from "../../utils/userDisplay";
 import { NotificationBell } from "./NotificationBell";
 import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import "./Header.css";

@@ -75,6 +75,7 @@ export function AdminLoginPage() {
       title="เข้าสู่ระบบ"
       subtitle="สำหรับผู้ดูแลระบบและหัวหน้าผู้ดูแลระบบ"
       error={formError || (sessionExpired ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "")}
+      notice={location.state?.notice} // หลังเปลี่ยนรหัสผ่านในหน้าข้อมูลส่วนตัว (FE-104)
       footer={<span className="auth-form__hint">ลืมรหัสผ่าน? กรุณาติดต่อหัวหน้าผู้ดูแลระบบเพื่อรีเซ็ตรหัสผ่าน</span>}
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>

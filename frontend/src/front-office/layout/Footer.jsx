@@ -4,6 +4,7 @@ import { useBranches } from "../shared/hooks/useBranches";
 import { Skeleton } from "../../components/common/Skeleton";
 import { ErrorState } from "../../components/common/ErrorState";
 import "./Footer.css";
+import { formatPhone } from "../../utils/phone";
 
 const MENU_LINKS = [
   { to: "/", label: "หน้าหลัก" },
@@ -76,7 +77,7 @@ export function Footer() {
                   <li key={b.id}>
                     <IconPhone width={22} height={22} />
                     <span>
-                      {b.phones.join(", ")}
+                      {b.phones.map(formatPhone).join(", ")}
                       <small>{b.name}</small>
                     </span>
                   </li>

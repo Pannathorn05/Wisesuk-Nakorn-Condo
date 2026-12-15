@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { uploadAvatar } from "../../../api/meApi";
-import { setTokens } from "../../../utils/authStorage";
-import { IMAGE_ACCEPT, validateImageFile } from "../../../utils/imageUpload";
-import { IconCamera } from "../../../components/icons/index";
-import { apiErrorText } from "../utils/apiErrorText";
-import { avatarInitial } from "../utils/profileFormat";
+import { uploadAvatar } from "../../api/meApi";
+import { setTokens } from "../../utils/authStorage";
+import { IMAGE_ACCEPT, validateImageFile } from "../../utils/imageUpload";
+import { IconCamera } from "../icons/index";
+import { apiErrorText } from "../../utils/apiErrorText";
+import { avatarInitial } from "../../utils/userDisplay";
+import "./ProfileAvatar.css";
 
 // รูปโปรไฟล์วงกลมในการ์ดซ้าย (ภาพ 25) + ปุ่มกล้องมุมขวาล่าง (FE-103)
 // - มี avatar_url → แสดงรูป · ไม่มี / โหลดไม่ได้ → ตัวอักษรแรกของชื่อ
@@ -76,7 +77,7 @@ export function ProfileAvatar({ user, onChanged }) {
           >
             <IconCamera width={18} height={18} />
           </button>
-          <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleFile} />
+          <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleFile} aria-label="เลือกไฟล์รูปโปรไฟล์" />
         </>
       )}
 

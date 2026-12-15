@@ -17,6 +17,7 @@ import {
 import "../../superadmin/Staff/StaffModal.css";
 import "../../../components/admin/BookingStatus.css";
 import "./BookingModals.css";
+import { formatPhone } from "../../../utils/phone";
 
 // 404 ของใบจองไม่มี message เฉพาะ ("ไม่พบข้อมูลที่ต้องการ") — บอกให้ชัดว่าหมายถึงใบจองนี้
 // อย่างอื่น (403/409/422/400) backend ส่งข้อความไทยที่อ่านรู้เรื่องมาแล้ว ใช้ตามนั้น
@@ -220,11 +221,11 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
             <dt>ผู้เข้าพัก</dt>
             <dd>
               {guestName(booking)}
-              {booking.guest_phone && <small>{booking.guest_phone}</small>}
+              {booking.guest_phone && <small>{formatPhone(booking.guest_phone)}</small>}
             </dd>
             <dt>ติดต่อฉุกเฉิน</dt>
             <dd>
-              {booking.emergency_phone || "-"}
+              {formatPhone(booking.emergency_phone) || "-"}
               {booking.emergency_relation && <small>{booking.emergency_relation}</small>}
             </dd>
             <dt>ห้อง</dt>
