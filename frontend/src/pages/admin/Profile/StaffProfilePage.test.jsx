@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { StaffProfilePage } from "./StaffProfilePage";
 import { getMe, updateMe } from "../../../api/meApi";
@@ -48,6 +48,13 @@ test("superadmin: เบอร์บริษัทล็อก แสดงร�
   fireEvent.change(screen.getByLabelText("ชื่อ"), { target: { value: "สมชาย2" } });
   fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
 
+  // FE-106: หน้าต่างยืนยันแสดงเฉพาะช่องที่เปลี่ยน ยังไม่ยิง API
+  const dialog = screen.getByRole("dialog", { name: "ยืนยันการแก้ไขข้อมูล" });
+  expect(dialog).toHaveTextContent("ชื่อสมชาย → เปลี่ยนเป็น สมชาย2");
+  expect(dialog).not.toHaveTextContent("เบอร์โทรศัพท์");
+  expect(updateMe).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "ยืนยันบันทึก" }));
+
   await waitFor(() => expect(updateMe).toHaveBeenCalledTimes(1));
   expect(updateMe.mock.calls[0][0]).toMatchObject({ first_name: "สมชาย2", phone: "02-872-7800" });
 });
@@ -64,6 +71,28 @@ test("admin: เบอร์แสดงแบบมีขีด แก้ได
   fireEvent.click(screen.getByRole("button", { name: "แก้ไขข้อมูล" }));
   expect(phone).toHaveValue("0800000001");
   expect(phone).not.toHaveAttribute("readonly");
+});
+
+test("กดยกเลิกในหน้าต่างยืนยัน → ไม่บันทึก ค่าที่แก้ยังอยู่ในฟอร์ม · ระบบพัง → แจ้งในหน้าต่าง ลองใหม่ได้", async () => {
+  getMe.mockResolvedValue({ data: admin });
+  updateMe.mockRejectedValueOnce(new Error("เชื่อมต่อไม่ได้"));
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "แก้ไขข้อมูล" }));
+  fireEvent.change(screen.getByLabelText("เบอร์โทรศัพท์"), { target: { value: "0811111111" } });
+  fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("เบอร์โทรศัพท์080-000-0001 → เปลี่ยนเป็น 081-111-1111");
+
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "ยกเลิก" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(updateMe).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("เบอร์โทรศัพท์")).toHaveValue("0811111111");
+
+  fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+  fireEvent.click(screen.getByRole("button", { name: "ยืนยันบันทึก" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("เชื่อมต่อไม่ได้");
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "ยืนยันบันทึก" })).toBeEnabled();
 });
 
 test("โหลด /me ไม่สำเร็จ → error พร้อมปุ่มลองใหม่", async () => {

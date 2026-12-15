@@ -7,7 +7,8 @@ import { AuthInput } from "../auth/AuthInput";
 import { AuthSelect } from "../auth/AuthSelect";
 import { NAME_PREFIX_OPTIONS } from "../../utils/namePrefix";
 import { IconUser, IconPhone, IconMail } from "../icons/index";
-import { validateProfile, isProfileChanged, normalizeProfile } from "./profileValidation";
+import { validateProfile, isProfileChanged, normalizeProfile, profileChanges } from "./profileValidation";
+import { ProfileDialog } from "./ProfileDialog";
 import { sanitizePhone, formatPhone, PHONE_INPUT_PROPS } from "../../utils/phone";
 import "./ProfileForms.css";
 
@@ -33,6 +34,8 @@ export function ProfileInfoForm({ user, onSaved, phoneLocked = false }) {
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false); // หน้าต่างยืนยันก่อนบันทึก (FE-106)
+  const [confirmError, setConfirmError] = useState("");
 
   const changed = isProfileChanged(user, values);
 
@@ -61,7 +64,21 @@ export function ProfileInfoForm({ user, onSaved, phoneLocked = false }) {
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
+    // ผ่านการตรวจแล้ว → เปิดหน้าต่างสรุปสิ่งที่เปลี่ยน ยังไม่ยิง PUT /me จนกว่าจะกดยืนยัน
     setFormError("");
+    setConfirmError("");
+    setConfirming(true);
+  }
+
+  function cancelConfirm() {
+    if (saving) return;
+    setConfirming(false);
+    setConfirmError("");
+  }
+
+  async function confirmSave() {
+    if (saving) return;
+    setConfirmError("");
     setSaving(true);
     try {
       const res = await updateMe(normalizeProfile(values));
@@ -70,13 +87,19 @@ export function ProfileInfoForm({ user, onSaved, phoneLocked = false }) {
       setTokens({ user: saved });
       onSaved(saved);
       setValues(toValues(saved, phoneLocked));
+      setConfirming(false);
       setEditing(false);
       setSuccess("บันทึกข้อมูลเรียบร้อยแล้ว");
     } catch (err) {
-      if (err instanceof ApiError && err.fields) setFieldErrors(err.fields);
-      setFormError(
-        err instanceof ApiError && err.fields ? "กรุณาตรวจสอบข้อมูลที่กรอก" : apiErrorText(err, {}, "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่")
-      );
+      if (err instanceof ApiError && err.fields) {
+        // ช่องไหนผิด → ปิดหน้าต่าง กลับไปแก้ในฟอร์ม (ข้อความใต้ช่อง)
+        setFieldErrors(err.fields);
+        setFormError("กรุณาตรวจสอบข้อมูลที่กรอก");
+        setConfirming(false);
+      } else {
+        // พังแบบอื่น (เน็ต / ระบบ) → แจ้งในหน้าต่าง กดยืนยันซ้ำเพื่อลองใหม่ได้
+        setConfirmError(apiErrorText(err, {}, "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่"));
+      }
     } finally {
       setSaving(false);
     }
@@ -159,6 +182,33 @@ export function ProfileInfoForm({ user, onSaved, phoneLocked = false }) {
           {editing ? "ยกเลิก" : "แก้ไขข้อมูล"}
         </button>
       </div>
+
+      {confirming && (
+        <ProfileDialog
+          title="ยืนยันการแก้ไขข้อมูล"
+          text="ตรวจสอบข้อมูลที่จะเปลี่ยนก่อนกดยืนยัน"
+          busy={saving}
+          error={confirmError}
+          confirmLabel="ยืนยันบันทึก"
+          busyLabel="กำลังบันทึก..."
+          onConfirm={confirmSave}
+          onCancel={cancelConfirm}
+        >
+          <dl className="profile-changes">
+            {profileChanges(user, values).map((c) => (
+              <div key={c.key} className="profile-changes__row">
+                <dt>{c.label}</dt>
+                <dd>
+                  <span className="profile-changes__from">{c.from}</span>
+                  <span aria-hidden="true"> → </span>
+                  <span className="visually-hidden"> เปลี่ยนเป็น </span>
+                  <strong>{c.to}</strong>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </ProfileDialog>
+      )}
     </form>
   );
 }

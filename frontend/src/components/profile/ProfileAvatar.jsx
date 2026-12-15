@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { uploadAvatar } from "../../api/meApi";
 import { setTokens } from "../../utils/authStorage";
 import { IMAGE_ACCEPT, validateImageFile } from "../../utils/imageUpload";
-import { useClickOutside } from "../../hooks/useClickOutside";
-import { IconCamera, IconClose } from "../icons/index";
+import { IconCamera } from "../icons/index";
 import { apiErrorText } from "../../utils/apiErrorText";
 import { avatarInitial } from "../../utils/userDisplay";
+import { ProfileDialog } from "./ProfileDialog";
 import "./ProfileAvatar.css";
 
 // รูปโปรไฟล์วงกลมในการ์ดซ้าย (ภาพ 25) + ปุ่มกล้องมุมขวาล่าง (FE-103) + ดูตัวอย่างก่อนยืนยัน (FE-105)
@@ -122,43 +122,25 @@ export function ProfileAvatar({ user, onChanged }) {
   );
 }
 
-// หน้าต่างตัวอย่างรูปใหม่ — วงกลมตัดภาพแบบเดียวกับที่จะแสดงจริง · ระหว่างอัปโหลดปิดไม่ได้ (✕ / Esc / คลิกพื้นหลัง)
+// หน้าต่างตัวอย่างรูปใหม่ — วงกลมตัดภาพแบบเดียวกับที่จะแสดงจริง
 function AvatarPreviewDialog({ url, uploading, error, onConfirm, onCancel, onPickAnother }) {
-  const boxRef = useRef(null);
-  useClickOutside(boxRef, onCancel, !uploading);
-
   return (
-    <div className="avatar-preview__backdrop" role="dialog" aria-modal="true" aria-label="ตัวอย่างรูปโปรไฟล์ใหม่">
-      <div className="avatar-preview" ref={boxRef}>
-        <button type="button" className="avatar-preview__close" onClick={onCancel} aria-label="ปิด" disabled={uploading}>
-          <IconClose width={20} height={20} />
-        </button>
-        <h2>ตัวอย่างรูปโปรไฟล์ใหม่</h2>
-        <p className="avatar-preview__text">รูปจะแสดงเป็นวงกลมแบบนี้ ตรวจสอบก่อนกดยืนยัน</p>
-
-        <div className={`avatar-preview__circle ${uploading ? "is-uploading" : ""}`}>
-          <img src={url} alt="ตัวอย่างรูปโปรไฟล์ใหม่" />
-        </div>
-
-        <button type="button" className="avatar-preview__another" onClick={onPickAnother} disabled={uploading}>
-          เลือกรูปอื่น
-        </button>
-
-        {error && (
-          <p className="avatar-preview__error" role="alert">
-            {error}
-          </p>
-        )}
-
-        <div className="avatar-preview__actions">
-          <button type="button" className="btn avatar-preview__secondary" onClick={onCancel} disabled={uploading}>
-            ยกเลิก
-          </button>
-          <button type="button" className="btn btn-primary" onClick={onConfirm} disabled={uploading}>
-            {uploading ? "กำลังอัปโหลด..." : "ยืนยันเปลี่ยนรูป"}
-          </button>
-        </div>
+    <ProfileDialog
+      title="ตัวอย่างรูปโปรไฟล์ใหม่"
+      text="รูปจะแสดงเป็นวงกลมแบบนี้ ตรวจสอบก่อนกดยืนยัน"
+      busy={uploading}
+      error={error}
+      confirmLabel="ยืนยันเปลี่ยนรูป"
+      busyLabel="กำลังอัปโหลด..."
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    >
+      <div className={`avatar-preview__circle ${uploading ? "is-uploading" : ""}`}>
+        <img src={url} alt="ตัวอย่างรูปโปรไฟล์ใหม่" />
       </div>
-    </div>
+      <button type="button" className="avatar-preview__another" onClick={onPickAnother} disabled={uploading}>
+        เลือกรูปอื่น
+      </button>
+    </ProfileDialog>
   );
 }
