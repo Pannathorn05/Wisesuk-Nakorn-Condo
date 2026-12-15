@@ -16,6 +16,7 @@
 - FE-103 · Implement · ปุ่มกล้องเปลี่ยนรูปโปรไฟล์ (`POST /me/avatar`) · AC-48 · FE-82 · ⚠ โค้ดเสร็จ 2026-12-14 ยังไม่ได้ลองอัปโหลดจริงในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
 
 - FE-104 · Implement · หน้าข้อมูลส่วนตัวของผู้ดูแล `/admin/profile` · `/superadmin/profile` (เมนูแยกใน sidebar, ใช้ฟอร์มร่วมกับ `/profile`, superadmin ล็อกเบอร์บริษัท) + จัดรูปแบบเบอร์ `080-000-0001` ทุกหน้า · ผู้ใช้สั่ง (ไม่มีใน prototype) · FE-83, FE-84, FE-103 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md) · [changes](changes/README.md)
+- FE-105 · Implement · หน้าต่างดูตัวอย่างรูปโปรไฟล์ก่อนกดยืนยันเปลี่ยนรูป · ผู้ใช้สั่ง · FE-103 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
 
 FE-98 (คำนำหน้าชื่อหน้าสมัครสมาชิก + ของกลาง) อยู่ที่ [002-authentication](../002-authentication/tasks.md)
 
