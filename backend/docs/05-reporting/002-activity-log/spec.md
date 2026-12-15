@@ -44,6 +44,7 @@
 | `auth.oauth_login` · `auth.oauth_link` · `auth.oauth_register` | `provider`, `email` |
 | `user.update_profile` | `changes` (`name_prefix`, `first_name`, `last_name`, `phone`, `avatar_url`) · มาจาก `PUT /me`, `POST /me/avatar` หรือ `DELETE /me/avatar` |
 | `user.change_password` | `first_set` (true = บัญชี OAuth ตั้งรหัสครั้งแรก) |
+| `user.change_password_failed` | `reason` = `wrong_password` · `rate_limited`, `sessions_revoked` (true = ผิดครบเพดาน refresh token ทุกใบถูกเพิกถอน) · เพิ่ม 2026-12-15 ดู AC-29 |
 | `admin.create` | `email`, `name`, `branch_id` |
 | `admin.update` | `email`, `is_active`, `from_branch_id`, `to_branch_id`, `password_reset`, `changes` |
 | `admin.unassign` | `email`, `name` (ของผู้ดูแลที่ถูกปลด), `from_branch_id`, `reason` |

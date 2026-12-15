@@ -539,6 +539,12 @@ type ChangePasswordInput struct {
 	ConfirmPassword string `json:"confirm_password"`
 }
 
+// เพดานการกรอกรหัสผ่านเดิมผิดที่ POST /me/password (AC-29) · นับต่อบัญชี ดู 0014_password_change_attempts.sql
+const (
+	passwordChangeWindow      = 15 * time.Minute
+	maxPasswordChangeFailures = 5
+)
+
 func (s *Service) ChangePassword(ctx context.Context, identity middleware.Identity, in ChangePasswordInput, ip string) error {
 	user, err := s.repo.GetByID(ctx, identity.UserID)
 	if err != nil {
@@ -560,20 +566,65 @@ func (s *Service) ChangePassword(ctx context.Context, identity middleware.Identi
 		return err
 	}
 
-	if hasPassword && !s.security.VerifyPassword(user.PasswordHash, in.CurrentPassword) {
-		return httpx.ValidationFailed(map[string]string{"current_password": "รหัสผ่านเดิมไม่ถูกต้อง"})
-	}
-
 	hash, err := s.security.HashPassword(in.NewPassword)
 	if err != nil {
 		return httpx.ErrInternal.Wrap(err)
 	}
-	if err := s.repo.UpdatePassword(ctx, user.ID, hash, false); err != nil {
+
+	// failure ไม่ว่าง = คำขอถูกปฏิเสธ แต่ธุรกรรมยังต้อง commit เพื่อเก็บตัวนับความผิดไว้
+	var failure error
+	var failed map[string]any
+	err = s.tx.WithTx(ctx, func(ctx context.Context) error {
+		if err := s.repo.LockForPasswordChange(ctx, user.ID); err != nil {
+			return err
+		}
+		if hasPassword {
+			// ตรวจเพดานก่อนเทียบรหัส — ถูกจำกัดแล้วรหัสถูกก็ต้องได้ 429 ไม่งั้นผู้เดารู้ว่าเดาถูก
+			count, retry, err := s.repo.CountPasswordChangeFailures(ctx, user.ID, passwordChangeWindow)
+			if err != nil {
+				return err
+			}
+			if count >= maxPasswordChangeFailures {
+				minutes := (max(retry, 1) + 59) / 60
+				failure = httpx.TooManyRequests(
+					"กรอกรหัสผ่านเดิมผิดหลายครั้งเกินไป กรุณาลองใหม่ใน "+strconv.Itoa(minutes)+" นาที", retry)
+				failed = map[string]any{"reason": "rate_limited", "sessions_revoked": false}
+				return nil
+			}
+			if !s.security.VerifyPassword(user.PasswordHash, in.CurrentPassword) {
+				n, err := s.repo.RecordPasswordChangeFailure(ctx, user.ID, ip, passwordChangeWindow)
+				if err != nil {
+					return err
+				}
+				// ครบเพดาน = มีคนไล่เดารหัสด้วย session ของบัญชีนี้ เตะทุก session ออก
+				// ผู้เดาจะเหลือแค่ access token ที่ใช้ได้จนหมดอายุ ส่วนเจ้าของล็อกอินใหม่ด้วยรหัสเดิมได้
+				revoked := n >= maxPasswordChangeFailures
+				if revoked {
+					if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
+						return err
+					}
+				}
+				failure = httpx.ValidationFailed(map[string]string{"current_password": "รหัสผ่านเดิมไม่ถูกต้อง"})
+				failed = map[string]any{"reason": "wrong_password", "sessions_revoked": revoked}
+				return nil
+			}
+		}
+
+		if err := s.repo.UpdatePassword(ctx, user.ID, hash, false); err != nil {
+			return err
+		}
+		// เปลี่ยนรหัสผ่านแล้วต้องเตะ session อื่นออกทั้งหมด
+		if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
+			return err
+		}
+		return s.repo.ClearPasswordChangeFailures(ctx, user.ID)
+	})
+	if err != nil {
 		return access.MapErr(err)
 	}
-	// เปลี่ยนรหัสผ่านแล้วต้องเตะ session อื่นออกทั้งหมด
-	if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
-		return access.MapErr(err)
+	if failure != nil {
+		s.record(ctx, identity, "user.change_password_failed", "user", user.ID.String(), failed, ip)
+		return failure
 	}
 
 	s.record(ctx, identity, "user.change_password", "user", user.ID.String(),
