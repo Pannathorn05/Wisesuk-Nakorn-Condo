@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { clearTokens, getRefreshToken } from "../../utils/authStorage";
 import { useCurrentUser } from "../../hooks/useAuthState";
+import { isPasswordChangeRequired } from "../auth/RequirePasswordChange";
 import { getRoleLabel } from "../../utils/activityLog";
 import { logout as logoutRequest } from "../../api/authApi";
 import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed, IconUser } from "../icons/index";
@@ -39,6 +40,8 @@ export function AdminShell() {
   // useCurrentUser: แก้ชื่อในหน้าข้อมูลส่วนตัวแล้วชื่อบน sidebar เปลี่ยนตามทันที
   const user = useCurrentUser();
   const menu = MENU_BY_ROLE[user?.role] || [];
+  // FE-109: ต้องเปลี่ยนรหัสก่อน → เมนูอื่นจางกดไม่ได้ เหลือ "ข้อมูลส่วนตัว" + Logout (ตัวกัน route จริงคือ FE-108)
+  const locked = isPasswordChangeRequired(user);
 
   // เหมือนปุ่ม logout ใน Header (FE-24): ยิงบอก backend แบบ best-effort แล้วเคลียร์ฝั่ง client เลย
   // ไม่รอผล เพราะ backend ตอบ 204 เสมอ และผู้ใช้ไม่ควรค้างถ้าเน็ตมีปัญหา
@@ -60,17 +63,29 @@ export function AdminShell() {
         </div>
 
         <nav className="admin-shell__nav" aria-label="เมนูผู้ดูแลระบบ">
-          {menu.map(({ to, label, Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) => `admin-shell__nav-link ${isActive ? "is-active" : ""}`}
-            >
-              <Icon width={20} height={20} />
-              {label}
-            </NavLink>
-          ))}
+          {menu.map(({ to, label, Icon, end }) =>
+            locked && !to.endsWith("/profile") ? (
+              <span
+                key={to}
+                className="admin-shell__nav-link is-disabled"
+                aria-disabled="true"
+                title="ตั้งรหัสผ่านใหม่ก่อนจึงจะใช้เมนูนี้ได้"
+              >
+                <Icon width={20} height={20} />
+                {label}
+              </span>
+            ) : (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) => `admin-shell__nav-link ${isActive ? "is-active" : ""}`}
+              >
+                <Icon width={20} height={20} />
+                {label}
+              </NavLink>
+            )
+          )}
         </nav>
 
         <button type="button" className="admin-shell__logout" onClick={handleLogout}>

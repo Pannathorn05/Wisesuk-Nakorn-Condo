@@ -2,13 +2,18 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useCurrentUser } from "../../hooks/useAuthState";
 import { getHomePathForRole, isAdminRole } from "../../utils/roleRoutes";
 
+// บัญชีผู้ดูแลที่ต้องเปลี่ยนรหัสก่อนใช้งาน (ได้รหัสตั้งต้น / ถูก superadmin รีเซ็ต) — ใช้ร่วมกับ sidebar และหน้าโปรไฟล์ (FE-109)
+export function isPasswordChangeRequired(user) {
+  return user?.must_change_password === true && isAdminRole(user.role);
+}
+
 // ปลายทางเมื่อบัญชีผู้ดูแลยังมีธง must_change_password (FE-108)
 // คืน path ที่ต้องพาไป หรือ null = อยู่หน้าเดิมได้
 // - ธงไม่ใช่ true / ไม่ใช่ผู้ดูแล → null (บัญชีปกติใช้งานได้ตามเดิม)
 // - อยู่หน้าเปลี่ยนรหัสของตัวเองแล้ว (/{role}/profile?tab=password) → null
 // - หน้าอื่นทุกหน้าในโซนผู้ดูแล รวม /{role}/profile แท็บข้อมูล → /{role}/profile?tab=password
 export function passwordChangeRedirect(user, pathname, search = "") {
-  if (user?.must_change_password !== true || !isAdminRole(user.role)) return null;
+  if (!isPasswordChangeRequired(user)) return null;
   const profilePath = `${getHomePathForRole(user.role)}/profile`;
   const onProfile = pathname.replace(/\/+$/, "") === profilePath;
   if (onProfile && new URLSearchParams(search).get("tab") === "password") return null;

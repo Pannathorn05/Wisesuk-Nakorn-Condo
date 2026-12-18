@@ -52,6 +52,25 @@
   color: var(--color-text-muted);
 }
 
+/* โหมดบังคับเปลี่ยนรหัส (FE-109) — โทนเหลืองเดียวกับคำเตือนในฟอร์มเปลี่ยนรหัส */
+.staff-profile__forced {
+  border-left: 4px solid #b7791f;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  background: rgba(183, 121, 31, 0.1);
+  color: #7a4f12;
+}
+
+.staff-profile__forced strong {
+  display: block;
+  font-size: var(--font-size-sm);
+}
+
+.staff-profile__forced p {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
 .staff-profile__main {
   display: flex;
   flex-direction: column;

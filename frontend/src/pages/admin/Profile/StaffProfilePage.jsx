@@ -11,6 +11,8 @@ import { ProfileAvatar } from "../../../components/profile/ProfileAvatar";
 import { ProfileInfoForm } from "../../../components/profile/ProfileInfoForm";
 import { ChangePasswordForm } from "../../../components/profile/ChangePasswordForm";
 import { ProfileTabs, tabFromParams } from "../../../components/profile/ProfileTabs";
+import { isPasswordChangeRequired } from "../../../components/auth/RequirePasswordChange";
+import { useCurrentUser } from "../../../hooks/useAuthState";
 import "./StaffProfilePage.css";
 
 const ROLE_LABELS = { admin: "ผู้ดูแล" }; // ตรงกับป้ายใต้ชื่อใน sidebar (ภาพ 60)
@@ -21,9 +23,12 @@ const ROLE_LABELS = { admin: "ผู้ดูแล" }; // ตรงกับป
 // - ไม่มี "จำนวนการจอง" (GET /bookings ใช้ได้เฉพาะสมาชิก)
 // - superadmin ล็อกช่องเบอร์ (เบอร์บริษัท 02-872-7800) · admin ใช้กฎ 10 หลักเหมือนสมาชิก
 // - เปลี่ยนรหัสผ่านสำเร็จ → /admin/login
+// โหมดบังคับเปลี่ยนรหัส (FE-109 · ธง must_change_password): เปลี่ยนรหัสได้อย่างเดียว — ไม่มีแท็บ ไม่มีปุ่มกล้อง + กล่องแจ้ง
+// อ่านธงจาก user ใน authStorage ตัวเดียวกับตัวกัน route (FE-108) ให้สองฝั่งตัดสินตรงกันเสมอ
 export function StaffProfilePage() {
   const [params, setParams] = useSearchParams();
-  const tab = tabFromParams(params);
+  const forced = isPasswordChangeRequired(useCurrentUser());
+  const tab = forced ? "password" : tabFromParams(params);
   const { data, loading, error, refetch } = useAsync((signal) => getMe(signal).then((res) => res.data));
   const [saved, setSaved] = useState(null);
 
@@ -48,7 +53,7 @@ export function StaffProfilePage() {
     content = (
       <div className="staff-profile__grid">
         <aside className="staff-profile__card">
-          <ProfileAvatar user={user} onChanged={setSaved} />
+          <ProfileAvatar user={user} onChanged={forced ? undefined : setSaved} />
           <h2 className="staff-profile__name">{displayName(user, "ผู้ดูแลระบบ")}</h2>
           <p className="staff-profile__email">{user?.email}</p>
           <p className="staff-profile__role">
@@ -58,9 +63,19 @@ export function StaffProfilePage() {
         </aside>
 
         <div className="staff-profile__main">
-          <ProfileTabs tab={tab} onSelect={selectTab} />
+          {forced ? (
+            <div className="staff-profile__forced" role="alert">
+              <strong>บัญชีนี้ยังใช้รหัสผ่านตั้งต้น</strong>
+              <p>กรุณาตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน เมนูอื่นจะใช้งานได้หลังเปลี่ยนรหัสผ่านและเข้าสู่ระบบใหม่</p>
+            </div>
+          ) : (
+            <ProfileTabs tab={tab} onSelect={selectTab} />
+          )}
           {tab === "password" ? (
-            <ChangePasswordForm loginPath="/admin/login" />
+            <ChangePasswordForm
+              loginPath="/admin/login"
+              currentPasswordHint={forced ? "คือรหัสที่ได้รับจากหัวหน้าผู้ดูแลระบบ" : undefined}
+            />
           ) : (
             <ProfileInfoForm key={user.id} user={user} onSaved={setSaved} phoneLocked={user?.role === "superadmin"} />
           )}

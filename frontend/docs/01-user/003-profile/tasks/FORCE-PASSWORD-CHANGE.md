@@ -53,10 +53,12 @@
 - เปลี่ยนสำเร็จ → flow เดิมของ FE-104 (ล้าง token → `/admin/login` พร้อมข้อความ) · ล็อกอินใหม่ได้ธง `false`
 
 **DoD**
-- [ ] test: ธง `true` ไม่มีแท็บ, มีกล่องข้อความ, ไม่มีปุ่มกล้อง, มีคำอธิบายใต้ช่องรหัสปัจจุบัน
-- [ ] test: sidebar เมนูอื่น `aria-disabled` · Logout กดได้
-- [ ] ธง `false`: หน้าโปรไฟล์ผู้ดูแลเหมือน FE-104–FE-107 ทุกอย่าง
-- [ ] eslint · `CI=true` build ผ่าน
+- [x] test: ธง `true` ไม่มีแท็บ, มีกล่องข้อความ, ไม่มีปุ่มกล้อง, มีคำอธิบายใต้ช่องรหัสปัจจุบัน
+- [x] test: sidebar เมนูอื่น `aria-disabled` · Logout กดได้
+- [x] ธง `false`: หน้าโปรไฟล์ผู้ดูแลเหมือน FE-104–FE-107 ทุกอย่าง
+- [x] eslint · `CI=true` build ผ่าน
+
+> ✅ เสร็จ 2026-12-15: `isPasswordChangeRequired()` ใน `RequirePasswordChange.jsx` ใช้ร่วมกันทั้งตัวกัน route, `AdminShell` และ `StaffProfilePage` (อ่าน user จาก authStorage ตัวเดียวกัน ตัดสินตรงกันเสมอ)
 
 ## FE-110 · ตรวจกับระบบหลังบ้านจริง + เอกสาร
 ขึ้นกับ: FE-108, FE-109, FE-111 · AC-48, AC-37

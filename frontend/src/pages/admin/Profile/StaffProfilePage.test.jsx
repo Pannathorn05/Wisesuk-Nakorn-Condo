@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { StaffProfilePage } from "./StaffProfilePage";
 import { getMe, updateMe } from "../../../api/meApi";
+import { setTokens, clearTokens } from "../../../utils/authStorage";
 
 jest.mock("../../../api/meApi");
 
@@ -31,7 +32,10 @@ function renderPage() {
   );
 }
 
-afterEach(() => jest.clearAllMocks());
+afterEach(() => {
+  jest.clearAllMocks();
+  clearTokens();
+});
 
 test("superadmin: เบอร์บริษัทล็อก แสดงรูปแบบเดิม และบันทึกส่งเบอร์เดิมกลับไป", async () => {
   getMe.mockResolvedValue({ data: superadmin });
@@ -99,4 +103,28 @@ test("โหลด /me ไม่สำเร็จ → error พร้อมป�
   getMe.mockRejectedValue(new Error("boom"));
   renderPage();
   expect(await screen.findByRole("button", { name: "ลองใหม่" })).toBeInTheDocument();
+});
+
+test("FE-109 โหมดบังคับเปลี่ยนรหัส: ไม่มีแท็บ ไม่มีปุ่มกล้อง มีกล่องแจ้งและคำอธิบายใต้ช่องรหัสปัจจุบัน", async () => {
+  const forcedAdmin = { ...admin, must_change_password: true };
+  setTokens({ access_token: "a", refresh_token: "r", user: forcedAdmin }, { remember: true });
+  getMe.mockResolvedValue({ data: forcedAdmin });
+  renderPage();
+
+  expect(await screen.findByText("บัญชีนี้ยังใช้รหัสผ่านตั้งต้น")).toBeInTheDocument();
+  expect(screen.queryByRole("tablist")).toBeNull();
+  expect(screen.queryByRole("button", { name: "เปลี่ยนรูปโปรไฟล์" })).toBeNull();
+  expect(screen.getByLabelText("รหัสผ่านปัจจุบัน")).toBeInTheDocument();
+  expect(screen.getByText("คือรหัสที่ได้รับจากหัวหน้าผู้ดูแลระบบ")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "แก้ไขข้อมูล" })).toBeNull();
+});
+
+test("ธง false: หน้าโปรไฟล์ผู้ดูแลเหมือนเดิม (มีแท็บ ปุ่มกล้อง ไม่มีกล่องแจ้ง)", async () => {
+  setTokens({ access_token: "a", refresh_token: "r", user: { ...admin, must_change_password: false } }, { remember: true });
+  getMe.mockResolvedValue({ data: { ...admin, must_change_password: false } });
+  renderPage();
+
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "เปลี่ยนรูปโปรไฟล์" })).toBeInTheDocument();
+  expect(screen.queryByText("บัญชีนี้ยังใช้รหัสผ่านตั้งต้น")).toBeNull();
 });

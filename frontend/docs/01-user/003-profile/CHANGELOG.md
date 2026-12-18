@@ -2,6 +2,14 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-15 — FE-109 หน้าตาโหมดบังคับเปลี่ยนรหัส
+- `StaffProfilePage`: ธง `must_change_password` → ไม่มีแท็บ แสดงฟอร์มเปลี่ยนรหัสอย่างเดียว · กล่องแจ้งสีเหลือง "บัญชีนี้ยังใช้รหัสผ่านตั้งต้น ..." · การ์ดซ้ายไม่มีปุ่มกล้อง
+- `ChangePasswordForm` prop `currentPasswordHint` → ใต้ช่องรหัสปัจจุบัน "คือรหัสที่ได้รับจากหัวหน้าผู้ดูแลระบบ" (เฉพาะโหมดบังคับ)
+- `AdminShell`: เมนูอื่นเป็น `span` จาง `aria-disabled` + title บอกเหตุผล (ไม่ใช่ลิงก์ จึงกดและ tab ไปไม่ได้) · เมนู "ข้อมูลส่วนตัว" และ Logout ใช้ได้
+- `isPasswordChangeRequired()` ใช้ร่วมกับตัวกัน route (FE-108)
+- ตรวจ: test 128/128 (+ `AdminShell.test.jsx` 2 ข้อ, `StaffProfilePage.test.jsx` +2 ข้อ) · eslint สะอาด · `CI=true` build ผ่าน
+- ยังไม่ได้: ตรวจในเบราว์เซอร์และกับระบบหลังบ้านจริง (FE-110)
+
 ## 2026-12-15 — FE-108 ตัวกัน route บังคับเปลี่ยนรหัสตั้งต้น
 - `components/auth/RequirePasswordChange.jsx` (ใหม่): ผู้ดูแลที่ `must_change_password === true` เปิดหน้าไหนในโซนผู้ดูแลก็ถูกพาไป `/{role}/profile?tab=password` · อยู่แท็บรหัสผ่านแล้วอยู่ต่อได้ · ธง false / ไม่มี field / member ไม่โดนกัน
 - ซ้อนใต้ `AdminShell` ทั้ง admin และ superadmin (sidebar + Logout ยังอยู่) · ไม่กันหน้าบ้านสาธารณะ

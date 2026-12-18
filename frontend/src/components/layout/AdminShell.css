@@ -137,3 +137,13 @@
     padding: var(--space-5) var(--space-4);
   }
 }
+
+/* FE-109: บัญชีที่ต้องเปลี่ยนรหัสก่อน — เมนูอื่นจางและกดไม่ได้ (เป็น span ไม่ใช่ลิงก์ จึงไม่อยู่ใน tab order) */
+.admin-shell__nav-link.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-shell__nav-link.is-disabled:hover {
+  background: none;
+}

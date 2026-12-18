@@ -15,7 +15,8 @@ const EMPTY = { current_password: "", new_password: "", confirm_password: "" };
 // - เพิ่มช่อง "รหัสผ่านปัจจุบัน" เพราะ backend บังคับ (Gap 3) · คำแนะนำใช้กฎจริงของ backend (Gap 4)
 // - สำเร็จ: backend เพิกถอน refresh token ทุกใบ → ออกจากระบบทันทีแล้วพาไป login พร้อมข้อความ (Gap 5)
 // - loginPath: สมาชิก /login · ผู้ดูแล /admin/login (FE-104)
-export function ChangePasswordForm({ loginPath = "/login" }) {
+// - currentPasswordHint: ข้อความใต้ช่องรหัสปัจจุบัน (โหมดบังคับเปลี่ยนรหัสของผู้ดูแล FE-109)
+export function ChangePasswordForm({ loginPath = "/login", currentPasswordHint }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -70,6 +71,7 @@ export function ChangePasswordForm({ loginPath = "/login" }) {
         onChange={(e) => updateField("current_password", e.target.value)}
         error={fieldErrors.current_password}
       />
+      {currentPasswordHint && <p className="profile-form__note">{currentPasswordHint}</p>}
       <AuthInput
         label="รหัสผ่านใหม่"
         type="password"
