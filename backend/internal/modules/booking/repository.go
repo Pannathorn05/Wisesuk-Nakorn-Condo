@@ -7,6 +7,7 @@ import (
 
 	"backend/internal/database"
 	"backend/internal/shared/types"
+	"backend/internal/storage"
 )
 
 type Repository struct{ db *database.TxManager }
@@ -253,16 +254,43 @@ type CreatePaymentParams struct {
 	BookingID     types.BookingID
 	Amount        float64
 	TransferredAt time.Time
-	SlipURL       string
 	Note          string
 }
 
+// CreatePayment สร้างแถวแจ้งชำระโดย slip_url ยังว่าง เพราะลิงก์ต้องใช้รหัสของแถวนี้
+// ต้องตามด้วย SaveSlip ในธุรกรรมเดียวกันเสมอ
 func (r *Repository) CreatePayment(ctx context.Context, p CreatePaymentParams) (*Payment, error) {
 	q := `INSERT INTO payments (booking_id, amount, transferred_at, slip_url, note)
-	      VALUES ($1, $2, $3, $4, $5)
+	      VALUES ($1, $2, $3, '', $4)
 	      RETURNING ` + paymentColumns
 	return scanPayment(r.db.Executor(ctx).QueryRow(ctx, q,
-		p.BookingID, p.Amount, p.TransferredAt, p.SlipURL, p.Note))
+		p.BookingID, p.Amount, p.TransferredAt, p.Note))
+}
+
+// SaveSlip เก็บไฟล์สลิปลง payment_slips แล้วผูกลิงก์ที่ตรวจสิทธิ์ไว้ที่ payments.slip_url
+func (r *Repository) SaveSlip(ctx context.Context, paymentID types.PaymentID, img *storage.Image, url string) error {
+	exec := r.db.Executor(ctx)
+	if _, err := exec.Exec(ctx,
+		`INSERT INTO payment_slips (payment_id, content_type, size_bytes, data) VALUES ($1, $2, $3, $4)`,
+		paymentID, img.ContentType, len(img.Data), img.Data); err != nil {
+		return database.NormalizeErr(err)
+	}
+	_, err := exec.Exec(ctx, `UPDATE payments SET slip_url = $2 WHERE id = $1`, paymentID, url)
+	return database.NormalizeErr(err)
+}
+
+// GetSlip คืนไฟล์สลิปเมื่อรหัสชำระนั้นเป็นของใบจองนี้จริง ไม่งั้น not found
+func (r *Repository) GetSlip(ctx context.Context, bookingID types.BookingID, paymentID types.PaymentID) (*storage.Image, error) {
+	const q = `
+		SELECT s.content_type, s.data
+		FROM payment_slips s
+		JOIN payments p ON p.id = s.payment_id
+		WHERE s.payment_id = $1 AND p.booking_id = $2`
+	var img storage.Image
+	if err := r.db.Executor(ctx).QueryRow(ctx, q, paymentID, bookingID).Scan(&img.ContentType, &img.Data); err != nil {
+		return nil, database.NormalizeErr(err)
+	}
+	return &img, nil
 }
 
 // LatestPayment คืนสลิปล่าสุด (ปุ่ม "ดูสลิป" ในหน้าจัดการการจอง)

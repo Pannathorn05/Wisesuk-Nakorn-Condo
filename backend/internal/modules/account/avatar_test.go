@@ -5,6 +5,11 @@
 //	อัปโหลด JPEG → avatar_url เป็น /files/:id ที่เปิดได้ · GET /me เห็นค่าใหม่ · ประวัติ changes.avatar_url -> TestUploadAvatarSetsProfileImage
 //	admin ใช้ได้เหมือน member                                                       -> TestUploadAvatarWorksForAdmin
 //	ไม่ใช่รูป / ไม่แนบไฟล์ → 400 · ไม่ล็อกอิน → 401 · ทุกกรณีรูปเดิมไม่เปลี่ยน              -> TestUploadAvatarRejects
+//
+// ลบรูปโปรไฟล์ DELETE /api/v1/me/avatar
+//
+//	ลบแล้ว avatar_url เป็นค่าว่าง · ประวัติ changes.avatar_url · ลบซ้ำ = 200 ไม่บันทึกประวัติซ้ำ -> TestDeleteAvatar
+//	ไม่ล็อกอิน → 401                                                                -> TestDeleteAvatarRequiresLogin
 package account_test
 
 import (
@@ -56,6 +61,17 @@ func uploadAvatar(t *testing.T, app testsupport.App, token, field string, conten
 func getJSON(t *testing.T, app testsupport.App, path, token string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, path, nil)
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	rec := httptest.NewRecorder()
+	app.Handler.ServeHTTP(rec, req)
+	return rec
+}
+
+func deleteAvatar(t *testing.T, app testsupport.App, token string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodDelete, "/api/v1/me/avatar", nil)
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
@@ -129,6 +145,50 @@ func TestUploadAvatarWorksForAdmin(t *testing.T) {
 	}
 	if got := currentAvatar(t, app, admin); !strings.HasPrefix(got, testBaseURL+"/files/") {
 		t.Errorf("avatar_url ของ admin = %q", got)
+	}
+}
+
+func TestDeleteAvatar(t *testing.T) {
+	app := testsupport.NewApp(t)
+	member := app.Fixture.MemberID
+	token := testsupport.AccessToken(t, app.Pool, member)
+
+	up := uploadAvatar(t, app, token, "image", fakeJPEG)
+	if up.Code != http.StatusOK {
+		t.Fatalf("อัปโหลดรูปก่อนลบได้ %d (body=%s)", up.Code, up.Body.String())
+	}
+	uploaded := avatarURLOf(t, up)
+
+	rec := deleteAvatar(t, app, token)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("ลบรูปโปรไฟล์ได้ %d ต้องการ 200 (body=%s)", rec.Code, rec.Body.String())
+	}
+	if got := avatarURLOf(t, rec); got != "" {
+		t.Errorf("คำตอบหลังลบ avatar_url = %q ต้องเป็นค่าว่าง", got)
+	}
+	if got := currentAvatar(t, app, member); got != "" {
+		t.Errorf("GET /me หลังลบ avatar_url = %q ต้องเป็นค่าว่าง", got)
+	}
+
+	a := testsupport.LastActivity(t, app.Pool, "user.update_profile")
+	if from, to, ok := testsupport.Change(a.Detail, "avatar_url"); !ok || from != uploaded || to != "" {
+		t.Errorf("changes.avatar_url = %v → %v (ok=%v) ต้องการ %s → ''", from, to, ok, uploaded)
+	}
+
+	// ลบซ้ำตอนไม่มีรูปแล้ว = สำเร็จเฉย ๆ ไม่มีอะไรเปลี่ยน จึงไม่ต้องมีประวัติเพิ่ม
+	before := testsupport.CountActivity(t, app.Pool, "user.update_profile")
+	if again := deleteAvatar(t, app, token); again.Code != http.StatusOK {
+		t.Fatalf("ลบซ้ำได้ %d ต้องการ 200 (body=%s)", again.Code, again.Body.String())
+	}
+	if after := testsupport.CountActivity(t, app.Pool, "user.update_profile"); after != before {
+		t.Errorf("ลบซ้ำตอนไม่มีรูป ประวัติเพิ่มจาก %d เป็น %d ต้องไม่เพิ่ม", before, after)
+	}
+}
+
+func TestDeleteAvatarRequiresLogin(t *testing.T) {
+	app := testsupport.NewApp(t)
+	if rec := deleteAvatar(t, app, ""); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("ไม่ล็อกอินลบรูปได้ %d ต้องการ 401 (body=%s)", rec.Code, rec.Body.String())
 	}
 }
 

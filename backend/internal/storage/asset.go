@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"mime/multipart"
 	"net/http"
 
@@ -60,22 +59,11 @@ func (s *DBStore) SaveFromRequest(c *gin.Context, field string) (string, error) 
 }
 
 func (s *DBStore) Save(ctx context.Context, file multipart.File, header *multipart.FileHeader) (string, error) {
-	if header.Size > s.maxBytes {
-		return "", errTooLarge(s.maxBytes)
-	}
-	contentType, _, err := sniffType(file)
+	img, err := readImage(file, header, s.maxBytes)
 	if err != nil {
 		return "", err
 	}
-
-	// อ่านเกินเพดาน 1 ไบต์เพื่อแยก "พอดีเพดาน" ออกจาก "เกินเพดานแต่ header โกหกขนาดมา"
-	data, err := io.ReadAll(io.LimitReader(file, s.maxBytes+1))
-	if err != nil {
-		return "", httpx.BadRequest("อ่านไฟล์ไม่สำเร็จ").Wrap(err)
-	}
-	if int64(len(data)) > s.maxBytes {
-		return "", errTooLarge(s.maxBytes)
-	}
+	contentType, data := img.ContentType, img.Data
 
 	sum := sha256.Sum256(data)
 	checksum := hex.EncodeToString(sum[:])

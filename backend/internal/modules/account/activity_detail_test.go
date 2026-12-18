@@ -9,6 +9,7 @@
 //	admin.create                 email name branch_id                   -> TestStaffActivityDetail/create
 //	admin.update                 email password_reset changes            -> TestStaffActivityDetail/update
 //	admin.delete                 email name branch_id                   -> TestStaffActivityDetail/delete
+//	admin.unassign               email name from_branch_id reason       -> TestUnassignActivityDetail
 package account_test
 
 import (
@@ -144,4 +145,26 @@ func TestStaffActivityDetail(t *testing.T) {
 			t.Errorf("admin.delete ต้องเก็บอีเมลของคนที่ถูกลบ แต่ได้ %v", a.Detail)
 		}
 	})
+}
+
+// ผู้ดูแลเดิมที่ถูกปลดเพราะมีคนมาแทน — หน้าประวัติต้องบอกได้ว่าใครถูกปลด ไม่ใช่แค่รหัสผู้ใช้
+func TestUnassignActivityDetail(t *testing.T) {
+	e := newEnv(t)
+
+	if _, err := e.svc.CreateAdmin(context.Background(), superIdentity(e), account.CreateAdminInput{
+		Email: "replacer@wisetsuk.test", NamePrefix: "mr", FirstName: "ทดสอบ", LastName: "คนแทน",
+		BranchID: e.fixture.BranchAID, ReplaceCurrentAdmin: true,
+	}, "127.0.0.1"); err != nil {
+		t.Fatalf("CreateAdmin คืน error: %v", err)
+	}
+
+	a := testsupport.LastActivity(t, e.pool, "admin.unassign")
+	testsupport.RequireDetail(t, "admin.unassign", a.Detail, "email", "name", "from_branch_id", "reason")
+	if a.Detail["email"] != "admin.a@wisetsuk.test" {
+		t.Errorf("email = %v ต้องเป็นอีเมลของผู้ดูแลเดิม admin.a@wisetsuk.test", a.Detail["email"])
+	}
+	// fixture ตั้งชื่อ admin.a เป็น "ทดสอบ admin"
+	if a.Detail["name"] != "ทดสอบ admin" {
+		t.Errorf("name = %v ต้องเป็นชื่อของผู้ดูแลเดิม \"ทดสอบ admin\"", a.Detail["name"])
+	}
 }

@@ -5,7 +5,6 @@ import (
 
 	"backend/internal/database"
 	"backend/internal/shared/audit"
-	"backend/internal/storage"
 )
 
 // Module รวมทุกชั้นของเรื่อง "การจอง": ทำรายการจอง, แจ้งชำระเงิน,
@@ -16,10 +15,11 @@ type Module struct {
 	Handler *Handler
 }
 
-func New(db *database.TxManager, rooms Rooms, branches Branches, notifier Notifier, rec *audit.Recorder, files *storage.LocalStore) *Module {
+// New · publicBaseURL ใช้ประกอบ slip_url · maxUploadBytes คือเพดานขนาดไฟล์สลิป
+func New(db *database.TxManager, rooms Rooms, branches Branches, notifier Notifier, rec *audit.Recorder, publicBaseURL string, maxUploadBytes int64) *Module {
 	repo := NewRepository(db)
-	svc := NewService(repo, db, rooms, branches, notifier, rec)
-	return &Module{Repo: repo, Service: svc, Handler: NewHandler(svc, files)}
+	svc := NewService(repo, db, rooms, branches, notifier, rec, publicBaseURL)
+	return &Module{Repo: repo, Service: svc, Handler: NewHandler(svc, maxUploadBytes)}
 }
 
 // MemberRoutes — เฉพาะสมาชิกเท่านั้น
@@ -33,6 +33,7 @@ func (m *Module) MemberRoutes(r gin.IRoutes) {
 func (m *Module) SharedRoutes(r gin.IRoutes) {
 	r.GET("/bookings/:bookingID", m.Handler.Get)
 	r.POST("/bookings/:bookingID/cancel", m.Handler.Cancel)
+	r.GET("/bookings/:bookingID/payments/:paymentID/slip", m.Handler.Slip)
 }
 
 // AdminRoutes — ใต้ /api/v1/admin

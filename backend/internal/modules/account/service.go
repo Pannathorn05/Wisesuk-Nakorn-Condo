@@ -504,6 +504,10 @@ func (s *Service) SetAvatar(ctx context.Context, identity middleware.Identity, u
 	if err != nil {
 		return nil, access.MapErr(err)
 	}
+	// ค่าเดิมอยู่แล้ว (ลบตอนไม่มีรูป หรืออัปโหลดไฟล์เดิมซ้ำ) → ไม่มีอะไรเปลี่ยน ไม่ต้องบันทึกประวัติ
+	if before.AvatarURL == url {
+		return before, nil
+	}
 	user, err := s.repo.UpdateAvatar(ctx, identity.UserID, url)
 	if err != nil {
 		return nil, access.MapErr(err)
@@ -513,6 +517,12 @@ func (s *Service) SetAvatar(ctx context.Context, identity middleware.Identity, u
 		"changes": audit.Changes(profileFields(before), profileFields(user)),
 	}, ip)
 	return user, nil
+}
+
+// RemoveAvatar ลบรูปโปรไฟล์ (DELETE /me/avatar) → avatar_url เป็นค่าว่าง
+// ไฟล์ใน assets ไม่ถูกลบด้วยเหตุผลเดียวกับ SetAvatar
+func (s *Service) RemoveAvatar(ctx context.Context, identity middleware.Identity, ip string) (*User, error) {
+	return s.SetAvatar(ctx, identity, "", ip)
 }
 
 // profileFields คือฟิลด์ที่เจ้าของบัญชีแก้เองได้ ใช้ทำ detail.changes
@@ -528,6 +538,12 @@ type ChangePasswordInput struct {
 	NewPassword     string `json:"new_password"`
 	ConfirmPassword string `json:"confirm_password"`
 }
+
+// เพดานการกรอกรหัสผ่านเดิมผิดที่ POST /me/password (AC-29) · นับต่อบัญชี ดู 0014_password_change_attempts.sql
+const (
+	passwordChangeWindow      = 15 * time.Minute
+	maxPasswordChangeFailures = 5
+)
 
 func (s *Service) ChangePassword(ctx context.Context, identity middleware.Identity, in ChangePasswordInput, ip string) error {
 	user, err := s.repo.GetByID(ctx, identity.UserID)
@@ -550,20 +566,65 @@ func (s *Service) ChangePassword(ctx context.Context, identity middleware.Identi
 		return err
 	}
 
-	if hasPassword && !s.security.VerifyPassword(user.PasswordHash, in.CurrentPassword) {
-		return httpx.ValidationFailed(map[string]string{"current_password": "รหัสผ่านเดิมไม่ถูกต้อง"})
-	}
-
 	hash, err := s.security.HashPassword(in.NewPassword)
 	if err != nil {
 		return httpx.ErrInternal.Wrap(err)
 	}
-	if err := s.repo.UpdatePassword(ctx, user.ID, hash, false); err != nil {
+
+	// failure ไม่ว่าง = คำขอถูกปฏิเสธ แต่ธุรกรรมยังต้อง commit เพื่อเก็บตัวนับความผิดไว้
+	var failure error
+	var failed map[string]any
+	err = s.tx.WithTx(ctx, func(ctx context.Context) error {
+		if err := s.repo.LockForPasswordChange(ctx, user.ID); err != nil {
+			return err
+		}
+		if hasPassword {
+			// ตรวจเพดานก่อนเทียบรหัส — ถูกจำกัดแล้วรหัสถูกก็ต้องได้ 429 ไม่งั้นผู้เดารู้ว่าเดาถูก
+			count, retry, err := s.repo.CountPasswordChangeFailures(ctx, user.ID, passwordChangeWindow)
+			if err != nil {
+				return err
+			}
+			if count >= maxPasswordChangeFailures {
+				minutes := (max(retry, 1) + 59) / 60
+				failure = httpx.TooManyRequests(
+					"กรอกรหัสผ่านเดิมผิดหลายครั้งเกินไป กรุณาลองใหม่ใน "+strconv.Itoa(minutes)+" นาที", retry)
+				failed = map[string]any{"reason": "rate_limited", "sessions_revoked": false}
+				return nil
+			}
+			if !s.security.VerifyPassword(user.PasswordHash, in.CurrentPassword) {
+				n, err := s.repo.RecordPasswordChangeFailure(ctx, user.ID, ip, passwordChangeWindow)
+				if err != nil {
+					return err
+				}
+				// ครบเพดาน = มีคนไล่เดารหัสด้วย session ของบัญชีนี้ เตะทุก session ออก
+				// ผู้เดาจะเหลือแค่ access token ที่ใช้ได้จนหมดอายุ ส่วนเจ้าของล็อกอินใหม่ด้วยรหัสเดิมได้
+				revoked := n >= maxPasswordChangeFailures
+				if revoked {
+					if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
+						return err
+					}
+				}
+				failure = httpx.ValidationFailed(map[string]string{"current_password": "รหัสผ่านเดิมไม่ถูกต้อง"})
+				failed = map[string]any{"reason": "wrong_password", "sessions_revoked": revoked}
+				return nil
+			}
+		}
+
+		if err := s.repo.UpdatePassword(ctx, user.ID, hash, false); err != nil {
+			return err
+		}
+		// เปลี่ยนรหัสผ่านแล้วต้องเตะ session อื่นออกทั้งหมด
+		if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
+			return err
+		}
+		return s.repo.ClearPasswordChangeFailures(ctx, user.ID)
+	})
+	if err != nil {
 		return access.MapErr(err)
 	}
-	// เปลี่ยนรหัสผ่านแล้วต้องเตะ session อื่นออกทั้งหมด
-	if err := s.repo.RevokeAllRefreshTokens(ctx, user.ID); err != nil {
-		return access.MapErr(err)
+	if failure != nil {
+		s.record(ctx, identity, "user.change_password_failed", "user", user.ID.String(), failed, ip)
+		return failure
 	}
 
 	s.record(ctx, identity, "user.change_password", "user", user.ID.String(),
@@ -725,8 +786,11 @@ func (s *Service) claimBranch(ctx context.Context, identity middleware.Identity,
 	if err := s.repo.RevokeAllRefreshTokens(ctx, current.ID); err != nil {
 		return err
 	}
-	s.record(ctx, identity, "admin.unassign", "user", current.ID.String(),
-		map[string]any{"from_branch_id": branchID.String(), "reason": "replaced"}, ip)
+	// email/name บอกว่าใครถูกปลด หน้าประวัติไม่ต้องแปลงรหัสผู้ใช้เอง (เหมือน admin.delete)
+	s.record(ctx, identity, "admin.unassign", "user", current.ID.String(), map[string]any{
+		"email": current.Email, "name": current.FullName(),
+		"from_branch_id": branchID.String(), "reason": "replaced",
+	}, ip)
 	return nil
 }
 

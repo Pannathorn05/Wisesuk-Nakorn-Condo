@@ -2,6 +2,10 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/TASKS.md` (ส่วน "เสร็จแล้ว") และ `docs/BUG-AUDIT-2026-10-15.md` · ฝั่งหน้าเว็บอยู่ที่ [frontend/docs](../../../../frontend/docs/00-walking-skeleton/001-platform-foundation/CHANGELOG.md)
 
+## 2026-12-15 — สลิปย้ายเข้าฐานข้อมูล ไม่ต้องใช้ volume
+- สลิปเก็บในตาราง `payment_slips` แล้ว (ดู [04-booking/002-payment](../../04-booking/002-payment/CHANGELOG.md)) ไม่มีโค้ดไหนเขียนลง `UPLOAD_DIR` อีก · ข้อควรระวังเรื่อง mount `/app/uploads/slips` ของ 2026-12-08 ไม่จำเป็นแล้ว
+- `/uploads/slips/...` ตอบ 404 เสมอ · ไฟล์สลิปตัวอย่าง 3 ไฟล์เอาออกจาก git แล้ว แต่ `.gitignore` ยังไม่กัน `backend/uploads/slips/` (T-72)
+
 ## 2026-12-08 — deploy บน Railway + Supabase: seed เกินเวลา และรูปเดโมไม่ขึ้น
 - seed ล็อกเวลาไว้ 2 นาที แต่ Railway (สิงคโปร์) → Supabase (โตเกียว) ต้องส่งคำสั่งราว 1,500 ครั้ง ใช้ 2–3 นาที จึงล้มทุกครั้ง (`context deadline exceeded`) → เพิ่ม `-timeout` ค่าตั้งต้น 10 นาที (`cmd/seed/main.go` + เทส `flags_test.go`)
 - `.dockerignore` เดิมกัน `uploads/` ทั้งโฟลเดอร์ image จึงไม่มีรูปเดโม ทั้งที่ seed เขียน URL ชี้ `/uploads/<slug>/` และ Dockerfile สร้าง `/app/uploads` ว่างไว้ ทำให้ `/app/seed` ล้มที่รูปปกห้อง → กันเฉพาะ `uploads/slips/` และ Dockerfile copy `uploads/` เข้า `/app/uploads/` · ตรวจแล้ว: image มีรูป 3 สาขา ไม่มีสลิป · seed ใน image ผ่าน · API เสิร์ฟรูปได้ 200
