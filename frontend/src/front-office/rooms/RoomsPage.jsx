@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useBranches } from "../shared/hooks/useBranches";
 import { useRoomSearch } from "./hooks/useRoomSearch";
 import { isLoggedIn, getCurrentRole } from "../../utils/authStorage";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import { Skeleton } from "../../components/common/Skeleton";
 import { ErrorState } from "../../components/common/ErrorState";
 import { EmptyState } from "../../components/common/EmptyState";

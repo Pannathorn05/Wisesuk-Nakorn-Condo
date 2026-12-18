@@ -14,7 +14,7 @@ import { NearbyPlacesSection } from "./components/NearbyPlacesSection";
 import { getBranchGalleryPhotos } from "../shared/assets/branchPhotos";
 import { getLineAddFriendUrl } from "./utils/lineLink";
 import { IconPin, IconLine } from "../../components/icons/index";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import "./BranchDetailPage.css";
 
 // error.code จาก ApiError (docs/openapi.yaml ErrorCode) — แปลเป็นข้อความเฉพาะบริบทหน้านี้

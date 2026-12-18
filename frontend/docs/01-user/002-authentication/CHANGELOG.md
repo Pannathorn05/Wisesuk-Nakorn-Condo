@@ -2,6 +2,11 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/01-user/002-authentication/CHANGELOG.md)
 
+## 2026-12-15 — ปุ่มชื่อใน header: ยังไม่มีรูปแสดงตัวอักษรแรก
+- ผู้ใช้ขอ: บัญชีที่ยังไม่อัปโหลดรูป แสดงวงกลมน้ำตาล + ตัวอักษรแรกของชื่อ (แบบการ์ดโปรไฟล์) แทนไอคอนคน · มีรูป → รูปเหมือนเดิม (commit 37190de)
+- `front-office/layout/UserMenu.jsx` (`UserMenuAvatar` รับ `user`) + `UserMenu.css` (`.user-menu__avatar--initial`)
+- ตรวจ: test 118/118 · `CI=true` build ผ่าน · ยังไม่ได้ดูในเบราว์เซอร์
+
 ## 2026-12-08 — FE-98 คำนำหน้าชื่อในหน้าสมัครสมาชิก
 - ระบบหลังบ้าน (commit 6a7a612, migration 0012) บังคับ `name_prefix` ตอนสมัคร → ไม่ส่ง = 422 · เป็น breaking change ที่หน้าเว็บรู้ตอนจะ merge เข้า `main`
 - `utils/namePrefix.js` (ตัวเลือก 4 ค่า, ตรวจค่า, แปลงเป็นภาษาไทย) + `components/auth/AuthSelect.jsx` (dropdown หน้าตาเดียวกับ `AuthInput`) + `utils/namePrefix.test.js`

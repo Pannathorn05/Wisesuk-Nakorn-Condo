@@ -10,6 +10,7 @@ import { MemberBookingsModal } from "./MemberBookingsModal";
 import "../../superadmin/Staff/StaffPage.css";
 import "../../superadmin/ActivityLogs/ActivityLogsPage.css";
 import "./AdminMembersPage.css";
+import { formatPhone } from "../../../utils/phone";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -117,7 +118,7 @@ export function AdminMembersPage() {
               <tr key={m.id}>
                 <td>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "-"}</td>
                 {/* สมาชิกจาก seed/OAuth มีเบอร์เป็นค่าว่าง (Gap 8) */}
-                <td>{m.phone || "-"}</td>
+                <td>{formatPhone(m.phone) || "-"}</td>
                 <td>{m.email}</td>
                 <td>{formatBookingDate(m.created_at)}</td>
                 <td>

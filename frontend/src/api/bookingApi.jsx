@@ -37,3 +37,21 @@ export function submitPayment(bookingId, { slip, amount, transferred_at, note })
   if (note) form.append("note", note);
   return apiClient.post(`/bookings/${encodeURIComponent(bookingId)}/payment`, form);
 }
+
+// GET /api/v1/bookings/{id}/payments/{pid}/slip -> ไฟล์รูปสลิป (backend 1ba4644, 2026-12-15)
+// ต้องล็อกอิน: เจ้าของใบ / admin สาขาเดียวกัน / superadmin · คนอื่นหรือไม่มีสลิป → 404
+// ใส่ slip_url ใน <img src> ตรง ๆ ไม่ได้แล้ว (ส่ง header Authorization ไม่ได้) จึงโหลดเป็น Blob
+// slip_url แบบเดิม (/uploads/slips/...) ของการแจ้งชำระก่อน 2026-12-15 เปิดไม่ได้แล้ว → slipPath ได้ null
+const SLIP_PATH = /\/bookings\/[^/?#]+\/payments\/[^/?#]+\/slip$/;
+
+export function slipPath(slipUrl) {
+  if (typeof slipUrl !== "string") return null;
+  const match = slipUrl.split(/[?#]/)[0].match(SLIP_PATH);
+  return match ? match[0] : null;
+}
+
+export function fetchSlip(slipUrl, signal) {
+  const path = slipPath(slipUrl);
+  if (!path) return Promise.resolve(null);
+  return apiClient.getBlob(path, { signal });
+}

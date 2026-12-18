@@ -7,6 +7,7 @@ import {
 } from "../../utils/bookingFormat";
 import "../admin/BookingStatus.css";
 import "./BookingCard.css";
+import { formatPhone } from "../../utils/phone";
 
 // การ์ดใบจอง 1 ใบ — ใช้ร่วมกันระหว่าง modal ประวัติการจองของ admin (ภาพ 70) และหน้าประวัติการจองของสมาชิก (ภาพ 27)
 // ย้ายมาจาก pages/admin/Members/MemberBookingsModal.jsx (docs/task/frontend/17-member-bookings.md, FE-86)
@@ -63,10 +64,10 @@ export function BookingCard({
           {/* ย้ายมาจากตารางสมาชิก — เป็นข้อมูลรายใบจอง ไม่ใช่ของสมาชิก (Gap 2) */}
           <Row label="ผู้เข้าพัก">
             {fullName(b.guest_first_name, b.guest_last_name)}
-            {b.guest_phone ? ` · ${b.guest_phone}` : ""}
+            {b.guest_phone ? ` · ${formatPhone(b.guest_phone)}` : ""}
           </Row>
           <Row label="ติดต่อฉุกเฉิน">
-            {b.emergency_phone || "-"}
+            {formatPhone(b.emergency_phone) || "-"}
             {b.emergency_relation ? ` (${b.emergency_relation})` : ""}
           </Row>
         </dl>

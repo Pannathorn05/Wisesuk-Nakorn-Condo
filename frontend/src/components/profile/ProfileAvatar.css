@@ -1,0 +1,154 @@
+/* รูปโปรไฟล์วงกลม 128px + ปุ่มกล้อง (FE-103) — ใช้ทั้ง /profile ของสมาชิก และหน้าโปรไฟล์ผู้ดูแล */
+.profile-card__avatar {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+/* กรอบรอบวงกลม — ให้ปุ่มกล้องยื่นออกนอกวงกลมได้ (วงกลมเอง overflow: hidden) */
+.profile-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-avatar__frame {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+
+/* ตัวอย่างรูปใหม่ในหน้าต่างยืนยัน (FE-105) — กล่องหน้าต่างอยู่ใน ProfileDialog.css */
+.avatar-preview__circle {
+  width: 200px;
+  height: 200px;
+  margin: var(--space-5) auto 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  box-shadow: 0 0 0 4px var(--color-surface), 0 0 0 5px var(--color-border);
+}
+
+.avatar-preview__circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-preview__circle.is-uploading img {
+  opacity: 0.5;
+}
+
+.avatar-preview__another {
+  margin-top: var(--space-3);
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.avatar-preview__another:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.profile-avatar__camera {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--color-surface);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.profile-avatar__camera:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.profile-avatar__camera:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.profile-avatar__camera:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.profile-avatar__status {
+  max-width: 220px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.profile-avatar__status.is-error {
+  color: #b3261e;
+}
+
+.profile-avatar__status:empty {
+  display: none;
+}
+
+.profile-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ปุ่มลบรูปใต้วงกลม — แคปซูลสีแดงอ่อน + ไอคอนถังขยะ (ชี้ = แดงเข้ม) · แสดงเฉพาะตอนมีรูป (backend 97c8278) */
+.profile-avatar__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-4);
+  padding: 6px 14px;
+  border: 1px solid #f0c4bf;
+  border-radius: 999px;
+  background: #fdf1ef;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: #b3261e;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.profile-avatar__delete:hover:not(:disabled) {
+  color: #fff;
+  border-color: #b3261e;
+  background: #b3261e;
+}
+
+.profile-avatar__delete:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.profile-avatar__delete:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

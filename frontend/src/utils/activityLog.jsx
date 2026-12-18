@@ -2,9 +2,10 @@ import { getBookingStatus, getStayTypeLabel } from "./bookingFormat";
 import { formatPrice } from "./formatPrice";
 import { getRoomStatusLabel } from "./roomAdmin";
 import { namePrefixLabel } from "./namePrefix";
+import { formatPhone } from "./phone";
 
 // แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทย — ใช้ทั้งกล่อง "กิจกรรมล่าสุด" และหน้า Activity Log
-// ครบ 32 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12)
+// ครบ 33 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12 · user.change_password_failed 2026-12-18 ตาม backend c2f2b63)
 // ต้องครบทุกค่าใน enum ของ docs/openapi.yaml — ถ้า backend เพิ่มค่าใหม่ทีหลังจะตกไปที่ fallback
 // (คืนค่า enum ดิบ) ดีกว่าโชว์ช่องว่าง แต่ควรกลับมาเติมตารางนี้ให้ครบเมื่อรู้ว่ามีค่าใหม่
 const ACTION_LABELS = {
@@ -17,6 +18,7 @@ const ACTION_LABELS = {
   "auth.oauth_link": "เชื่อมบัญชีภายนอก",
   "user.update_profile": "แก้ไขข้อมูลส่วนตัว",
   "user.change_password": "เปลี่ยนรหัสผ่าน",
+  "user.change_password_failed": "เปลี่ยนรหัสผ่านไม่สำเร็จ",
   "booking.create": "สร้างการจอง",
   "booking.submit_payment": "แจ้งชำระเงิน",
   "booking.cancel": "ยกเลิกการจอง",
@@ -71,12 +73,23 @@ const LOGIN_FAILED_REASONS = {
   account_disabled: "บัญชีใช้งานไม่ได้",
 };
 
+// user.change_password_failed (backend c2f2b63): ผิดครบ 5 ครั้งใน 15 นาที → sessions_revoked = true (เพิกถอน refresh token ทุกใบ)
+const CHANGE_PASSWORD_FAILED_REASONS = {
+  wrong_password: "รหัสผ่านเดิมไม่ถูกต้อง",
+  rate_limited: "กรอกรหัสเดิมผิดเกินจำนวนครั้ง ถูกระงับชั่วคราว",
+};
+
 const DETAIL_FORMATTERS = {
   "auth.login_failed": (d) => join(d.email, LOGIN_FAILED_REASONS[d.reason] && `(${LOGIN_FAILED_REASONS[d.reason]})`),
   "auth.oauth_register": (d) => d.provider,
   "auth.oauth_login": (d) => d.provider,
   "auth.oauth_link": (d) => d.provider,
   "user.change_password": (d) => d.first_set === true && "(ตั้งรหัสผ่านครั้งแรก)",
+  "user.change_password_failed": (d) =>
+    join(
+      CHANGE_PASSWORD_FAILED_REASONS[d.reason] && `(${CHANGE_PASSWORD_FAILED_REASONS[d.reason]})`,
+      d.sessions_revoked === true && "· ออกจากระบบทุกอุปกรณ์"
+    ),
   "booking.create": (d) => join(d.code, roomNo(d), d.stay_type && `(${getStayTypeLabel(d.stay_type)})`),
   "booking.submit_payment": (d) =>
     join(d.code, roomNo(d), d.amount != null && `ยอด ${formatPrice(Number(d.amount))} บาท`),
@@ -106,9 +119,11 @@ const DETAIL_FORMATTERS = {
     const legacyStatus = !d.changes && typeof d.is_active === "boolean" && (d.is_active ? "(เปิดใช้งาน)" : "(ปิดใช้งาน)");
     return join(d.email, move, legacyStatus, d.password_reset === true && "· ตั้งรหัสผ่านใหม่");
   },
+  // email/name ของคนที่ถูกปลด มีตั้งแต่ backend 97c8278 (2026-12-15) · log ก่อนหน้านั้นมีแค่สาขา → แสดงแบบเดิม
   "admin.unassign": (d, branchName) =>
     join(
-      branchName?.(d.from_branch_id),
+      person(d),
+      person(d) ? inBranch(d.from_branch_id, branchName) : branchName?.(d.from_branch_id),
       d.reason === "replaced" && "(มีผู้ดูแลคนใหม่แทน)"
     ),
   "admin.delete": (d, branchName) => join(person(d), inBranch(d.branch_id, branchName)),
@@ -202,7 +217,7 @@ const CHANGE_FIELDS = {
   name_prefix: { label: "คำนำหน้าชื่อ", show: true, fmt: namePrefixLabel },
   first_name: { label: "ชื่อ", show: true },
   last_name: { label: "นามสกุล", show: true },
-  phone: { label: "เบอร์โทร", show: true },
+  phone: { label: "เบอร์โทร", show: true, fmt: formatPhone },
   avatar_url: { label: "รูปโปรไฟล์" },
   is_active: { label: "สถานะบัญชี", show: true, fmt: (v) => (v ? "เปิดใช้งาน" : "ปิดใช้งาน") },
 };

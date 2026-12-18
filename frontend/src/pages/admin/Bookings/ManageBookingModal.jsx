@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 import { useBookingDetail } from "../../../hooks/useBookingDetail";
+import { useSlipImage } from "../../../hooks/useSlipImage";
 import { approveBooking, rejectBooking, setBookingAppointment } from "../../../api/adminApi";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { IconClose } from "../../../components/icons/index";
@@ -17,12 +18,32 @@ import {
 import "../../superadmin/Staff/StaffModal.css";
 import "../../../components/admin/BookingStatus.css";
 import "./BookingModals.css";
+import { formatPhone } from "../../../utils/phone";
 
 // 404 ของใบจองไม่มี message เฉพาะ ("ไม่พบข้อมูลที่ต้องการ") — บอกให้ชัดว่าหมายถึงใบจองนี้
 // อย่างอื่น (403/409/422/400) backend ส่งข้อความไทยที่อ่านรู้เรื่องมาแล้ว ใช้ตามนั้น
 function humanError(err, fallback) {
   if (err?.status === 404) return "ไม่พบรายการจองนี้ อาจถูกลบไปแล้วหรือไม่ได้อยู่ในสาขาของคุณ";
   return err?.message || fallback;
+}
+
+// ลิงก์ "ดูสลิป" — slip_url ต้องล็อกอินก่อนเปิด (backend 1ba4644) ลิงก์ตรงจะได้ 401
+// จึงโหลดพร้อม token เป็น object URL ก่อน แล้วค่อยให้กดเปิดแท็บใหม่ (เปิดทันทีตอนกด ไม่โดน popup blocker)
+function SlipLink({ slipUrl }) {
+  const slip = useSlipImage(slipUrl);
+  if (slip.status === "loading") return <span className="booking-modal__muted">กำลังโหลดสลิป...</span>;
+  if (slip.status === "error")
+    return (
+      <button type="button" className="booking-slip-link" onClick={slip.retry}>
+        โหลดสลิปไม่สำเร็จ ลองใหม่
+      </button>
+    );
+  if (slip.status !== "ready") return <span className="booking-modal__muted">เปิดสลิปไม่ได้ ไฟล์อาจถูกลบไปแล้ว</span>;
+  return (
+    <a className="booking-slip-link" href={slip.src} target="_blank" rel="noopener noreferrer">
+      ดูสลิป
+    </a>
+  );
 }
 
 function guestName(b) {
@@ -220,11 +241,11 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
             <dt>ผู้เข้าพัก</dt>
             <dd>
               {guestName(booking)}
-              {booking.guest_phone && <small>{booking.guest_phone}</small>}
+              {booking.guest_phone && <small>{formatPhone(booking.guest_phone)}</small>}
             </dd>
             <dt>ติดต่อฉุกเฉิน</dt>
             <dd>
-              {booking.emergency_phone || "-"}
+              {formatPhone(booking.emergency_phone) || "-"}
               {booking.emergency_relation && <small>{booking.emergency_relation}</small>}
             </dd>
             <dt>ห้อง</dt>
@@ -260,13 +281,7 @@ export function ManageBookingModal({ bookingId, onClose, onChanged, onDone }) {
               <dd>{formatBookingDateTime(payment.transferred_at)}</dd>
               <dt>สลิป</dt>
               <dd>
-                {payment.slip_url ? (
-                  <a className="booking-slip-link" href={payment.slip_url} target="_blank" rel="noopener noreferrer">
-                    ดูสลิป
-                  </a>
-                ) : (
-                  "-"
-                )}
+                {payment.slip_url ? <SlipLink slipUrl={payment.slip_url} /> : "-"}
               </dd>
             </dl>
           )}

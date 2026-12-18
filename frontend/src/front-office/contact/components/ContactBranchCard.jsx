@@ -1,6 +1,7 @@
 import { IconPin, IconPhone, IconLine } from "../../../components/icons/index";
 import { BranchMapPanel } from "../../branches/components/BranchMapPanel";
 import "./ContactBranchCard.css";
+import { formatPhone } from "../../../utils/phone";
 
 // การ์ดข้อมูลติดต่อ 1 สาขา ใช้ในหน้า "ติดต่อเรา" (docs/task/frontend/04-contact.md, FE-19)
 // reuse BranchMapPanel เดิมจาก FE-12 ตรง ๆ สำหรับกล่องแผนที่ — ไม่เขียน logic embed/empty-state ใหม่
@@ -16,7 +17,7 @@ export function ContactBranchCard({ branch }) {
         {branch.phones?.length > 0 && (
           <li>
             <IconPhone width={18} height={18} />
-            <span>{branch.phones.join(", ")}</span>
+            <span>{branch.phones.map(formatPhone).join(", ")}</span>
           </li>
         )}
         {branch.line_id && (

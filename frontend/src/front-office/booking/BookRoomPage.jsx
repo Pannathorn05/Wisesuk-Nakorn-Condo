@@ -11,7 +11,7 @@ import { AuthInput } from "../../components/auth/AuthInput";
 import { IconCalendar, IconUser, IconPhone } from "../../components/icons/index";
 import { DateFilterDropdown } from "../shared/components/DateFilterDropdown";
 import { toDateKey } from "../shared/utils/calendar";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import { useProfile } from "../shared/hooks/useProfile";
 import { BookingRoomCard, BookingRoomCardSkeleton } from "./components/BookingRoomCard";
 import { BookingPanel, BookingSummary, BookingField, REFUND_WARNING } from "./components/BookingPanel";

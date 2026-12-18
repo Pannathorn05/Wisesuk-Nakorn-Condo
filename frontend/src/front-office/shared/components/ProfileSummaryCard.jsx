@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { useFitText } from "../../../hooks/useFitText";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { IconCalendar, IconCheck } from "../../../components/icons/index";
-import { displayName } from "../../layout/UserMenu";
+import { displayName } from "../../../utils/userDisplay";
 import { formatBookingCount, formatMemberSince } from "../utils/profileFormat";
-import { ProfileAvatar } from "./ProfileAvatar";
+import { ProfileAvatar } from "../../../components/profile/ProfileAvatar";
 
 // การ์ดโปรไฟล์ซ้าย (ภาพ 25–27, FE-82) — ใช้ร่วมกันระหว่างหน้าข้อมูลส่วนตัวและหน้าประวัติการจอง
 // onAvatarChanged ส่งมา = มีปุ่มกล้องเปลี่ยนรูป (FE-103 · ตอนนี้เฉพาะหน้า /profile ตามภาพ 25)

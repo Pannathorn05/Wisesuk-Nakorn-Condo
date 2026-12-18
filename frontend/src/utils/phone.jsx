@@ -12,6 +12,16 @@ export function isValidPhone(value) {
   return /^\d{10}$/.test(String(value ?? "").trim());
 }
 
+// แสดงผลเบอร์ให้อ่านง่ายเหมือนกันทุกหน้า (เก็บเป็นตัวเลขล้วนหรือมีขีดก็ได้)
+// 10 หลัก → 080-000-0001 · 9 หลักขึ้นต้น 0 (เบอร์บ้าน/สำนักงาน) → 02-872-7800 · รูปแบบอื่น → คืนค่าเดิม ไม่เดา
+export function formatPhone(value) {
+  const raw = String(value ?? "").trim();
+  const d = raw.replace(/\D/g, "");
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  if (d.length === 9 && d.startsWith("0")) return `${d.slice(0, 2)}-${d.slice(2, 5)}-${d.slice(5)}`;
+  return raw;
+}
+
 export const PHONE_ERROR = "เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลัก";
 
 // props ที่ใส่ให้ <input> เบอร์โทรทุกช่อง — มือถือขึ้นแป้นตัวเลข และพิมพ์เกิน 10 หลักไม่ได้

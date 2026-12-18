@@ -7,8 +7,8 @@
 | feature | หน้า | AC | task | สถานะ |
 |---|---|---|---|---|
 | [002-authentication](002-authentication/) | `/login`, `/register`, `/admin/login` + guard + เมนูผู้ใช้ | 36, 37, 43, 44 | FE-21–FE-29, FE-98 | FE-21–FE-29, FE-98 เสร็จ · AC-43, AC-44 ยังไม่ทำ |
-| [003-profile](003-profile/) | `/profile` | 48 | FE-81–FE-85, FE-100, FE-102, FE-103 | เสร็จ (ยังไม่ตรวจในเบราว์เซอร์) · ยังไม่มีบังคับเปลี่ยนรหัส |
-| [004-staff-management](004-staff-management/) | `/superadmin/staff` | 39 | FE-35–FE-39, FE-99 | เสร็จ |
+| [003-profile](003-profile/) | `/profile` | 48 | FE-81–FE-85, FE-100, FE-102 – FE-110 | เสร็จถึง FE-109 (ยังไม่ตรวจในเบราว์เซอร์) · FE-110 ตรวจผ่าน API จริงแล้ว เหลือตรวจในเบราว์เซอร์ |
+| [004-staff-management](004-staff-management/) | `/superadmin/staff` | 39 | FE-35–FE-39, FE-99, FE-111 | เสร็จ · FE-111 รีเซ็ตรหัสผ่าน เสร็จ (รอตรวจกับระบบหลังบ้านจริงใน FE-110) |
 | [005-members](005-members/) | `/admin/members` | 50 | FE-77–FE-80 | เสร็จ |
 | [006-notifications](006-notifications/) | กระดิ่งใน header | 47 | — | มีกระดิ่ง + อ่านทั้งหมด · ยังไม่ครบ AC-47 |
 

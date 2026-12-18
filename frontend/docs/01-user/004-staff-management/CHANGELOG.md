@@ -2,6 +2,14 @@
 
 ใหม่สุดอยู่บน · รวบรวมจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/01-user/004-staff-management/CHANGELOG.md)
 
+## 2026-12-18 — FE-111 ปุ่มรีเซ็ตรหัสผ่านผู้ดูแล
+- `StaffPage`: ปุ่ม "รีเซ็ตรหัสผ่าน" ในแถว admin ทุกแถวและแถว superadmin คนอื่น (ไม่มีในแถวตัวเอง) → `ResetPasswordModal` ใหม่ (โครงเดียวกับ modal อื่นของหน้านี้)
+- ในหน้าต่าง: ชื่อ + อีเมลเป้าหมาย · ช่องรหัสใหม่ + ยืนยัน (`AuthInput` มีปุ่มตา) · "สุ่มรหัส" 12 ตัว (`crypto.getRandomValues` ตัด 0/O/1/l/I) เติมทั้ง 2 ช่องและแสดงรหัส + "คัดลอก" · คำเตือนว่าเป้าหมายจะออกจากระบบทุกอุปกรณ์และต้องตั้งรหัสใหม่
+- `resetPassword.js`: `validateResetPassword` ใช้ `validatePasswordChange` ร่วม (คีย์ `password` ตรงกับระบบหลังบ้าน) · `resetPasswordBody` ส่ง `first_name`/`last_name`/`phone` เดิม + admin ส่ง `branch_id` เดิม (ไม่มี = `null`) · superadmin ไม่ส่ง `branch_id` · ไม่ส่ง `name_prefix`/`is_active`
+- สำเร็จ → ปิดหน้าต่าง ไม่แสดงรหัสอีก ขึ้นข้อความ "ตั้งรหัสใหม่ให้ ... แล้ว กรุณาแจ้งรหัสให้ผู้ดูแลทางช่องทางที่ปลอดภัย" + โหลดรายชื่อใหม่ · 422 `fields.password` ใต้ช่อง · error อื่นในหน้าต่าง ลองใหม่ได้
+- ตรวจ: test 137/137 (+9: `resetPassword.test.js`, `StaffPage.test.jsx`) · eslint สะอาด · `CI=true` build ผ่าน
+- ยังไม่ได้ตรวจ: เปิดในเบราว์เซอร์ · ยิง `PUT /superadmin/staff/{id}` กับระบบหลังบ้านจริง (ทำใน FE-110 พร้อมคืนค่า DB)
+
 ## 2026-12-08 — FE-99 คำนำหน้าชื่อในฟอร์มผู้ดูแล
 - `StaffFormModal` มี dropdown คำนำหน้าชื่อบนสุด · เพิ่ม = บังคับ (ระบบหลังบ้านตอบ 422 ถ้าไม่ส่ง) · แก้ = ส่งเฉพาะเมื่อเลือก · ใช้ `utils/namePrefix.js` จาก FE-98
 - ตรวจ: test 101/101 · `CI=true` build ผ่าน · ยังไม่ได้ลองเพิ่มผู้ดูแลจริงในเบราว์เซอร์

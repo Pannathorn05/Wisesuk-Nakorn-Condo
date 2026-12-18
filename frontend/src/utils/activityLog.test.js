@@ -82,6 +82,13 @@ describe("รายละเอียดของบัญชีผู้ดู�
     ).toBe("ปลดผู้ดูแลออกจากสาขา บางแค (มีผู้ดูแลคนใหม่แทน)");
   });
 
+  it("admin.unassign แสดงชื่อและอีเมลของคนที่ถูกปลด (backend 97c8278)", () => {
+    const detail = { name: "สมหญิง งานดี", email: "a@x.com", from_branch_id: "brn-002", reason: "replaced" };
+    expect(formatActionWithDetail({ action: "admin.unassign", detail }, branchName)).toBe(
+      "ปลดผู้ดูแลออกจากสาขา สมหญิง งานดี (a@x.com) สาขา บางแค (มีผู้ดูแลคนใหม่แทน)"
+    );
+  });
+
   it("admin.delete แสดงชื่อ อีเมล และสาขา", () => {
     expect(
       getActionDetail({ action: "admin.delete", detail: { name: "สมหญิง งานดี", email: "a@x.com", branch_id: "brn-001" } }, branchName)
@@ -130,6 +137,19 @@ describe("action ใหม่", () => {
       formatActionWithDetail({ action: "auth.login_failed", detail: { email: "a@x.com", reason: "wrong_password" } })
     ).toBe("เข้าสู่ระบบไม่สำเร็จ a@x.com (รหัสผ่านไม่ถูกต้อง)");
     expect(formatActionWithDetail({ action: "auth.logout", detail: {} })).toBe("ออกจากระบบ");
+  });
+
+  it("เปลี่ยนรหัสผ่านไม่สำเร็จบอกเหตุผล และบอกเมื่อถูกออกจากระบบทุกอุปกรณ์", () => {
+    const failed = (detail) => formatActionWithDetail({ action: "user.change_password_failed", detail });
+    expect(failed({ reason: "wrong_password", sessions_revoked: false })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (รหัสผ่านเดิมไม่ถูกต้อง)"
+    );
+    expect(failed({ reason: "wrong_password", sessions_revoked: true })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (รหัสผ่านเดิมไม่ถูกต้อง) · ออกจากระบบทุกอุปกรณ์"
+    );
+    expect(failed({ reason: "rate_limited", sessions_revoked: false })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (กรอกรหัสเดิมผิดเกินจำนวนครั้ง ถูกระงับชั่วคราว)"
+    );
   });
 });
 

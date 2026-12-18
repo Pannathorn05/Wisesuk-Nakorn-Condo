@@ -2,6 +2,13 @@
 
 ใหม่สุดอยู่บน · คัดจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") ตรงตัว · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/04-booking/003-review-and-cancel/CHANGELOG.md)
 
+## 2026-12-18 — เปิดสลิปพร้อม token (ตาม backend 1ba4644)
+- backend ย้ายสลิปเข้า DB: `slip_url` = `/api/v1/bookings/{id}/payments/{pid}/slip` ต้องล็อกอิน → `<img src>` / ลิงก์ตรงใช้ไม่ได้แล้ว (401)
+- `api/client.jsx` เพิ่ม `apiClient.getBlob` (ส่ง Authorization + ต่ออายุ token เหมือน get) · `api/bookingApi.jsx` เพิ่ม `slipPath` / `fetchSlip`
+- `hooks/useSlipImage.jsx` โหลดเป็น object URL (revoke ตอนปิด) · สถานะ loading / ready / missing / error + ลองใหม่
+- `SlipModal` และลิงก์ "ดูสลิป" ใน `ManageBookingModal` ใช้ hook นี้ · slip_url แบบเดิม (/uploads/slips) ขึ้น "เปิดสลิปไม่ได้ ไฟล์อาจถูกลบไปแล้ว"
+- ตรวจ: test 140/140 (เพิ่ม client getBlob + slipPath) · `CI=true` build ผ่าน · ยังไม่ได้ทดสอบกับ backend จริง (Docker ในเครื่องยังไม่มี migration 0013)
+
 ## 2026-10-16 — ย้ายเอกสารมา frontend/docs
 - spec AC-49 และ FE-57–FE-63 ย้ายมาจาก `docs/SPEC.md` และ `docs/Task-FE/12-admin-bookings.md`
 

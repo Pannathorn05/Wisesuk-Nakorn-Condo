@@ -1,19 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { changePassword } from "../../../api/meApi";
-import { ApiError } from "../../../api/client";
-import { clearTokens } from "../../../utils/authStorage";
-import { apiErrorText } from "../../shared/utils/apiErrorText";
-import { AuthInput } from "../../../components/auth/AuthInput";
-import { IconLockClosed } from "../../../components/icons/index";
-import { validatePasswordChange } from "../utils/profileValidation";
+import { changePassword } from "../../api/meApi";
+import { ApiError } from "../../api/client";
+import { clearTokens } from "../../utils/authStorage";
+import { apiErrorText } from "../../utils/apiErrorText";
+import { AuthInput } from "../auth/AuthInput";
+import { IconLockClosed } from "../icons/index";
+import { validatePasswordChange } from "./profileValidation";
+import "./ProfileForms.css";
 
 const EMPTY = { current_password: "", new_password: "", confirm_password: "" };
 
 // แท็บเปลี่ยนรหัสผ่าน (ภาพ 26, FE-84)
 // - เพิ่มช่อง "รหัสผ่านปัจจุบัน" เพราะ backend บังคับ (Gap 3) · คำแนะนำใช้กฎจริงของ backend (Gap 4)
 // - สำเร็จ: backend เพิกถอน refresh token ทุกใบ → ออกจากระบบทันทีแล้วพาไป login พร้อมข้อความ (Gap 5)
-export function ChangePasswordForm() {
+// - loginPath: สมาชิก /login · ผู้ดูแล /admin/login (FE-104)
+// - currentPasswordHint: ข้อความใต้ช่องรหัสปัจจุบัน (โหมดบังคับเปลี่ยนรหัสของผู้ดูแล FE-109)
+export function ChangePasswordForm({ loginPath = "/login", currentPasswordHint }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -38,7 +41,7 @@ export function ChangePasswordForm() {
       const res = await changePassword(values);
       const notice = res?.data?.message || "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบใหม่";
       // navigate ก่อน clearTokens ใน tick เดียวกัน (React batch) — ไม่งั้น RequireRole จะพาไป /login เองโดยไม่มีข้อความ
-      navigate("/login", { replace: true, state: { notice } });
+      navigate(loginPath, { replace: true, state: { notice } });
       clearTokens();
     } catch (err) {
       if (err instanceof ApiError && err.fields) {
@@ -68,6 +71,12 @@ export function ChangePasswordForm() {
         onChange={(e) => updateField("current_password", e.target.value)}
         error={fieldErrors.current_password}
       />
+      {currentPasswordHint && <p className="profile-form__note">{currentPasswordHint}</p>}
+      {/* backend c2f2b63: ผิดครบ 5 ครั้งใน 15 นาที → เพิกถอนทุก session + ครั้งถัดไปได้ 429 (ข้อความไทยจาก backend แสดงผ่าน formError)
+          ครั้งที่ 5 ยังตอบ 422 แบบผิดธรรมดา หน้าเว็บแยกไม่ออก จึงบอกล่วงหน้าไว้ตรงนี้ ไม่งั้นผู้ใช้จะโดนเด้งออกเองโดยไม่รู้สาเหตุ */}
+      <p className="profile-form__note">
+        หากกรอกรหัสผ่านปัจจุบันผิด 5 ครั้งภายใน 15 นาที ระบบจะออกจากระบบทุกอุปกรณ์และพักการเปลี่ยนรหัสผ่านชั่วคราว
+      </p>
       <AuthInput
         label="รหัสผ่านใหม่"
         type="password"
@@ -97,6 +106,11 @@ export function ChangePasswordForm() {
           <li>ไม่ซ้ำกับรหัสผ่านเดิม</li>
         </ul>
       </div>
+
+      {/* FE-107: บอกผลข้างเคียงก่อนกด — backend เพิกถอน refresh token ทุกใบเมื่อเปลี่ยนสำเร็จ */}
+      <p className="profile-form__warning">
+        เมื่อเปลี่ยนรหัสผ่านแล้ว ระบบจะออกจากระบบในทุกอุปกรณ์ รวมถึงเครื่องนี้ กรุณาเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่
+      </p>
 
       {formError && (
         <p className="profile-form__banner profile-form__banner--error" role="alert">

@@ -1,0 +1,105 @@
+/* หน้าต่างยืนยันของหน้าข้อมูลส่วนตัว (ProfileDialog) — หน้าตาเดียวกับ modal ของหน้าจอง */
+.profile-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(43, 35, 32, 0.35);
+  backdrop-filter: blur(3px);
+}
+
+.profile-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-dialog h2 {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.profile-dialog__text {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.profile-dialog__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: var(--space-1);
+}
+
+.profile-dialog__error {
+  margin-top: var(--space-3);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(179, 38, 30, 0.08);
+  color: #b3261e;
+  font-size: var(--font-size-sm);
+}
+
+.profile-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.profile-dialog__actions .btn {
+  min-width: 130px;
+}
+
+.profile-dialog__secondary {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+/* รายการที่เปลี่ยนในหน้าต่างยืนยันแก้ข้อมูล (FE-106) */
+.profile-changes {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.profile-changes__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+}
+
+.profile-changes__row dt {
+  color: var(--color-text-muted);
+}
+
+.profile-changes__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-changes__from {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}

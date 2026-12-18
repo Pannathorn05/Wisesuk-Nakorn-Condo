@@ -56,3 +56,13 @@ it("401 ของ /auth/login (รหัสผิด) ไม่พยายา�
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(isLoggedIn()).toBe(true);
 });
+
+it("getBlob ส่ง Authorization แล้วคืน Blob · ไม่สำเร็จได้ ApiError ตามปกติ", async () => {
+  const blob = { type: "image/jpeg" };
+  fetch.mockImplementationOnce(() => Promise.resolve({ status: 200, ok: true, blob: () => Promise.resolve(blob) }));
+  await expect(apiClient.getBlob("/bookings/b1/payments/p1/slip")).resolves.toBe(blob);
+  expect(fetch.mock.calls[0][1].headers.Authorization).toBe("Bearer old");
+
+  fetch.mockImplementationOnce(() => reply(404, { error: { code: "not_found", message: "ไม่พบ" } }));
+  await expect(apiClient.getBlob("/bookings/b1/payments/p2/slip")).rejects.toMatchObject({ status: 404 });
+});

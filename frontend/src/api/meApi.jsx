@@ -40,3 +40,9 @@ export function changePassword({ current_password, new_password, confirm_passwor
   if (current_password) body.current_password = current_password;
   return apiClient.post("/me/password", body);
 }
+
+// DELETE /api/v1/me/avatar -> { data: User } ที่ avatar_url ว่าง (backend 97c8278, 2026-12-15)
+// ไม่มีรูปอยู่แล้วก็ตอบสำเร็จ (ไม่บันทึก log) · ทุก role ใช้ได้
+export function deleteAvatar() {
+  return apiClient.delete("/me/avatar");
+}

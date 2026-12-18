@@ -108,6 +108,12 @@ h4 {
   padding: var(--space-10) 0;
 }
 
+/* section แรกของหน้าฝั่ง Guest (ติด header) — ลดช่องว่างบนลงครึ่งหนึ่ง (ผู้ใช้ขอ 2026-12-15)
+   ไม่กระทบ section กลางหน้าแรก และหน้าแอดมิน (ใช้ <main> คนละตัว) */
+.guest-main > .section:first-child {
+  padding-top: var(--space-6);
+}
+
 .section-heading {
   text-align: center;
   margin-bottom: var(--space-6);
@@ -173,6 +179,10 @@ h4 {
 @media (max-width: 900px) {
   .section {
     padding: var(--space-8) 0;
+  }
+
+  .guest-main > .section:first-child {
+    padding-top: var(--space-5);
   }
 }
 

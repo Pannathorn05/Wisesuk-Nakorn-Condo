@@ -13,13 +13,6 @@ export function formatMemberSince(createdAt) {
   return `${MONTHS_TH[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ตัวอักษรในวงกลม avatar — ตัวแรกของชื่อ (ไม่มีชื่อใช้อีเมล) · ใช้ Array.from กันตัดกลางสระ/emoji
-export function avatarInitial(user) {
-  const source = (user?.first_name || user?.email || "").trim();
-  const first = Array.from(source)[0];
-  return first ? first.toUpperCase() : "?";
-}
-
 // จำนวนการจอง: null = ดึงไม่ได้ → "-" (ไม่ทำให้ทั้งการ์ดพัง) · 0 ต้องแสดง "0 รายการ"
 export function formatBookingCount(count) {
   if (count === null || count === undefined) return "-";

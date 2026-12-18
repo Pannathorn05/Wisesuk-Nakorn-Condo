@@ -1,8 +1,10 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { getCurrentUser, clearTokens, getRefreshToken } from "../../utils/authStorage";
+import { clearTokens, getRefreshToken } from "../../utils/authStorage";
+import { useCurrentUser } from "../../hooks/useAuthState";
+import { isPasswordChangeRequired } from "../auth/RequirePasswordChange";
 import { getRoleLabel } from "../../utils/activityLog";
 import { logout as logoutRequest } from "../../api/authApi";
-import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed } from "../icons/index";
+import { IconGrid, IconUsers, IconPin, IconLogs, IconLogout, IconCalendar, IconBed, IconUser } from "../icons/index";
 import "./AdminShell.css";
 
 // โครงหน้าโซนผู้ดูแลแบบมี sidebar (prototype หน้า 39 ภาพ 52 / หน้า 46 ภาพ 60) — layout ที่ 3 ของโปรเจกต์
@@ -17,6 +19,7 @@ const MENU_BY_ROLE = {
     { to: "/superadmin/staff", label: "จัดการผู้ดูแลระบบ", Icon: IconUsers },
     { to: "/superadmin/branches", label: "จัดการสาขา", Icon: IconPin },
     { to: "/superadmin/activity-logs", label: "Activity Log", Icon: IconLogs },
+    { to: "/superadmin/profile", label: "ข้อมูลส่วนตัว", Icon: IconUser },
   ],
   admin: [
     { to: "/admin", label: "แดชบอร์ด", Icon: IconGrid, end: true },
@@ -24,6 +27,7 @@ const MENU_BY_ROLE = {
     { to: "/admin/rooms", label: "จัดการห้องพัก", Icon: IconBed },
     { to: "/admin/branch", label: "รายละเอียดสาขา", Icon: IconPin },
     { to: "/admin/members", label: "สมาชิก", Icon: IconUsers },
+    { to: "/admin/profile", label: "ข้อมูลส่วนตัว", Icon: IconUser },
   ],
 };
 
@@ -33,8 +37,11 @@ const SIDEBAR_ROLE_LABELS = { admin: "ผู้ดูแล" };
 
 export function AdminShell() {
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  // useCurrentUser: แก้ชื่อในหน้าข้อมูลส่วนตัวแล้วชื่อบน sidebar เปลี่ยนตามทันที
+  const user = useCurrentUser();
   const menu = MENU_BY_ROLE[user?.role] || [];
+  // FE-109: ต้องเปลี่ยนรหัสก่อน → เมนูอื่นจางกดไม่ได้ เหลือ "ข้อมูลส่วนตัว" + Logout (ตัวกัน route จริงคือ FE-108)
+  const locked = isPasswordChangeRequired(user);
 
   // เหมือนปุ่ม logout ใน Header (FE-24): ยิงบอก backend แบบ best-effort แล้วเคลียร์ฝั่ง client เลย
   // ไม่รอผล เพราะ backend ตอบ 204 เสมอ และผู้ใช้ไม่ควรค้างถ้าเน็ตมีปัญหา
@@ -56,17 +63,29 @@ export function AdminShell() {
         </div>
 
         <nav className="admin-shell__nav" aria-label="เมนูผู้ดูแลระบบ">
-          {menu.map(({ to, label, Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) => `admin-shell__nav-link ${isActive ? "is-active" : ""}`}
-            >
-              <Icon width={20} height={20} />
-              {label}
-            </NavLink>
-          ))}
+          {menu.map(({ to, label, Icon, end }) =>
+            locked && !to.endsWith("/profile") ? (
+              <span
+                key={to}
+                className="admin-shell__nav-link is-disabled"
+                aria-disabled="true"
+                title="ตั้งรหัสผ่านใหม่ก่อนจึงจะใช้เมนูนี้ได้"
+              >
+                <Icon width={20} height={20} />
+                {label}
+              </span>
+            ) : (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) => `admin-shell__nav-link ${isActive ? "is-active" : ""}`}
+              >
+                <Icon width={20} height={20} />
+                {label}
+              </NavLink>
+            )
+          )}
         </nav>
 
         <button type="button" className="admin-shell__logout" onClick={handleLogout}>

@@ -10,7 +10,7 @@ import { AuthInput } from "../../components/auth/AuthInput";
 import { IconCalendar, IconClock, IconUpload } from "../../components/icons/index";
 import { getBookingStatus } from "../../utils/bookingFormat";
 import { getPaymentAccount } from "../../config/paymentAccount";
-import { apiErrorText } from "../shared/utils/apiErrorText";
+import { apiErrorText } from "../../utils/apiErrorText";
 import { BookingRoomCard, BookingRoomCardSkeleton } from "./components/BookingRoomCard";
 import { BookingPanel, BookingSummary, REFUND_WARNING } from "./components/BookingPanel";
 import { BookingDialog } from "./components/BookingDialog";
