@@ -119,3 +119,25 @@
 .staff-table__unassigned {
   color: #8a5a00;
 }
+
+/* ข้อความหลังรีเซ็ตรหัสผ่านสำเร็จ (FE-111) */
+.staff-page__notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: rgba(46, 125, 50, 0.08);
+  color: #2e7d32;
+  font-size: var(--font-size-sm);
+}
+
+.staff-page__notice button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}

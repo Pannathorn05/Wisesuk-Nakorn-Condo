@@ -4,9 +4,10 @@ import { getCurrentUser } from "../../../utils/authStorage";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { ErrorState } from "../../../components/common/ErrorState";
 import { EmptyState } from "../../../components/common/EmptyState";
-import { IconTrash } from "../../../components/icons/index";
+import { IconClose, IconTrash } from "../../../components/icons/index";
 import { StaffFormModal } from "./StaffFormModal";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
+import { ResetPasswordModal } from "./ResetPasswordModal";
 import "./StaffPage.css";
 
 // หน้าจัดการผู้ดูแลระบบ (prototype หน้า 40 ภาพ 53) — docs/task/frontend/08-superadmin-staff.md
@@ -14,6 +15,8 @@ export function StaffPage() {
   const { staff, branches, getAvailableBranches, loading, error, refetch } = useStaffList();
   const [formTarget, setFormTarget] = useState(null); // { staff } = แก้ไข, {} = เพิ่มใหม่, null = ปิด
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [notice, setNotice] = useState("");
   const currentUser = getCurrentUser();
 
   const branchName = (branchId) => branches.find((b) => b.id === branchId)?.name || "—";
@@ -26,6 +29,15 @@ export function StaffPage() {
 
   function handleSaved() {
     setFormTarget(null);
+    refetch();
+  }
+
+  // ไม่แสดงรหัสอีกหลังปิดหน้าต่าง — superadmin ต้องแจ้งเองทางช่องทางที่ปลอดภัย
+  function handleReset(target) {
+    setResetTarget(null);
+    setNotice(
+      `ตั้งรหัสใหม่ให้ ${target.first_name} ${target.last_name} แล้ว กรุณาแจ้งรหัสให้ผู้ดูแลทางช่องทางที่ปลอดภัย`
+    );
     refetch();
   }
 
@@ -45,6 +57,15 @@ export function StaffPage() {
           เพิ่มผู้ดูแล
         </button>
       </div>
+
+      {notice && (
+        <div className="staff-page__notice" role="status">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")} aria-label="ปิดข้อความ">
+            <IconClose width={16} height={16} />
+          </button>
+        </div>
+      )}
 
       {loading && (
         <div className="staff-page__skeleton">
@@ -73,7 +94,8 @@ export function StaffPage() {
               {staff.map((u) => {
                 const isSuperadmin = u.role === "superadmin";
                 // ลบบัญชีตัวเองไม่ได้ (backend ตอบ 400) และ prototype ก็ไม่มีไอคอนลบในแถว superadmin
-                const canDelete = !isSuperadmin && u.id !== currentUser?.id;
+                const isSelf = u.id === currentUser?.id;
+                const canDelete = !isSuperadmin && !isSelf;
                 return (
                   <tr key={u.id}>
                     <td>
@@ -91,6 +113,17 @@ export function StaffPage() {
                         <button type="button" className="staff-table__edit" onClick={() => setFormTarget({ staff: u })}>
                           แก้ไข
                         </button>
+                        {/* FE-111: รหัสของตัวเองเปลี่ยนที่หน้าข้อมูลส่วนตัว (ต้องใส่รหัสเดิม) */}
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            className="staff-table__edit"
+                            onClick={() => setResetTarget(u)}
+                            aria-label={`รีเซ็ตรหัสผ่าน ${u.first_name} ${u.last_name}`}
+                          >
+                            รีเซ็ตรหัสผ่าน
+                          </button>
+                        )}
                         {canDelete && (
                           <button
                             type="button"
@@ -118,6 +151,14 @@ export function StaffPage() {
         branchOptions={getAvailableBranches(formTarget?.staff?.id)}
         onClose={() => setFormTarget(null)}
         onSaved={handleSaved}
+      />
+
+      <ResetPasswordModal
+        open={Boolean(resetTarget)}
+        key={resetTarget?.id || "reset-closed"}
+        staff={resetTarget}
+        onClose={() => setResetTarget(null)}
+        onDone={handleReset}
       />
 
       <ConfirmDeleteModal

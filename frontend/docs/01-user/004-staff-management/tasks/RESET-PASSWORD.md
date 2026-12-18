@@ -1,6 +1,6 @@
 # Frontend: ปุ่มรีเซ็ตรหัสผ่านผู้ดูแล (FE-111)
 
-แตก task 2026-12-15 · ผู้ใช้ตัดสินให้ใช้ค่าที่แนะนำทุกข้อ (ดู [changes](../changes/README.md)) · ยังไม่ได้ implement
+แตก task 2026-12-15 · ผู้ใช้ตัดสินให้ใช้ค่าที่แนะนำทุกข้อ (ดู [changes](../changes/README.md)) · implement แล้ว 2026-12-18 (ตรวจกับระบบหลังบ้านจริงใน FE-110)
 ปิดครึ่ง "ตั้งรหัสใหม่" ของ AC-39 [ช่องว่าง] ระงับบัญชีและตั้งรหัสใหม่ (ระงับบัญชียังอยู่ใน [backlog](../backlog.md))
 ทำคู่กับ FE-108 – FE-110 บังคับเปลี่ยนรหัสตั้งต้น → [003-profile](../../003-profile/tasks/FORCE-PASSWORD-CHANGE.md)
 ไม่มีใน prototype (ภาพ 53–55 มีแค่เพิ่ม/แก้ไข/ลบ)
@@ -31,8 +31,8 @@
 - 422 `fields.password` → ใต้ช่องรหัส · error อื่น → ข้อความในหน้าต่าง ลองใหม่ได้
 
 **DoD**
-- [ ] test: body ของ admin มี `branch_id` เดิม · ของ superadmin ไม่มี `branch_id` · ไม่มี `name_prefix` / `is_active`
-- [ ] test: แถวตัวเองไม่มีปุ่ม · แถว admin และ superadmin คนอื่นมี
-- [ ] test: สุ่มรหัสแล้วผ่าน validate · รหัสไม่ตรงกัน / ผิดกฎ → ไม่ยิง API · 422 แสดงใต้ช่อง
-- [ ] eslint · `CI=true` build ผ่าน · ตรวจกับระบบหลังบ้านจริงใน FE-110
-- [ ] CHANGELOG + tasks.md · อัปเดต backlog ข้อระงับบัญชี/ตั้งรหัสใหม่ (เหลือแค่ระงับบัญชี)
+- [x] test: body ของ admin มี `branch_id` เดิม · ของ superadmin ไม่มี `branch_id` · ไม่มี `name_prefix` / `is_active`
+- [x] test: แถวตัวเองไม่มีปุ่ม · แถว admin และ superadmin คนอื่นมี
+- [x] test: สุ่มรหัสแล้วผ่าน validate · รหัสไม่ตรงกัน / ผิดกฎ → ไม่ยิง API · 422 แสดงใต้ช่อง
+- [x] eslint · `CI=true` build ผ่าน · [ ] ตรวจกับระบบหลังบ้านจริงใน FE-110
+- [x] CHANGELOG + tasks.md · อัปเดต backlog ข้อระงับบัญชี/ตั้งรหัสใหม่ (เหลือแค่ระงับบัญชี)
