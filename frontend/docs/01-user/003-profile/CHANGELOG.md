@@ -2,6 +2,18 @@
 
 ใหม่สุดอยู่บน
 
+## 2026-12-18 — FE-110 ตรวจกับระบบหลังบ้านจริง (ผ่าน API) + คืนค่า DB
+- สำรองแถว `users` ของ `adminpracha@wisetsuk.com` และ `super@wisetsuk.com` ทั้งแถวก่อนเริ่ม (ไฟล์ JSON ใน scratchpad ของ session ไม่อยู่ใน repo)
+- ยิงคำขอแบบเดียวกับหน้าเว็บด้วยสคริปต์ ผลกับระบบหลังบ้านจริง:
+  - superadmin `PUT /superadmin/staff/usr-002` ด้วย body จาก `resetPasswordBody` (FE-111) → 200 · DB: `must_change_password = t`, `branch_id` ยังเป็นสาขาเดิม, `name_prefix`/`is_active` ไม่เปลี่ยน · Activity Log `admin.update` มี `password_reset: true`, `from_branch_id = to_branch_id`
+  - รหัสไม่มีตัวเลข → 422 `fields.password` "รหัสผ่านต้องมีทั้งตัวอักษรและตัวเลข" (คีย์ตรงกับที่หน้าเว็บแสดงใต้ช่อง)
+  - adminpracha ล็อกอินด้วยรหัส seed → 401 · ด้วยรหัสใหม่ → 200 และ `user.must_change_password = true` (ทั้งตอนล็อกอินและ `GET /me`) = เงื่อนไขที่ FE-108/FE-109 ใช้
+  - `POST /me/password` → 200 · ธงกลับเป็น `false` · refresh token ของ adminpracha ถูกเพิกถอนหมด · ล็อกอินใหม่ได้ `must_change_password = false` และเรียก API ของ admin ได้ 200
+- คืนค่า: `password_hash`, `must_change_password`, `last_login_at`, `updated_at` ของ 2 บัญชีตามที่สำรอง (เทียบทั้งแถวกับไฟล์สำรองแล้วตรง) · ลบ refresh token ที่เกิดจากเทส · ลบ Activity Log ที่เกิดจากเทส 11 แถว (id 4–14 ทั้งหมดอยู่ในช่วงเทส 15:42–15:43 สำรองไว้ก่อนลบ · ตารางไม่มี trigger กันลบ) → `activity_logs` กลับเป็น 3 แถว `refresh_tokens` 2 แถวเท่าเดิม · ลำดับ id (sequence) ขยับไปแล้ว ไม่กระทบการใช้งาน
+- 🔴 เจอ: DB มี unique index `uq_single_superadmin` → มี superadmin ได้บัญชีเดียว ทางกู้ "superadmin ≥ 2 บัญชีรีเซ็ตให้กัน" ใช้ไม่ได้ → จดใน [backlog](backlog.md) · ปุ่มรีเซ็ตในแถว superadmin คนอื่น (FE-111) จึงยังไม่มีโอกาสแสดง
+- สะดุดระหว่างเทส (ความผิดของสคริปต์ ไม่ใช่ระบบ): ลืมส่ง `confirm_password` ใน `POST /me/password` ได้ 422 — หน้าเว็บส่งอยู่แล้ว (`meApi.changePassword`)
+- ยังไม่ได้ตรวจ: เปิดในเบราว์เซอร์ (หน้าจอพาไปหน้าเปลี่ยนรหัส, เมนู sidebar ล็อก, พิมพ์ URL อื่นแล้วเด้งกลับ, ข้อความที่ `/admin/login`, หน้าต่างรีเซ็ตรหัส) และขนาดจอ 390/820/1440 — ส่วนนี้มีแค่ unit test ครอบ · ยังไม่ติ๊ก AC-48/AC-37 ใน spec
+
 ## 2026-12-15 — FE-109 หน้าตาโหมดบังคับเปลี่ยนรหัส
 - `StaffProfilePage`: ธง `must_change_password` → ไม่มีแท็บ แสดงฟอร์มเปลี่ยนรหัสอย่างเดียว · กล่องแจ้งสีเหลือง "บัญชีนี้ยังใช้รหัสผ่านตั้งต้น ..." · การ์ดซ้ายไม่มีปุ่มกล้อง
 - `ChangePasswordForm` prop `currentPasswordHint` → ใต้ช่องรหัสปัจจุบัน "คือรหัสที่ได้รับจากหัวหน้าผู้ดูแลระบบ" (เฉพาะโหมดบังคับ)

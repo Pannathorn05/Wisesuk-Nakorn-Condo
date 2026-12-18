@@ -21,7 +21,7 @@
 - FE-107 · Implement · คำเตือน "ออกจากระบบทุกอุปกรณ์" ในแท็บเปลี่ยนรหัสผ่าน · ผู้ใช้สั่ง · FE-84 · ⚠ โค้ดเสร็จ 2026-12-15 ยังไม่ได้ตรวจในเบราว์เซอร์ · [CHANGELOG](CHANGELOG.md)
 - FE-108 · Implement · ตัวกัน route: ธง `must_change_password` → พาไปหน้าเปลี่ยนรหัสของผู้ดูแล · AC-48, AC-37 · FE-104 · ✅ เสร็จ 2026-12-15 (ยังไม่ได้ตรวจกับระบบหลังบ้านจริง — ทำใน FE-110) · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
 - FE-109 · Implement · หน้าตาโหมดบังคับเปลี่ยนรหัส (ซ่อนแท็บข้อมูล, กล่องข้อความ, เมนู sidebar กดไม่ได้) · AC-48 · FE-108 · ✅ เสร็จ 2026-12-15 (ยังไม่ได้ตรวจในเบราว์เซอร์ — ทำใน FE-110) · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
-- FE-110 · QA · ตรวจกับระบบหลังบ้านจริง (รีเซ็ต → บังคับเปลี่ยน → คืนค่า DB) + เอกสาร · AC-48, AC-37 · FE-108, FE-109, FE-111 · ⬜ ยังไม่เริ่ม · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
+- FE-110 · QA · ตรวจกับระบบหลังบ้านจริง (รีเซ็ต → บังคับเปลี่ยน → คืนค่า DB) + เอกสาร · AC-48, AC-37 · FE-108, FE-109, FE-111 · 🟡 ตรวจกับระบบหลังบ้านจริงผ่าน API + คืนค่า DB แล้ว 2026-12-18 · เหลือตรวจในเบราว์เซอร์ (ข้อ 3 ส่วนหน้าจอ, ข้อ 6) · [FORCE-PASSWORD-CHANGE](tasks/FORCE-PASSWORD-CHANGE.md)
 
 FE-111 (ปุ่มรีเซ็ตรหัสผ่านของ superadmin) อยู่ที่ [004-staff-management](../004-staff-management/tasks.md)
 FE-98 (คำนำหน้าชื่อหน้าสมัครสมาชิก + ของกลาง) อยู่ที่ [002-authentication](../002-authentication/tasks.md)
