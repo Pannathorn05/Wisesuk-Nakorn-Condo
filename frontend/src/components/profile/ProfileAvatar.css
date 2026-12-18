@@ -16,9 +16,15 @@
 
 /* กรอบรอบวงกลม — ให้ปุ่มกล้องยื่นออกนอกวงกลมได้ (วงกลมเอง overflow: hidden) */
 .profile-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-avatar__frame {
   position: relative;
   width: 128px;
-  margin: 0 auto;
+  height: 128px;
 }
 
 /* ตัวอย่างรูปใหม่ในหน้าต่างยืนยัน (FE-105) — กล่องหน้าต่างอยู่ใน ProfileDialog.css */
@@ -91,9 +97,8 @@
 }
 
 .profile-avatar__status {
-  width: 220px;
-  margin: var(--space-2) 0 0 50%;
-  transform: translateX(-50%);
+  max-width: 220px;
+  margin: var(--space-2) 0 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   text-align: center;
@@ -113,22 +118,34 @@
   object-fit: cover;
 }
 
-/* ลิงก์ลบรูปใต้วงกลม — แสดงเฉพาะตอนมีรูป (backend 97c8278) */
+/* ปุ่มลบรูปใต้วงกลม — แคปซูลเล็ก + ไอคอนถังขยะ · แสดงเฉพาะตอนมีรูป (backend 97c8278) */
 .profile-avatar__delete {
-  display: block;
-  margin: var(--space-2) auto 0;
-  background: none;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-4);
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
   font-family: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
   color: var(--color-text-muted);
-  text-decoration: underline;
   cursor: pointer;
   white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 
 .profile-avatar__delete:hover:not(:disabled) {
-  color: #c8553d;
+  color: #b3261e;
+  border-color: #f0c4bf;
+  background: #fdf1ef;
+}
+
+.profile-avatar__delete:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .profile-avatar__delete:disabled {

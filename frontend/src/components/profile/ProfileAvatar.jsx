@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { deleteAvatar, uploadAvatar } from "../../api/meApi";
 import { setTokens } from "../../utils/authStorage";
 import { IMAGE_ACCEPT, validateImageFile } from "../../utils/imageUpload";
-import { IconCamera } from "../icons/index";
+import { IconCamera, IconTrash } from "../icons/index";
 import { apiErrorText } from "../../utils/apiErrorText";
 import { avatarInitial } from "../../utils/userDisplay";
 import { ProfileDialog } from "./ProfileDialog";
@@ -111,36 +111,44 @@ export function ProfileAvatar({ user, onChanged }) {
 
   return (
     <div className="profile-avatar">
-      <div className="profile-card__avatar" aria-hidden="true">
-        {src ? <img src={src} alt="" onError={() => setImgFailed(true)} referrerPolicy="no-referrer" /> : avatarInitial(user)}
-      </div>
+      {/* frame = วงกลม + ปุ่มกล้อง · ปุ่มกล้องยึดกับวงกลมเท่านั้น ไม่ทับลิงก์ลบ/ข้อความใต้รูป */}
+      <div className="profile-avatar__frame">
+        <div className="profile-card__avatar" aria-hidden="true">
+          {src ? (
+            <img src={src} alt="" onError={() => setImgFailed(true)} referrerPolicy="no-referrer" />
+          ) : (
+            avatarInitial(user)
+          )}
+        </div>
 
-      {onChanged && (
-        <>
-          <button
-            type="button"
-            className="profile-avatar__camera"
-            onClick={openPicker}
-            disabled={busy}
-            aria-label="เปลี่ยนรูปโปรไฟล์"
-            title="เปลี่ยนรูปโปรไฟล์ (JPG, PNG, WEBP ไม่เกิน 5MB)"
-          >
-            <IconCamera width={18} height={18} />
-          </button>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={IMAGE_ACCEPT}
-            hidden
-            onChange={handleFile}
-            aria-label="เลือกไฟล์รูปโปรไฟล์"
-          />
-        </>
-      )}
+        {onChanged && (
+          <>
+            <button
+              type="button"
+              className="profile-avatar__camera"
+              onClick={openPicker}
+              disabled={busy}
+              aria-label="เปลี่ยนรูปโปรไฟล์"
+              title="เปลี่ยนรูปโปรไฟล์ (JPG, PNG, WEBP ไม่เกิน 5MB)"
+            >
+              <IconCamera width={18} height={18} />
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept={IMAGE_ACCEPT}
+              hidden
+              onChange={handleFile}
+              aria-label="เลือกไฟล์รูปโปรไฟล์"
+            />
+          </>
+        )}
+      </div>
 
       {/* ใช้ avatar_url (ไม่ใช่ src) — รูปโหลดไม่ขึ้นแต่ยังมีค่าอยู่ ก็ต้องลบได้ */}
       {onChanged && user?.avatar_url && (
         <button type="button" className="profile-avatar__delete" onClick={askDelete} disabled={busy}>
+          <IconTrash width={14} height={14} aria-hidden="true" />
           ลบรูปโปรไฟล์
         </button>
       )}
