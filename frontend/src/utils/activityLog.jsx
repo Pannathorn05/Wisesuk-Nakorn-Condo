@@ -5,7 +5,7 @@ import { namePrefixLabel } from "./namePrefix";
 import { formatPhone } from "./phone";
 
 // แปลค่า ActivityAction (enum อังกฤษจาก backend) เป็นข้อความไทย — ใช้ทั้งกล่อง "กิจกรรมล่าสุด" และหน้า Activity Log
-// ครบ 32 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12)
+// ครบ 33 ค่าตาม enum (เติม auth.login_failed / auth.logout / admin.unassign เมื่อ 2026-12 · user.change_password_failed 2026-12-18 ตาม backend c2f2b63)
 // ต้องครบทุกค่าใน enum ของ docs/openapi.yaml — ถ้า backend เพิ่มค่าใหม่ทีหลังจะตกไปที่ fallback
 // (คืนค่า enum ดิบ) ดีกว่าโชว์ช่องว่าง แต่ควรกลับมาเติมตารางนี้ให้ครบเมื่อรู้ว่ามีค่าใหม่
 const ACTION_LABELS = {
@@ -18,6 +18,7 @@ const ACTION_LABELS = {
   "auth.oauth_link": "เชื่อมบัญชีภายนอก",
   "user.update_profile": "แก้ไขข้อมูลส่วนตัว",
   "user.change_password": "เปลี่ยนรหัสผ่าน",
+  "user.change_password_failed": "เปลี่ยนรหัสผ่านไม่สำเร็จ",
   "booking.create": "สร้างการจอง",
   "booking.submit_payment": "แจ้งชำระเงิน",
   "booking.cancel": "ยกเลิกการจอง",
@@ -72,12 +73,23 @@ const LOGIN_FAILED_REASONS = {
   account_disabled: "บัญชีใช้งานไม่ได้",
 };
 
+// user.change_password_failed (backend c2f2b63): ผิดครบ 5 ครั้งใน 15 นาที → sessions_revoked = true (เพิกถอน refresh token ทุกใบ)
+const CHANGE_PASSWORD_FAILED_REASONS = {
+  wrong_password: "รหัสผ่านเดิมไม่ถูกต้อง",
+  rate_limited: "กรอกรหัสเดิมผิดเกินจำนวนครั้ง ถูกระงับชั่วคราว",
+};
+
 const DETAIL_FORMATTERS = {
   "auth.login_failed": (d) => join(d.email, LOGIN_FAILED_REASONS[d.reason] && `(${LOGIN_FAILED_REASONS[d.reason]})`),
   "auth.oauth_register": (d) => d.provider,
   "auth.oauth_login": (d) => d.provider,
   "auth.oauth_link": (d) => d.provider,
   "user.change_password": (d) => d.first_set === true && "(ตั้งรหัสผ่านครั้งแรก)",
+  "user.change_password_failed": (d) =>
+    join(
+      CHANGE_PASSWORD_FAILED_REASONS[d.reason] && `(${CHANGE_PASSWORD_FAILED_REASONS[d.reason]})`,
+      d.sessions_revoked === true && "· ออกจากระบบทุกอุปกรณ์"
+    ),
   "booking.create": (d) => join(d.code, roomNo(d), d.stay_type && `(${getStayTypeLabel(d.stay_type)})`),
   "booking.submit_payment": (d) =>
     join(d.code, roomNo(d), d.amount != null && `ยอด ${formatPrice(Number(d.amount))} บาท`),

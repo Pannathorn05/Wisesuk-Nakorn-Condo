@@ -72,6 +72,11 @@ export function ChangePasswordForm({ loginPath = "/login", currentPasswordHint }
         error={fieldErrors.current_password}
       />
       {currentPasswordHint && <p className="profile-form__note">{currentPasswordHint}</p>}
+      {/* backend c2f2b63: ผิดครบ 5 ครั้งใน 15 นาที → เพิกถอนทุก session + ครั้งถัดไปได้ 429 (ข้อความไทยจาก backend แสดงผ่าน formError)
+          ครั้งที่ 5 ยังตอบ 422 แบบผิดธรรมดา หน้าเว็บแยกไม่ออก จึงบอกล่วงหน้าไว้ตรงนี้ ไม่งั้นผู้ใช้จะโดนเด้งออกเองโดยไม่รู้สาเหตุ */}
+      <p className="profile-form__note">
+        หากกรอกรหัสผ่านปัจจุบันผิด 5 ครั้งภายใน 15 นาที ระบบจะออกจากระบบทุกอุปกรณ์และพักการเปลี่ยนรหัสผ่านชั่วคราว
+      </p>
       <AuthInput
         label="รหัสผ่านใหม่"
         type="password"

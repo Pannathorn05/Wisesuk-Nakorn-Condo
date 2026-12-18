@@ -131,6 +131,19 @@ describe("action ใหม่", () => {
     ).toBe("เข้าสู่ระบบไม่สำเร็จ a@x.com (รหัสผ่านไม่ถูกต้อง)");
     expect(formatActionWithDetail({ action: "auth.logout", detail: {} })).toBe("ออกจากระบบ");
   });
+
+  it("เปลี่ยนรหัสผ่านไม่สำเร็จบอกเหตุผล และบอกเมื่อถูกออกจากระบบทุกอุปกรณ์", () => {
+    const failed = (detail) => formatActionWithDetail({ action: "user.change_password_failed", detail });
+    expect(failed({ reason: "wrong_password", sessions_revoked: false })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (รหัสผ่านเดิมไม่ถูกต้อง)"
+    );
+    expect(failed({ reason: "wrong_password", sessions_revoked: true })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (รหัสผ่านเดิมไม่ถูกต้อง) · ออกจากระบบทุกอุปกรณ์"
+    );
+    expect(failed({ reason: "rate_limited", sessions_revoked: false })).toBe(
+      "เปลี่ยนรหัสผ่านไม่สำเร็จ (กรอกรหัสเดิมผิดเกินจำนวนครั้ง ถูกระงับชั่วคราว)"
+    );
+  });
 });
 
 describe("ชื่อผู้ทำและคำนำหน้าชื่อ", () => {
