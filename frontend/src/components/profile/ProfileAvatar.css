@@ -118,29 +118,29 @@
   object-fit: cover;
 }
 
-/* ปุ่มลบรูปใต้วงกลม — แคปซูลเล็ก + ไอคอนถังขยะ · แสดงเฉพาะตอนมีรูป (backend 97c8278) */
+/* ปุ่มลบรูปใต้วงกลม — แคปซูลสีแดงอ่อน + ไอคอนถังขยะ (ชี้ = แดงเข้ม) · แสดงเฉพาะตอนมีรูป (backend 97c8278) */
 .profile-avatar__delete {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-top: var(--space-4);
   padding: 6px 14px;
-  border: 1px solid var(--color-border);
+  border: 1px solid #f0c4bf;
   border-radius: 999px;
-  background: var(--color-surface);
+  background: #fdf1ef;
   font-family: inherit;
   font-size: var(--font-size-xs);
   font-weight: 500;
-  color: var(--color-text-muted);
+  color: #b3261e;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 
 .profile-avatar__delete:hover:not(:disabled) {
-  color: #b3261e;
-  border-color: #f0c4bf;
-  background: #fdf1ef;
+  color: #fff;
+  border-color: #b3261e;
+  background: #b3261e;
 }
 
 .profile-avatar__delete:focus-visible {
