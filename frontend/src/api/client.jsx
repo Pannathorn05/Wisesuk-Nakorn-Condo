@@ -110,7 +110,7 @@ async function request(path, opts = {}) {
   }
 }
 
-async function send(path, { method = "GET", params, body, signal } = {}, token) {
+async function send(path, { method = "GET", params, body, signal, responseType } = {}, token) {
   const headers = { Accept: "application/json" };
   // FormData (อัปโหลดรูป multipart) ต้องปล่อยให้ browser ตั้ง Content-Type เองพร้อม boundary
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
@@ -132,6 +132,9 @@ async function send(path, { method = "GET", params, body, signal } = {}, token) 
   }
 
   if (res.status === 204) return null;
+
+  // ไฟล์ที่ต้องล็อกอินก่อนเปิด (เช่นสลิป) — สำเร็จได้ Blob · ไม่สำเร็จ backend ยังตอบ error เป็น JSON ตามปกติ
+  if (responseType === "blob" && res.ok) return res.blob();
 
   // proxy/เกตเวย์ (เช่น 502 จาก nginx) หรือ URL ผิดที่ได้ index.html กลับมา ตอบเป็น HTML ไม่ใช่ JSON
   // แปลงเป็น ApiError ที่มีข้อความไทย แทนการปล่อย SyntaxError ภาษาอังกฤษไปถึงผู้ใช้
@@ -155,6 +158,8 @@ async function send(path, { method = "GET", params, body, signal } = {}, token) 
 
 export const apiClient = {
   get: (path, opts) => request(path, { ...opts, method: "GET" }),
+  // GET ไฟล์พร้อม header Authorization (ต่ออายุ token อัตโนมัติเหมือน get) -> Blob
+  getBlob: (path, opts) => request(path, { ...opts, method: "GET", responseType: "blob" }),
   post: (path, body, opts) => request(path, { ...opts, method: "POST", body }),
   put: (path, body, opts) => request(path, { ...opts, method: "PUT", body }),
   patch: (path, body, opts) => request(path, { ...opts, method: "PATCH", body }),
