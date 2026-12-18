@@ -119,9 +119,11 @@ const DETAIL_FORMATTERS = {
     const legacyStatus = !d.changes && typeof d.is_active === "boolean" && (d.is_active ? "(เปิดใช้งาน)" : "(ปิดใช้งาน)");
     return join(d.email, move, legacyStatus, d.password_reset === true && "· ตั้งรหัสผ่านใหม่");
   },
+  // email/name ของคนที่ถูกปลด มีตั้งแต่ backend 97c8278 (2026-12-15) · log ก่อนหน้านั้นมีแค่สาขา → แสดงแบบเดิม
   "admin.unassign": (d, branchName) =>
     join(
-      branchName?.(d.from_branch_id),
+      person(d),
+      person(d) ? inBranch(d.from_branch_id, branchName) : branchName?.(d.from_branch_id),
       d.reason === "replaced" && "(มีผู้ดูแลคนใหม่แทน)"
     ),
   "admin.delete": (d, branchName) => join(person(d), inBranch(d.branch_id, branchName)),

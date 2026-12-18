@@ -82,6 +82,13 @@ describe("รายละเอียดของบัญชีผู้ดู�
     ).toBe("ปลดผู้ดูแลออกจากสาขา บางแค (มีผู้ดูแลคนใหม่แทน)");
   });
 
+  it("admin.unassign แสดงชื่อและอีเมลของคนที่ถูกปลด (backend 97c8278)", () => {
+    const detail = { name: "สมหญิง งานดี", email: "a@x.com", from_branch_id: "brn-002", reason: "replaced" };
+    expect(formatActionWithDetail({ action: "admin.unassign", detail }, branchName)).toBe(
+      "ปลดผู้ดูแลออกจากสาขา สมหญิง งานดี (a@x.com) สาขา บางแค (มีผู้ดูแลคนใหม่แทน)"
+    );
+  });
+
   it("admin.delete แสดงชื่อ อีเมล และสาขา", () => {
     expect(
       getActionDetail({ action: "admin.delete", detail: { name: "สมหญิง งานดี", email: "a@x.com", branch_id: "brn-001" } }, branchName)

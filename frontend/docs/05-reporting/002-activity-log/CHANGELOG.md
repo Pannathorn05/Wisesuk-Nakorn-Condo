@@ -2,6 +2,10 @@
 
 ใหม่สุดอยู่บน · คัดจาก `docs/Task-FE/README.md` (ส่วน "สถานะการ implement") ตรงตัว · ฝั่งระบบหลังบ้านอยู่ที่ [backend/docs](../../../../backend/docs/05-reporting/002-activity-log/CHANGELOG.md)
 
+## 2026-12-18 — `admin.unassign` แสดงชื่อคนที่ถูกปลด (backend 97c8278)
+- `utils/activityLog.jsx`: "ปลดผู้ดูแลออกจากสาขา สมหญิง งานดี (a@x.com) สาขา บางแค (มีผู้ดูแลคนใหม่แทน)" · log ก่อน 2026-12-15 ไม่มี name/email → แสดงแบบเดิม (ชื่อสาขาอย่างเดียว)
+- ตรวจ: test 146/146 · `CI=true` build ผ่าน · DB ในเครื่องยังไม่มี log `admin.unassign` จึงยังไม่ได้ดูของจริง
+
 ## 2026-12-08 — คำนำหน้าชื่อในรายละเอียดที่แก้
 - `CHANGE_FIELDS` ใน `utils/activityLog.jsx` เพิ่ม `name_prefix` (แสดง นาย / นาง / นางสาว / ไม่ระบุ) · ทำพร้อม FE-101 ที่ [001-dashboard](../001-dashboard/CHANGELOG.md)
 
