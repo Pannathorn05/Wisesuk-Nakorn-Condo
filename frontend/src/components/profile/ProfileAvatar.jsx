@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { uploadAvatar } from "../../api/meApi";
+import { deleteAvatar, uploadAvatar } from "../../api/meApi";
 import { setTokens } from "../../utils/authStorage";
 import { IMAGE_ACCEPT, validateImageFile } from "../../utils/imageUpload";
 import { IconCamera } from "../icons/index";
@@ -13,6 +13,8 @@ import "./ProfileAvatar.css";
 // - ส่ง onChanged มา = เปลี่ยนรูปได้: เลือกไฟล์ → ตรวจชนิด/ขนาด (ผิด → ข้อความใต้รูป)
 //   → หน้าต่างตัวอย่างวงกลมแบบที่จะแสดงจริง → กด "ยืนยันเปลี่ยนรูป" ถึงยิง POST /me/avatar
 //   สำเร็จ → ปิดหน้าต่าง + อัปเดต user ในหน้าและ authStorage · พัง → ข้อความในหน้าต่าง ลองใหม่/ยกเลิกได้ รูปเดิมไม่เปลี่ยน
+// - มีรูปอยู่ → ลิงก์ "ลบรูปโปรไฟล์" ใต้รูป → หน้าต่างยืนยัน → DELETE /me/avatar (backend 97c8278)
+//   สำเร็จ → กลับเป็นตัวอักษรแรก ทั้งการ์ดและปุ่มชื่อใน header (ผ่าน setTokens เหมือนตอนอัปโหลด)
 export function ProfileAvatar({ user, onChanged }) {
   const inputRef = useRef(null);
   const [pending, setPending] = useState(null); // { file, url } = รูปที่เลือกรอยืนยัน
@@ -20,6 +22,9 @@ export function ProfileAvatar({ user, onChanged }) {
   const [error, setError] = useState(""); // ไฟล์ไม่ผ่านการตรวจ (แสดงใต้รูป)
   const [uploadError, setUploadError] = useState(""); // อัปโหลดไม่สำเร็จ (แสดงในหน้าต่าง)
   const [imgFailed, setImgFailed] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   // รูปใหม่จาก backend → ลองโหลดใหม่ (รูปเดิมอาจเคยโหลดไม่ได้)
   useEffect(() => setImgFailed(false), [user?.avatar_url]);
@@ -73,7 +78,36 @@ export function ProfileAvatar({ user, onChanged }) {
     }
   }
 
+  function askDelete() {
+    setError("");
+    setDeleteError("");
+    setConfirmingDelete(true);
+  }
+
+  function cancelDelete() {
+    if (deleting) return;
+    setConfirmingDelete(false);
+    setDeleteError("");
+  }
+
+  async function confirmDelete() {
+    if (deleting) return;
+    setDeleteError("");
+    setDeleting(true);
+    try {
+      const res = await deleteAvatar();
+      setTokens({ user: res.data });
+      setConfirmingDelete(false);
+      onChanged(res.data);
+    } catch (err) {
+      setDeleteError(apiErrorText(err, {}, "ลบรูปโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่"));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const src = (!imgFailed && user?.avatar_url) || "";
+  const busy = uploading || deleting;
 
   return (
     <div className="profile-avatar">
@@ -87,7 +121,7 @@ export function ProfileAvatar({ user, onChanged }) {
             type="button"
             className="profile-avatar__camera"
             onClick={openPicker}
-            disabled={uploading}
+            disabled={busy}
             aria-label="เปลี่ยนรูปโปรไฟล์"
             title="เปลี่ยนรูปโปรไฟล์ (JPG, PNG, WEBP ไม่เกิน 5MB)"
           >
@@ -104,6 +138,13 @@ export function ProfileAvatar({ user, onChanged }) {
         </>
       )}
 
+      {/* ใช้ avatar_url (ไม่ใช่ src) — รูปโหลดไม่ขึ้นแต่ยังมีค่าอยู่ ก็ต้องลบได้ */}
+      {onChanged && user?.avatar_url && (
+        <button type="button" className="profile-avatar__delete" onClick={askDelete} disabled={busy}>
+          ลบรูปโปรไฟล์
+        </button>
+      )}
+
       <p className={`profile-avatar__status ${error ? "is-error" : ""}`} role={error ? "alert" : "status"}>
         {error}
       </p>
@@ -116,6 +157,19 @@ export function ProfileAvatar({ user, onChanged }) {
           onConfirm={confirm}
           onCancel={cancel}
           onPickAnother={openPicker}
+        />
+      )}
+
+      {confirmingDelete && (
+        <ProfileDialog
+          title="ลบรูปโปรไฟล์"
+          text="ลบแล้วจะแสดงเป็นตัวอักษรแรกของชื่อแทน อัปโหลดรูปใหม่ได้ทุกเมื่อ"
+          busy={deleting}
+          error={deleteError}
+          confirmLabel="ยืนยันลบรูป"
+          busyLabel="กำลังลบ..."
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
         />
       )}
     </div>

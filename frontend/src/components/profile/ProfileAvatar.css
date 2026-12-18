@@ -112,3 +112,26 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* ลิงก์ลบรูปใต้วงกลม — แสดงเฉพาะตอนมีรูป (backend 97c8278) */
+.profile-avatar__delete {
+  display: block;
+  margin: var(--space-2) auto 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.profile-avatar__delete:hover:not(:disabled) {
+  color: #c8553d;
+}
+
+.profile-avatar__delete:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

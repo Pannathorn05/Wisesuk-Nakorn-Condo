@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ProfileAvatar } from "./ProfileAvatar";
-import { uploadAvatar } from "../../api/meApi";
+import { deleteAvatar, uploadAvatar } from "../../api/meApi";
 import { ApiError } from "../../api/client";
 
 jest.mock("../../api/meApi");
@@ -77,4 +77,45 @@ test("backend ตอบ 400 → ข้อความในหน้าต่า
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "ยืนยันเปลี่ยนรูป" })).toBeEnabled();
   expect(screen.getByText("อ")).toBeInTheDocument(); // วงกลมในการ์ดยังเป็นตัวอักษรเดิม
+});
+
+describe("ลบรูปโปรไฟล์", () => {
+  const withPhoto = { ...user, avatar_url: "http://localhost:8080/files/ast-1" };
+
+  test("ไม่มีรูป / ไม่ส่ง onChanged → ไม่มีลิงก์ลบ", () => {
+    const { rerender } = render(<ProfileAvatar user={user} onChanged={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: "ลบรูปโปรไฟล์" })).toBeNull();
+    rerender(<ProfileAvatar user={withPhoto} />);
+    expect(screen.queryByRole("button", { name: "ลบรูปโปรไฟล์" })).toBeNull();
+  });
+
+  test("ยกเลิกในหน้าต่าง → ไม่ยิง API", () => {
+    render(<ProfileAvatar user={withPhoto} onChanged={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลบรูปโปรไฟล์" }));
+    expect(screen.getByRole("dialog", { name: "ลบรูปโปรไฟล์" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ปิด" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(deleteAvatar).not.toHaveBeenCalled();
+  });
+
+  test("ยืนยัน → DELETE แล้วส่ง user ใหม่ให้ onChanged", async () => {
+    const updated = { ...withPhoto, avatar_url: "" };
+    deleteAvatar.mockResolvedValue({ data: updated });
+    const onChanged = jest.fn();
+    render(<ProfileAvatar user={withPhoto} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลบรูปโปรไฟล์" }));
+    fireEvent.click(screen.getByRole("button", { name: "ยืนยันลบรูป" }));
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("ลบไม่สำเร็จ → ข้อความในหน้าต่าง ไม่เรียก onChanged", async () => {
+    deleteAvatar.mockRejectedValue(new ApiError({ code: "internal_error", status: 500 }));
+    const onChanged = jest.fn();
+    render(<ProfileAvatar user={withPhoto} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลบรูปโปรไฟล์" }));
+    fireEvent.click(screen.getByRole("button", { name: "ยืนยันลบรูป" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(onChanged).not.toHaveBeenCalled();
+  });
 });
